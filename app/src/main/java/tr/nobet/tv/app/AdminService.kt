@@ -32,6 +32,7 @@ class AdminService : Service() {
         super.onCreate()
         foreground()
         val app = application as NobetApp
+        running = this
         val server = AdminServer(app.adminContext())
         serverJob = app.scope.launch {
             var first = true
@@ -79,6 +80,10 @@ class AdminService : Service() {
         }
     }
 
+    private fun cancelBootRetries() {
+        bootJob?.cancel()
+    }
+
     private fun foreground() {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
@@ -97,6 +102,7 @@ class AdminService : Service() {
     }
 
     override fun onDestroy() {
+        running = null
         serverJob?.cancel()
         bootJob?.cancel()
         super.onDestroy()
@@ -105,6 +111,12 @@ class AdminService : Service() {
     companion object {
         private const val CHANNEL = "admin"
         private const val EXTRA_BOOT = "boot"
+        private var running: AdminService? = null
+
+        /** Kullanıcı ekrandan bilerek çıktı: açılış denemeleri onu geri getirmesin. */
+        fun userLeft() {
+            running?.cancelBootRetries()
+        }
 
         fun start(context: Context, boot: Boolean = false) {
             context.startForegroundService(Intent(context, AdminService::class.java).putExtra(EXTRA_BOOT, boot))

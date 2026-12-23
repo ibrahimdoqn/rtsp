@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.0.0.apk
+adb install -r nobet-1.0.1.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -87,7 +87,9 @@ JDK 21 ve Android SDK (platform 37.0) gerekir.
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
-İmza için depo kökünde `keystore.properties` (git dışı): `storeFile`, `storePassword`,
-`keyAlias`, `keyPassword`. Donanım ölçüm aracı ayrı bir derlemedir (`assembleOlcum`,
+APK, depodaki herkese açık AOSP test anahtarıyla (`imza/aosp-testkey.p12`) imzalanır. Saklanacak
+bir anahtar yoktur; bunun bedeli, herkesin bu uygulamanın yerine geçen bir güncelleme imzalayabilmesidir.
+Yalnızca kendi derlediğiniz veya güvendiğiniz APK'yı kurun.
+Donanım ölçüm aracı ayrı bir derlemedir (`assembleOlcum`,
 [olcum/OLCUM.md](olcum/OLCUM.md)). Test sonuçları: [TEST_RAPORU.md](TEST_RAPORU.md).
 Logo seçenekleri: [logo/](logo/). Lisanslar: [LICENSES/](LICENSES/README.md).

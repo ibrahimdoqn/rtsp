@@ -59,6 +59,13 @@ if (Test-Path $ozet) {
 }
 
 $sonuc = (& $adb -s $Kutu install -r $apk.FullName 2>&1 | Out-String)
+if ($sonuc -match "INSTALL_FAILED_UPDATE_INCOMPATIBLE|signatures do not match") {
+  Write-Host "Kutudaki Nöbet farklı bir anahtarla imzalı. Önce kaldırılması gerekiyor;" -ForegroundColor Yellow
+  Write-Host "kameralar ve ayarlar SİLİNİR (web sayfasından 'Yedek al' ile listeyi saklayabilirsiniz; şifreler yedeğe girmez)."
+  if ((Read-Host "Kaldırılıp yeniden kurulsun mu? (E/H)") -notmatch '^[eEyY]') { throw "Kurulum iptal edildi." }
+  & $adb -s $Kutu uninstall $Paket | Out-Host
+  $sonuc = (& $adb -s $Kutu install $apk.FullName 2>&1 | Out-String)
+}
 if ($sonuc -notmatch "Success") { throw "Kurulum başarısız:`n$sonuc" }
 Write-Host "Kuruldu: $($apk.Name)"
 

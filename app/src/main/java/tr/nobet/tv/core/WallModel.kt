@@ -33,6 +33,16 @@ data class WallState(
         return if (index < 0) this else select(index).copy(fullscreen = id)
     }
 
+    /** İstenen kamerayı gösterir. Tek kamera düzeninde o sayfaya geçilir; sırayla gezme sürer. */
+    fun show(id: String): WallState {
+        val index = ids.indexOf(id)
+        return when {
+            index < 0 -> this
+            layout == WallLayout.SINGLE -> select(index).copy(fullscreen = null)
+            else -> showFullscreen(id)
+        }
+    }
+
     fun open(): WallState = visible.getOrNull(focus)?.let { copy(fullscreen = it) } ?: this
 
     fun close(): WallState = copy(fullscreen = null)

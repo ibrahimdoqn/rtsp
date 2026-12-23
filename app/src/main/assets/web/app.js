@@ -19,7 +19,7 @@ const TEXT = {
     notDecodable: "Bu cihaz bu çözünürlüğü donanımla çözemeyebilir. Alt akış kullanmayı deneyin.",
     layout: "Düzen", SINGLE: "Tek kamera", DUAL: "2'li", QUAD: "4'lü", ONE_PLUS_THREE: "1 büyük + 3 küçük",
     rotate: "Kameralar arasında sırayla gez", seconds: "Süre (saniye)", showNames: "TV'de kamera adlarını göster",
-    onTv: "TV'de şu an", wall: "Duvara dön", tvHint: "Tam ekran için bir kameraya dokunun.", tvClosed: "Duvar şu an TV'de açık değil.",
+    pick: "Kameraya geç", onTv: "TV'de şu an", wall: "Duvara dön", tvHint: "Tam ekran için bir kameraya dokunun.", tvClosed: "Duvar şu an TV'de açık değil.",
     openTv: "Duvarı TV'de aç", prevPage: "Önceki", nextPage: "Sonraki", page: "Sayfa {0} / {1}", view: "Görünüm",
     version: "Sürüm", duration: "{0} gün {1} sa {2} dk", backupTitle: "Yedekleme", uptime: "Çalışma süresi", memory: "Uygulama belleği", freeMemory: "Boş bellek",
     temperature: "Sıcaklık", display: "Ekran çıkışı", unknown: "Bilinmiyor",
@@ -59,7 +59,7 @@ const TEXT = {
     notDecodable: "This device may not decode this resolution in hardware. Try the sub stream.",
     layout: "Layout", SINGLE: "Single camera", DUAL: "2-up", QUAD: "4-up", ONE_PLUS_THREE: "1 large + 3 small",
     rotate: "Cycle through cameras", seconds: "Interval (seconds)", showNames: "Show camera names on TV",
-    onTv: "On the TV now", wall: "Back to wall", tvHint: "Tap a camera to show it full screen.", tvClosed: "The wall is not open on the TV.",
+    pick: "Jump to camera", onTv: "On the TV now", wall: "Back to wall", tvHint: "Tap a camera to show it full screen.", tvClosed: "The wall is not open on the TV.",
     openTv: "Open the wall on the TV", prevPage: "Previous", nextPage: "Next", page: "Page {0} / {1}", view: "View",
     version: "Version", duration: "{0} d {1} h {2} min", backupTitle: "Backup", uptime: "Uptime", memory: "App memory", freeMemory: "Free memory",
     temperature: "Temperature", display: "Display output", unknown: "Unknown",
@@ -358,6 +358,16 @@ function tvView() {
   const open = el("button", { class: "primary", onclick: () => run(() => api("POST", "tv/open")) }, t("openTv"));
   let drawn = "";
 
+  // Tek dokunuşla istenen kameraya geçiş; TV kapalıysa önce açılır.
+  const jump = (camera) => run(async () => {
+    if (!status.tv?.foreground) await api("POST", "tv/open");
+    await api("POST", "view", { action: "FULLSCREEN", id: camera.id });
+  });
+  const picks = config.cameras.filter((c) => c.enabled).map((camera) =>
+    el("button", { class: "pick", "data-pick": camera.id, onclick: () => jump(camera) }, camera.name));
+  const picker = el("div", { class: "picks", role: "group", "aria-label": t("pick") }, picks);
+  picker.hidden = picks.length < 2;
+
   const tile = (camera) => {
     if (!camera) return el("div", { class: "tile empty" }, "—");
     const s = status.cameras[camera.id];
@@ -381,6 +391,11 @@ function tvView() {
       preview.className = "preview " + layout;
       preview.replaceChildren(...Array.from({ length: SLOTS[layout] }, (_, i) => tile(byId.get(ids[i]))));
       if (focused) preview.querySelector(`[data-id="${focused}"]`)?.focus();
+    }
+    for (const button of picks) {
+      const id = button.dataset.pick;
+      const shown = live && (tv.fullscreen ? tv.fullscreen === id : tv.layout === "SINGLE" && tv.visible[0] === id);
+      button.setAttribute("aria-pressed", String(!!shown));
     }
     note.textContent = live ? (tv.fullscreen ? "" : t("tvHint")) : t("tvClosed");
     const paged = live && !tv.fullscreen && tv.pageCount > 1;
@@ -408,7 +423,7 @@ function tvView() {
   [rotate, seconds, names].forEach((input) => input.addEventListener("change", save));
 
   return [
-    el("section", { class: "card" }, el("h2", {}, t("onTv")), preview, note,
+    el("section", { class: "card" }, el("h2", {}, t("onTv")), picker, preview, note,
       el("div", { class: "row" }, prev, pageLabel, next, wall, open)),
     el("section", { class: "card" }, el("h2", {}, t("view")), layouts,
       el("label", { class: "check" }, rotate, t("rotate")),

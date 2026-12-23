@@ -6,6 +6,8 @@ local.properties
 *.aab
 *.jks
 *.keystore
+*.p12
+!imza/aosp-testkey.p12
 keystore.properties
 olcum/araclar/
 olcum/videolar/

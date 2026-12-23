@@ -1,13 +1,7 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.serialization)
 }
-
-// İmza bilgisi depoya girmez: keystore.properties (git dışı) varsa release imzalanır.
-val keystoreFile = rootProject.file("keystore.properties")
-val keystore = Properties().apply { if (keystoreFile.exists()) keystoreFile.inputStream().use(::load) }
 
 android {
     namespace = "tr.nobet.tv"
@@ -22,33 +16,32 @@ android {
         // 37'yi hedeflemek yeni cihazlarda yerel ağ için ek çalışma zamanı izni gerektirir;
         // ekranı başında kimse olmadan açılan bir uygulamada bu istenmiyor.
         targetSdk = 36
-        versionCode = 100
-        versionName = "1.0.0"
+        versionCode = 101
+        versionName = "1.0.1"
     }
 
     buildFeatures { buildConfig = true }
 
+    // İstek üzerine herkese açık AOSP test anahtarı: ayrı bir anahtar saklamak gerekmez.
     signingConfigs {
-        if (keystoreFile.exists()) {
-            create("release") {
-                storeFile = rootProject.file(keystore.getProperty("storeFile"))
-                storePassword = keystore.getProperty("storePassword")
-                keyAlias = keystore.getProperty("keyAlias")
-                keyPassword = keystore.getProperty("keyPassword")
-            }
+        create("aosp") {
+            storeFile = rootProject.file("imza/aosp-testkey.p12")
+            storePassword = "android"
+            keyAlias = "testkey"
+            keyPassword = "android"
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.getByName("aosp")
         }
         // Donanım ölçüm aracı: ayrı paket adı, dağıtılan uygulamada bu ekran yoktur.
         create("olcum") {
             initWith(getByName("release"))
             applicationIdSuffix = ".olcum"
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("aosp")
             matchingFallbacks += "release"
         }
     }

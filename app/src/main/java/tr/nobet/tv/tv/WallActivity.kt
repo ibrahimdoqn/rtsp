@@ -328,7 +328,7 @@ class WallActivity : Activity() {
         menu.visibility = View.GONE
         state = when (wanted.action) {
             ViewAction.WALL -> state.close()
-            ViewAction.FULLSCREEN -> wanted.cameraId?.let(state::showFullscreen) ?: state
+            ViewAction.FULLSCREEN -> wanted.cameraId?.let(state::show) ?: state
             ViewAction.NEXT -> step(1)
             ViewAction.PREVIOUS -> step(-1)
         }
@@ -419,7 +419,12 @@ class WallActivity : Activity() {
             KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
                 if (!down) {
                     interacted()
-                    if (state.fullscreen != null) change(state.close()) else moveTaskToBack(true)
+                    if (state.fullscreen != null) {
+                        change(state.close())
+                    } else {
+                        AdminService.userLeft()
+                        moveTaskToBack(true)
+                    }
                 }
                 return true
             }

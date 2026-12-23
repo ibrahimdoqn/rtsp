@@ -39,4 +39,13 @@ class WallModelTest {
         assertEquals(2, right.move(Direction.DOWN).focus)
         assertEquals(0, right.move(Direction.LEFT).focus)
     }
+
+    @Test
+    fun secilenKamerayaTekAdimdaGecilir() {
+        val ids = listOf("a", "b", "c", "d", "e")
+        val single = WallState(WallLayout.SINGLE, ids).show("d")
+        assertEquals(listOf("d"), single.visible)
+        assertEquals(null, single.fullscreen)
+        assertEquals("c", WallState(WallLayout.QUAD, ids).show("c").fullscreen)
+    }
 }

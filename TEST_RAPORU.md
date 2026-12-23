@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.0.0)
+# Test raporu (sürüm 1.0.1)
 
 **Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
@@ -25,6 +25,8 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | Kameralar kapatılıp açılınca kendiliğinden dönüş | geçti |
 | Yeniden başlatma sonrası kendiliğinden açılış | geçti |
 | Port değişimi, güvenli mod ve web'den çıkış | geçti |
+| 1.0.1: web'den tek dokunuşla istenen kameraya geçiş (tek kamera düzeni) | geçti |
+| 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
 
 Yukarıdaki senaryolar hata ayıklama derlemesiyle yapıldı. İmzalı APK ayrıca emülatöre kuruldu: web'den

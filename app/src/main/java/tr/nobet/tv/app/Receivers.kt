@@ -4,11 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** Kutu açılınca (ve Android arayüzü yeniden başlayınca) ve uygulama güncellenince başlatır. */
+/**
+ * Kutu açılınca (ve Android arayüzü yeniden başlayınca) ekranı açar. Uygulama güncellenince
+ * yalnızca yönetim sayfası geri gelir; ekran kendiliğinden öne gelmez.
+ */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            AdminService.start(context, boot = true)
+            AdminService.start(context, boot = intent.action == Intent.ACTION_BOOT_COMPLETED)
         }
     }
 }

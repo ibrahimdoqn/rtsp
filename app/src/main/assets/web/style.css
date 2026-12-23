@@ -75,3 +75,7 @@ label.check { display: flex; align-items: center; gap: 8px; color: var(--text); 
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .scroll { overflow-x: auto; }
+
+.picks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.picks[hidden] { display: none; }
+.pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-text); font-weight: 600; }
