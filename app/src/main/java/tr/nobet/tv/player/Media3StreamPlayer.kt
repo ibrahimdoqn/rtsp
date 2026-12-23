@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.view.SurfaceView
 import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
@@ -19,7 +20,11 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import tr.nobet.tv.core.LatencyProfile
 import tr.nobet.tv.core.Mask
+import tr.nobet.tv.core.StreamError
+import tr.nobet.tv.core.Transport
+import javax.net.ssl.SSLSocketFactory
 
 @OptIn(UnstableApi::class)
 class Media3StreamPlayer(
@@ -30,45 +35,57 @@ class Media3StreamPlayer(
     private var player: ExoPlayer? = null
     private var decoder: String? = null
     private var format: Format? = null
+    private val softwareDecoders = mutableSetOf<String>()
 
-    /** Yalnızca donanım çözücüler: yazılım çözmeye sessizce düşülmez. */
-    private val hardwareOnly = MediaCodecSelector { mimeType, secure, tunneling ->
+    /** Donanım çözücüler önce; yazılım yalnızca Full HD'ye kadar (aşağıda denetlenir). */
+    private val hardwareFirst = MediaCodecSelector { mimeType, secure, tunneling ->
         MediaCodecSelector.DEFAULT.getDecoderInfos(mimeType, secure, tunneling)
-            .filter { it.hardwareAccelerated }
+            .onEach { if (!it.hardwareAccelerated) softwareDecoders.add(it.name) }
+            .sortedByDescending { it.hardwareAccelerated }
     }
 
-    override fun play(surface: SurfaceView, url: String, forceTcp: Boolean) {
+    override fun play(surface: SurfaceView, request: StreamPlayer.Request) {
         release()
         val trackSelector = DefaultTrackSelector(context)
         trackSelector.parameters = trackSelector.buildUponParameters()
             // Arayüz 720p olsa da yayın kalitesi görünüm boyutuna göre düşürülmez.
             .clearViewportSizeConstraints()
-            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
+            .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, !request.audio)
             .build()
-        val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(1_000, 3_000, 500, 1_000)
-            .build()
-        val renderers = DefaultRenderersFactory(context).setMediaCodecSelector(hardwareOnly)
-
-        val exo = ExoPlayer.Builder(context, renderers)
+        val (min, max, start, rebuffer) = when (request.latency) {
+            LatencyProfile.LOW -> intArrayOf(500, 1_000, 100, 250)
+            LatencyProfile.BALANCED -> intArrayOf(1_000, 3_000, 500, 1_000)
+            LatencyProfile.STABLE -> intArrayOf(3_000, 8_000, 1_500, 3_000)
+        }
+        val exo = ExoPlayer.Builder(context, DefaultRenderersFactory(context).setMediaCodecSelector(hardwareFirst))
             .setTrackSelector(trackSelector)
-            .setLoadControl(loadControl)
+            // Yavaş kutularda çözücünün bırakılması varsayılan 500 ms'yi aşabilir.
+            .setReleaseTimeoutMs(2_000)
+            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(min, max, start, rebuffer).build())
             .build()
+        if (request.audio) {
+            val attributes = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
+                .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build()
+            exo.setAudioAttributes(attributes, true)
+        }
         exo.addListener(object : Player.Listener {
+            // Bırakılmış oynatıcının geç gelen bildirimleri yeni denemeyi etkilemesin.
             override fun onVideoSizeChanged(videoSize: VideoSize) {
-                listener.onVideoSize(videoSize.width, videoSize.height)
+                if (player === exo) listener.onVideoSize(videoSize.width, videoSize.height)
             }
 
-            override fun onRenderedFirstFrame() = listener.onFirstFrame()
+            override fun onRenderedFirstFrame() {
+                if (player === exo) listener.onFirstFrame()
+            }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState == Player.STATE_ENDED) listener.onEnded()
+                if (player === exo && playbackState == Player.STATE_ENDED) {
+                    listener.onError(StreamError.UNREACHABLE, "Yayın bitti")
+                }
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                val causes = generateSequence(error.cause) { it.cause }
-                    .joinToString(" <- ") { "${it.javaClass.simpleName}: ${it.message}" }
-                listener.onError(error.errorCodeName, Mask.text(causes))
+                if (player === exo) report(error)
             }
         })
         exo.addAnalyticsListener(object : AnalyticsListener {
@@ -79,6 +96,7 @@ class Media3StreamPlayer(
                 initializationDurationMs: Long,
             ) {
                 decoder = decoderName
+                rejectLargeSoftwareDecode()
             }
 
             override fun onVideoInputFormatChanged(
@@ -87,18 +105,44 @@ class Media3StreamPlayer(
                 decoderReuseEvaluation: DecoderReuseEvaluation?,
             ) {
                 format = newFormat
+                rejectLargeSoftwareDecode()
             }
         })
 
         val source = RtspMediaSource.Factory()
-            .setForceUseRtpTcp(forceTcp)
+            .setForceUseRtpTcp(request.transport == Transport.TCP || request.secure)
             .setTimeoutMs(8_000)
-            .createMediaSource(MediaItem.fromUri(Uri.parse(url)))
+            .apply { if (request.secure) setSocketFactory(SSLSocketFactory.getDefault()) }
+            .createMediaSource(MediaItem.fromUri(Uri.parse(request.url)))
+        player = exo
         exo.setVideoSurfaceView(surface)
         exo.setMediaSource(source)
         exo.playWhenReady = true
         exo.prepare()
-        player = exo
+    }
+
+    /** 1080p üstünde sessizce yazılımla çözülmez. */
+    private fun rejectLargeSoftwareDecode() {
+        val current = format ?: return
+        if (decoder in softwareDecoders && current.width.toLong() * current.height > 1920L * 1088) {
+            player?.stop()
+            listener.onError(StreamError.UNSUPPORTED, "Donanım çözücü yok: ${current.width}x${current.height}")
+        }
+    }
+
+    private fun report(error: PlaybackException) {
+        val chain = generateSequence<Throwable>(error.cause) { it.cause }.toList()
+        val detail = error.errorCodeName + " " +
+            chain.joinToString(" <- ") { "${it.javaClass.simpleName}: ${it.message}" }
+        val kind = when {
+            Regex("""\b(401|403)\b""").containsMatchIn(detail) -> StreamError.AUTH
+            Regex("""\b404\b""").containsMatchIn(detail) -> StreamError.NOT_FOUND
+            // Hiçbir iz seçilemediğinde Media3 RtspClient NullPointerException verir.
+            error.errorCodeName.startsWith("ERROR_CODE_DECOD") ||
+                chain.any { it is NullPointerException } -> StreamError.UNSUPPORTED
+            else -> StreamError.UNREACHABLE
+        }
+        listener.onError(kind, Mask.text(detail))
     }
 
     override fun stats(): StreamPlayer.Stats {
@@ -106,18 +150,21 @@ class Media3StreamPlayer(
         val current = format
         return StreamPlayer.Stats(
             decoder = decoder,
+            software = decoder in softwareDecoders,
             mimeType = current?.sampleMimeType,
-            width = player?.videoSize?.width ?: 0,
-            height = player?.videoSize?.height ?: 0,
-            declaredFps = current?.frameRate ?: Format.NO_VALUE.toFloat(),
+            width = player?.videoSize?.width?.takeIf { it > 0 } ?: current?.width?.coerceAtLeast(0) ?: 0,
+            height = player?.videoSize?.height?.takeIf { it > 0 } ?: current?.height?.coerceAtLeast(0) ?: 0,
+            declaredFps = current?.frameRate ?: -1f,
             renderedFrames = counters?.renderedOutputBufferCount ?: 0,
             droppedFrames = counters?.droppedBufferCount ?: 0,
         )
     }
 
     override fun release() {
-        player?.release()
+        // Önce sahipliği bırak: release() sırasında gelen bildirimler yok sayılır.
+        val old = player
         player = null
+        old?.release()
         decoder = null
         format = null
     }

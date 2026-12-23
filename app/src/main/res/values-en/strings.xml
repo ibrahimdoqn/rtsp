@@ -1,4 +1,35 @@
 <resources>
     <string name="app_name">Nöbet</string>
-    <string name="measure_idle">Nöbet measurement build\nThis screen is driven by the olcum.ps1 script on your computer.</string>
+    <string name="service_running">Admin page is available</string>
+    <string name="open_on">Open on your phone or computer:</string>
+    <string name="no_network">Waiting for the network…</string>
+    <string name="welcome">Add your cameras</string>
+    <string name="welcome_hint">No remote needed: everything is done on the admin page. Just be on the same network.</string>
+    <string name="safe_title">Safe mode</string>
+    <string name="safe_text">The app closed repeatedly, so streams were not started. Turn off the faulty camera on the admin page, then press “Start streams”.</string>
+    <string name="connecting">Connecting…</string>
+    <string name="error_unreachable">Camera unreachable</string>
+    <string name="error_auth">Wrong user name or password</string>
+    <string name="error_unsupported">This stream cannot be decoded</string>
+    <string name="error_unsupported_hint">Try the sub stream in the admin page</string>
+    <string name="error_not_found">Stream path not found</string>
+    <string name="error_frozen">Picture froze, reconnecting</string>
+    <string name="error_address">Invalid address</string>
+    <string name="all_disabled">All cameras are turned off</string>
+    <string name="menu_title">Settings</string>
+    <string name="menu_layout">Layout: %1$s</string>
+    <string name="layout_single">Single camera</string>
+    <string name="layout_dual">2-up</string>
+    <string name="layout_quad">4-up</string>
+    <string name="layout_one_three">1 large + 3 small</string>
+    <string name="menu_rotation_off">Cycling: off</string>
+    <string name="menu_rotation">Cycling: %1$d s</string>
+    <string name="menu_names">Camera names: %1$s</string>
+    <string name="menu_autostart">Start on boot: %1$s</string>
+    <string name="on">on</string>
+    <string name="off">off</string>
+    <string name="menu_overlay">Allow display over other apps</string>
+    <string name="overlay_manual">No settings screen on this device. From a computer: adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow</string>
+    <string name="menu_close">Close</string>
+    <string name="menu_about">Version %1$s · %2$s</string>
 </resources>

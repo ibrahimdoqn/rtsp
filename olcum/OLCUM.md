@@ -32,13 +32,13 @@ Adres gizli girilir. Sonuçlarda kullanıcı adı ve şifre maskelenir; yine de 
 
 ## Kutuda ne yapar
 
-Yalnızca `tr.nobet.tv` uygulamasını kurar, başlatır ve durdurur; `logcat` tamponunu temizler.
+Yalnızca `tr.nobet.tv.olcum` uygulamasını kurar, başlatır ve durdurur; `logcat` tamponunu temizler.
 Diğer komutlar okuma komutudur. Sistem bölümlerine, 2K uygulamasına ve ADB ayarlarına dokunmaz.
 
 Kaldırmak için:
 
 ```powershell
-.\araclar\adb\platform-tools\adb.exe -s 192.168.30.116:5555 uninstall tr.nobet.tv
+.\araclar\adb\platform-tools\adb.exe -s 192.168.30.116:5555 uninstall tr.nobet.tv.olcum
 ```
 
 (adb sisteminizde zaten kuruluysa `adb` yazmanız yeterli.)

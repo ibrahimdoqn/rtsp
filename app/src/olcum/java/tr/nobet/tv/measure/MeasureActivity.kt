@@ -20,6 +20,8 @@ import org.json.JSONObject
 import tr.nobet.tv.R
 import tr.nobet.tv.core.Layouts
 import tr.nobet.tv.core.Rect
+import tr.nobet.tv.core.StreamError
+import tr.nobet.tv.core.Transport
 import tr.nobet.tv.core.WallLayout
 import tr.nobet.tv.player.Media3StreamPlayer
 import tr.nobet.tv.player.StreamPlayer
@@ -150,20 +152,19 @@ class MeasureActivity : Activity() {
                 log(JSONObject().put("kind", "firstFrame").put("tile", index).put("ms", tile.firstFrameMs))
             }
 
-            override fun onError(code: String, detail: String) {
+            override fun onError(error: StreamError, detail: String) {
+                val code = error.name
                 tile.error = code
                 label.text = getString(R.string.app_name) + " ${index + 1}: $code"
                 log(JSONObject().put("kind", "error").put("tile", index).put("code", code).put("detail", detail))
             }
 
-            override fun onEnded() {
-                log(JSONObject().put("kind", "ended").put("tile", index))
-            }
         })
         tile.player = player
         tile.startedAt = SystemClock.elapsedRealtime()
         tile.lastAt = tile.startedAt
-        runCatching { player.play(surface, urls[index], forceTcp) }.onFailure {
+        val transport = if (forceTcp) Transport.TCP else Transport.AUTO
+        runCatching { player.play(surface, StreamPlayer.Request(urls[index], transport = transport)) }.onFailure {
             log(JSONObject().put("kind", "error").put("tile", index).put("code", it.javaClass.simpleName))
         }
         return tile
@@ -182,7 +183,7 @@ class MeasureActivity : Activity() {
                 .put("decoder", stats.decoder ?: JSONObject.NULL)
                 .put("mime", stats.mimeType ?: JSONObject.NULL)
                 .put("width", stats.width).put("height", stats.height)
-                .put("fps", shownFps)
+                .put("fps", shownFps).put("software", stats.software)
                 .put("rendered", stats.renderedFrames).put("dropped", stats.droppedFrames),
         )
         if (tile.error == null) {

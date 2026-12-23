@@ -2,6 +2,7 @@ package tr.nobet.tv.core
 
 data class Rect(val x: Int, val y: Int, val width: Int, val height: Int)
 
+@kotlinx.serialization.Serializable
 enum class WallLayout(val slots: Int) { SINGLE(1), DUAL(2), QUAD(4), ONE_PLUS_THREE(4) }
 
 /** Kutucukların ekrandaki yerleri. Piksel artıkları son satır ve sütuna verilir. */

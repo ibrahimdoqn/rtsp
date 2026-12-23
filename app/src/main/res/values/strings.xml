@@ -1,4 +1,35 @@
 <resources>
     <string name="app_name">Nöbet</string>
-    <string name="measure_idle">Nöbet ölçüm sürümü\nBu ekran bilgisayardaki olcum.ps1 betiğiyle sürülür.</string>
+    <string name="service_running">Yönetim sayfası açık</string>
+    <string name="open_on">Telefon veya bilgisayarınızda açın:</string>
+    <string name="no_network">Ağ bağlantısı bekleniyor…</string>
+    <string name="welcome">Kameralarınızı ekleyin</string>
+    <string name="welcome_hint">Kumandaya gerek yok: her şey yönetim sayfasından yapılır. Aynı ağda olmanız yeterli.</string>
+    <string name="safe_title">Güvenli mod</string>
+    <string name="safe_text">Uygulama art arda kapandığı için yayınlar açılmadı. Yönetim sayfasından sorunlu kamerayı kapatıp “Yayınları başlat”a basın.</string>
+    <string name="connecting">Bağlanıyor…</string>
+    <string name="error_unreachable">Kameraya ulaşılamıyor</string>
+    <string name="error_auth">Kullanıcı adı veya şifre yanlış</string>
+    <string name="error_unsupported">Bu yayın çözülemiyor</string>
+    <string name="error_unsupported_hint">Yönetim sayfasından alt akışı seçmeyi deneyin</string>
+    <string name="error_not_found">Yayın yolu bulunamadı</string>
+    <string name="error_frozen">Görüntü dondu, yenileniyor</string>
+    <string name="error_address">Adres geçersiz</string>
+    <string name="all_disabled">Tüm kameralar kapalı</string>
+    <string name="menu_title">Ayarlar</string>
+    <string name="menu_layout">Düzen: %1$s</string>
+    <string name="layout_single">Tek kamera</string>
+    <string name="layout_dual">2\'li</string>
+    <string name="layout_quad">4\'lü</string>
+    <string name="layout_one_three">1 büyük + 3 küçük</string>
+    <string name="menu_rotation_off">Sırayla gezme: kapalı</string>
+    <string name="menu_rotation">Sırayla gezme: %1$d sn</string>
+    <string name="menu_names">Kamera adları: %1$s</string>
+    <string name="menu_autostart">Açılışta başlat: %1$s</string>
+    <string name="on">açık</string>
+    <string name="off">kapalı</string>
+    <string name="menu_overlay">Üzerinde gösterme izni ver</string>
+    <string name="overlay_manual">Bu cihazda ayar ekranı yok. Bilgisayardan: adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow</string>
+    <string name="menu_close">Kapat</string>
+    <string name="menu_about">Sürüm %1$s · %2$s</string>
 </resources>

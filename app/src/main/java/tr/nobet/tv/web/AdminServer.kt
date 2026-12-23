@@ -1,0 +1,451 @@
+package tr.nobet.tv.web
+
+import io.ktor.http.ContentDisposition
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
+import io.ktor.server.cio.CIO
+import io.ktor.server.engine.EmbeddedServer
+import io.ktor.server.engine.connector
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.request.header
+import io.ktor.server.request.httpMethod
+import io.ktor.server.request.receiveChannel
+import io.ktor.server.response.header
+import io.ktor.server.response.respondBytes
+import io.ktor.server.response.respondText
+import io.ktor.server.response.respondTextWriter
+import io.ktor.server.routing.delete
+import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.server.routing.put
+import io.ktor.server.routing.routing
+import io.ktor.utils.io.readRemaining
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.io.readByteArray
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import tr.nobet.tv.core.AppConfig
+import tr.nobet.tv.core.Backup
+import tr.nobet.tv.core.BackupException
+import tr.nobet.tv.core.Camera
+import tr.nobet.tv.core.CameraStatus
+import tr.nobet.tv.core.ConfigStore
+import tr.nobet.tv.core.LatencyProfile
+import tr.nobet.tv.core.LogBuffer
+import tr.nobet.tv.core.NetGuard
+import tr.nobet.tv.core.RtspAddress
+import tr.nobet.tv.core.SecretBox
+import tr.nobet.tv.core.sameServers
+import tr.nobet.tv.core.StatusBoard
+import tr.nobet.tv.core.StreamKind
+import tr.nobet.tv.core.Transport
+import tr.nobet.tv.core.TvState
+import tr.nobet.tv.core.ViewAction
+import tr.nobet.tv.core.WallLayout
+import tr.nobet.tv.core.rtsp.ProbeResult
+import java.util.UUID
+
+@Serializable
+data class SystemInfo(
+    val version: String,
+    val uptimeSeconds: Long,
+    val appMemoryMb: Long,
+    val freeMemoryMb: Long,
+    /** Okunamıyorsa null. */
+    val temperature: Float?,
+    /** HDMI çıkışı; güvenilir biçimde ölçülemiyorsa boş. */
+    val screen: String,
+    val safeMode: Boolean,
+    val overlayAllowed: Boolean,
+)
+
+/** Sunucunun cihazdan istediği her şey. */
+class AdminContext(
+    val store: ConfigStore,
+    val secrets: SecretBox,
+    val board: StatusBoard,
+    val log: LogBuffer,
+    val asset: (String) -> ByteArray?,
+    val system: () -> SystemInfo,
+    val probe: (url: String, username: String, password: String) -> ProbeResult,
+    /** Bu kodek ve boyut donanımla çözülebiliyor mu. */
+    val canDecode: (codec: String, width: Int, height: Int) -> Boolean,
+    val clearSafeMode: () -> Unit = {},
+    /** Duvarı TV'de öne getirir; izin yoksa false. */
+    val openWall: () -> Boolean = { false },
+)
+
+@Serializable
+data class CameraView(
+    val id: String,
+    val name: String,
+    val mainUrl: String,
+    val subUrl: String,
+    val username: String,
+    val sifreVar: Boolean,
+    val transport: Transport,
+    val latency: LatencyProfile,
+    val audio: Boolean,
+    val enabled: Boolean,
+    val gridStream: StreamKind,
+    val fullStream: StreamKind,
+)
+
+@Serializable
+data class CameraInput(
+    val id: String? = null,
+    val name: String = "",
+    val mainUrl: String = "",
+    val subUrl: String = "",
+    val username: String = "",
+    /** Boşsa kayıtlı şifre korunur. */
+    val password: String = "",
+    val clearPassword: Boolean = false,
+    val transport: Transport = Transport.TCP,
+    val latency: LatencyProfile = LatencyProfile.BALANCED,
+    val audio: Boolean = false,
+    val enabled: Boolean = true,
+    val gridStream: StreamKind = StreamKind.SUB,
+    val fullStream: StreamKind = StreamKind.MAIN,
+)
+
+@Serializable data class OrderInput(val ids: List<String>)
+@Serializable data class ScreenInput(val layout: WallLayout, val rotationEnabled: Boolean, val rotationSeconds: Int, val showNames: Boolean)
+@Serializable data class ViewInput(val action: ViewAction, val id: String? = null)
+@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean)
+@Serializable data class BackupInput(val data: String)
+@Serializable data class ConfigView(val cameras: List<CameraView>, val screen: ScreenInput, val settings: SettingsInput)
+@Serializable data class StatusView(val cameras: Map<String, CameraStatus>, val tv: TvState, val system: SystemInfo)
+@Serializable data class TestView(val result: ProbeResult, val decodable: Boolean)
+@Serializable data class ErrorView(val error: String)
+
+private class ApiError(val status: HttpStatusCode, val code: String) : Exception(code)
+
+private fun bad(code: String): Nothing = throw ApiError(HttpStatusCode.BadRequest, code)
+
+class AdminServer(private val context: AdminContext) {
+
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    /** Silinen kameralar, geri alınabilsin diye bellekte tutulur. */
+    private val trash = LinkedHashMap<String, Pair<Int, Camera>>()
+
+    fun create(port: Int): EmbeddedServer<*, *> = embeddedServer(
+        CIO,
+        configure = {
+            connector {
+                this.port = port
+                host = "0.0.0.0"
+            }
+            reuseAddress = true
+        },
+    ) {
+        intercept(ApplicationCallPipeline.Plugins) {
+            try {
+                guard(call)
+                proceed()
+            } catch (e: ApiError) {
+                call.reply(ErrorView.serializer(), ErrorView(e.code), e.status)
+                finish()
+            } catch (e: BackupException) {
+                call.reply(ErrorView.serializer(), ErrorView(e.code), HttpStatusCode.BadRequest)
+                finish()
+            } catch (e: kotlinx.serialization.SerializationException) {
+                call.reply(ErrorView.serializer(), ErrorView("bad_request"), HttpStatusCode.BadRequest)
+                finish()
+            }
+        }
+        routing {
+            static()
+            cameras()
+            screenAndStatus()
+            settings()
+        }
+    }
+
+    // ------------------------------------------------------------------ koruma
+
+    private fun guard(call: ApplicationCall) {
+        val request = call.request
+        call.response.header("X-Content-Type-Options", "nosniff")
+        call.response.header("X-Frame-Options", "DENY")
+        call.response.header("Referrer-Policy", "no-referrer")
+        call.response.header("Cache-Control", "no-store")
+        call.response.header(
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        )
+        if (!NetGuard.isLocal(request.local.remoteAddress)) throw ApiError(HttpStatusCode.Forbidden, "not_local")
+        val host = request.header(HttpHeaders.Host)
+        if (!NetGuard.hostAllowed(host, request.local.localPort)) throw ApiError(HttpStatusCode.Forbidden, "bad_host")
+        val changes = request.httpMethod != HttpMethod.Get && request.httpMethod != HttpMethod.Head
+        if (changes && !NetGuard.originAllowed(request.header(HttpHeaders.Origin), host!!)) {
+            throw ApiError(HttpStatusCode.Forbidden, "bad_origin")
+        }
+        // Sayfada giriş yoktur. Özel başlık, başka bir sitenin tarayıcı üzerinden ayar
+        // değiştirmesini engeller (ön denetim isteği yanıtlanmaz).
+        if (changes && request.header("X-Nobet") == null) throw ApiError(HttpStatusCode.Forbidden, "csrf")
+    }
+
+    // ------------------------------------------------------------------ yardımcılar
+
+    private suspend fun <T> ApplicationCall.reply(
+        serializer: KSerializer<T>,
+        value: T,
+        status: HttpStatusCode = HttpStatusCode.OK,
+    ) = respondText(json.encodeToString(serializer, value), ContentType.Application.Json, status)
+
+    private suspend fun ApplicationCall.done() = respondText("{}", ContentType.Application.Json)
+
+    private suspend fun <T> ApplicationCall.body(serializer: KSerializer<T>): T {
+        val bytes = receiveChannel().readRemaining(MAX_BODY + 1L).readByteArray()
+        if (bytes.size > MAX_BODY) throw ApiError(HttpStatusCode.PayloadTooLarge, "too_large")
+        return try {
+            json.decodeFromString(serializer, bytes.decodeToString())
+        } catch (e: IllegalArgumentException) {
+            bad("bad_request")
+        }
+    }
+
+    private fun view(c: Camera) = CameraView(
+        c.id, c.name, c.mainUrl, c.subUrl, c.username, c.passwordEnc.isNotEmpty(),
+        c.transport, c.latency, c.audio, c.enabled, c.gridStream, c.fullStream,
+    )
+
+    private fun configView(config: AppConfig) = ConfigView(
+        config.cameras.map(::view),
+        config.settings.run { ScreenInput(layout, rotationEnabled, rotationSeconds, showNames) },
+        config.settings.run { SettingsInput(language, port, autostart) },
+    )
+
+    /** Formdan gelen veriyi doğrular; adrese gömülü kimlik bilgisini ayrı alanlara taşır. */
+    private fun build(input: CameraInput, old: Camera?): Camera {
+        val name = input.name.trim()
+        if (name.isEmpty() || name.length > 60) bad("name")
+        val main = RtspAddress.parse(input.mainUrl) ?: bad("main_url")
+        val sub = if (input.subUrl.isBlank()) null else RtspAddress.parse(input.subUrl) ?: bad("sub_url")
+        val username = input.username.ifEmpty { main.username.ifEmpty { sub?.username ?: "" } }
+        val password = input.password.ifEmpty { main.password.ifEmpty { sub?.password ?: "" } }
+        if (':' in username) bad("username")
+        val sealed = when {
+            password.isNotEmpty() -> context.secrets.seal(password)
+            input.clearPassword -> ""
+            else -> old?.passwordEnc ?: ""
+        }
+        val camera = Camera(
+            id = old?.id ?: UUID.randomUUID().toString(),
+            name = name,
+            mainUrl = main.bare,
+            subUrl = sub?.bare ?: "",
+            username = username,
+            passwordEnc = sealed,
+            transport = input.transport,
+            latency = input.latency,
+            audio = input.audio,
+            enabled = input.enabled,
+            gridStream = input.gridStream,
+            fullStream = input.fullStream,
+        )
+        // Kayıtlı şifre yeni bir sunucuya kendiliğinden gönderilmez.
+        if (password.isEmpty() && sealed.isNotEmpty() && !old!!.sameServers(camera)) bad("password_needed")
+        return camera
+    }
+
+    // ------------------------------------------------------------------ yollar
+
+    private fun io.ktor.server.routing.Route.static() {
+        val files = mapOf(
+            "/" to ("index.html" to ContentType.Text.Html),
+            "/app.js" to ("app.js" to ContentType.Application.JavaScript),
+            "/style.css" to ("style.css" to ContentType.Text.CSS),
+            "/favicon.svg" to ("favicon.svg" to ContentType.Image.SVG),
+        )
+        for ((route, file) in files) {
+            get(route) {
+                val bytes = context.asset(file.first) ?: throw ApiError(HttpStatusCode.NotFound, "not_found")
+                call.respondBytes(bytes, file.second)
+            }
+        }
+    }
+
+    private fun io.ktor.server.routing.Route.cameras() {
+        get("/api/config") {
+            call.reply(ConfigView.serializer(), configView(context.store.current()))
+        }
+        post("/api/cameras") {
+            val camera = build(call.body(CameraInput.serializer()), null)
+            context.store.update {
+                if (it.cameras.size >= MAX_CAMERAS) bad("too_many")
+                it.copy(cameras = it.cameras + camera)
+            }
+            context.log.add("Kamera eklendi: ${camera.name}")
+            call.reply(CameraView.serializer(), view(camera))
+        }
+        put("/api/cameras/{id}") {
+            val id = call.parameters["id"]
+            val input = call.body(CameraInput.serializer())
+            var saved: Camera? = null
+            context.store.update { config ->
+                val old = config.cameras.firstOrNull { it.id == id }
+                    ?: throw ApiError(HttpStatusCode.NotFound, "not_found")
+                val camera = build(input, old)
+                saved = camera
+                config.copy(cameras = config.cameras.map { if (it.id == id) camera else it })
+            }
+            call.reply(CameraView.serializer(), view(saved!!))
+        }
+        delete("/api/cameras/{id}") {
+            val id = call.parameters["id"]
+            context.store.update { config ->
+                val index = config.cameras.indexOfFirst { it.id == id }
+                if (index < 0) throw ApiError(HttpStatusCode.NotFound, "not_found")
+                synchronized(trash) {
+                    trash[config.cameras[index].id] = index to config.cameras[index]
+                    while (trash.size > 10) trash.remove(trash.keys.first())
+                }
+                config.copy(cameras = config.cameras.filterNot { it.id == id })
+            }
+            call.done()
+        }
+        post("/api/cameras/{id}/restore") {
+            val removed = synchronized(trash) { trash.remove(call.parameters["id"]) }
+                ?: throw ApiError(HttpStatusCode.NotFound, "not_found")
+            context.store.update { config ->
+                val list = config.cameras.toMutableList()
+                if (list.none { it.id == removed.second.id }) {
+                    list.add(removed.first.coerceIn(0, list.size), removed.second)
+                }
+                config.copy(cameras = list)
+            }
+            call.done()
+        }
+        post("/api/cameras/{id}/duplicate") {
+            context.store.update { config ->
+                val index = config.cameras.indexOfFirst { it.id == call.parameters["id"] }
+                if (index < 0) throw ApiError(HttpStatusCode.NotFound, "not_found")
+                if (config.cameras.size >= MAX_CAMERAS) bad("too_many")
+                val source = config.cameras[index]
+                val copy = source.copy(id = UUID.randomUUID().toString(), name = "${source.name} (2)".take(60))
+                config.copy(cameras = config.cameras.toMutableList().apply { add(index + 1, copy) })
+            }
+            call.done()
+        }
+        put("/api/order") {
+            val ids = call.body(OrderInput.serializer()).ids
+            context.store.update { config ->
+                val byId = config.cameras.associateBy { it.id }
+                if (ids.size != byId.size || ids.toSet() != byId.keys) bad("order")
+                config.copy(cameras = ids.map { byId.getValue(it) })
+            }
+            call.done()
+        }
+        post("/api/test") {
+            val input = call.body(CameraInput.serializer())
+            val old = context.store.current().cameras.firstOrNull { it.id == input.id }
+            val address = RtspAddress.parse(input.mainUrl) ?: bad("main_url")
+            val username = input.username.ifEmpty { address.username }
+            var password = input.password.ifEmpty { address.password }
+            // Kayıtlı şifre yalnızca kayıtlı sunucuya gönderilir.
+            if (password.isEmpty() && !input.clearPassword && old != null) {
+                val saved = listOf(old.mainUrl, old.subUrl).mapNotNull(RtspAddress::parse)
+                if (saved.any { it.host == address.host && it.port == address.port }) {
+                    password = context.secrets.open(old.passwordEnc) ?: ""
+                }
+            }
+            val result = withContext(Dispatchers.IO) { context.probe(address.bare, username, password) }
+            val decodable = !result.ok || result.width == 0 ||
+                context.canDecode(result.codec, result.width, result.height)
+            context.log.add("Test ${address.bare}: ${if (result.ok) "tamam" else result.error}")
+            call.reply(TestView.serializer(), TestView(result, decodable))
+        }
+    }
+
+    private fun io.ktor.server.routing.Route.screenAndStatus() {
+        put("/api/screen") {
+            val input = call.body(ScreenInput.serializer())
+            context.store.update {
+                it.copy(
+                    settings = it.settings.copy(
+                        layout = input.layout,
+                        rotationEnabled = input.rotationEnabled,
+                        rotationSeconds = input.rotationSeconds.coerceIn(5, 3600),
+                        showNames = input.showNames,
+                    ),
+                )
+            }
+            call.done()
+        }
+        post("/api/view") {
+            val input = call.body(ViewInput.serializer())
+            context.board.request(input.action, input.id)
+            call.done()
+        }
+        post("/api/tv/open") {
+            if (!context.openWall()) throw ApiError(HttpStatusCode.Conflict, "no_overlay")
+            call.done()
+        }
+        post("/api/safe-mode/clear") {
+            context.clearSafeMode()
+            call.done()
+        }
+        get("/api/status") {
+            call.reply(StatusView.serializer(), status())
+        }
+        get("/api/events") {
+            call.respondTextWriter(ContentType.Text.EventStream) {
+                // İstemci ayrılınca yazma hata verir ve döngü biter.
+                while (true) {
+                    write("data: ${json.encodeToString(StatusView.serializer(), status())}\n\n")
+                    flush()
+                    delay(1_500)
+                }
+            }
+        }
+        get("/api/logs") {
+            call.response.header(
+                HttpHeaders.ContentDisposition,
+                ContentDisposition.Attachment.withParameter("filename", "nobet-gunluk.txt").toString(),
+            )
+            call.respondText(context.log.dump())
+        }
+    }
+
+    private fun status() = StatusView(context.board.cameras.value, context.board.tv.value, context.system())
+
+    private fun io.ktor.server.routing.Route.settings() {
+        put("/api/settings") {
+            val input = call.body(SettingsInput.serializer())
+            if (input.language !in setOf("tr", "en")) bad("language")
+            if (input.port !in 1024..65535) bad("port")
+            context.store.update {
+                it.copy(
+                    settings = it.settings.copy(
+                        language = input.language, port = input.port, autostart = input.autostart,
+                    ),
+                )
+            }
+            call.done()
+        }
+        post("/api/backup") {
+            call.respondText(Backup.export(context.store.current()), ContentType.Application.Json)
+        }
+        post("/api/restore") {
+            val input = call.body(BackupInput.serializer())
+            val restored = context.store.update { Backup.restore(it, input.data) }
+            context.log.add("Yedek geri yüklendi: ${restored.cameras.size} kamera")
+            call.done()
+        }
+    }
+
+    companion object {
+        const val MAX_BODY = 256 * 1024
+        const val MAX_CAMERAS = 64
+    }
+}

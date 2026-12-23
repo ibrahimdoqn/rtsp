@@ -21,8 +21,8 @@ $ErrorActionPreference = "Stop"
 $Kok = $PSScriptRoot
 $Araclar = Join-Path $Kok "araclar"
 $Videolar = Join-Path $Kok "videolar"
-$Paket = "tr.nobet.tv"
-$PencereAdi = "$Paket/.measure.MeasureActivity"
+$Paket = "tr.nobet.tv.olcum"
+$PencereAdi = "$Paket/tr.nobet.tv.measure.MeasureActivity"
 $Windows = ($env:OS -eq "Windows_NT")
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 

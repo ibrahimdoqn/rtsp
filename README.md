@@ -1,14 +1,93 @@
 # Nöbet
 
-Android TV için RTSP kamera duvarı. Geliştirme aşamasında: şu an yalnızca **1. aşama (risk denemesi)** var.
+Android TV kutusunda RTSP kamera duvarı. Her şey aynı ağdaki telefon veya bilgisayarın
+tarayıcısından yönetilir; kumandaya gerek yoktur.
 
-- Ölçümü çalıştırmak: [olcum/OLCUM.md](olcum/OLCUM.md)
-- Sonuçlar: [TEST_RAPORU.md](TEST_RAPORU.md)
+| TV | Yönetim sayfası |
+|---|---|
+| ![TV](docs/tv.png) | ![Web](docs/web.png) |
 
-## Derleme
+## Kurulum (Windows)
+
+Teslim zip'ini bir klasöre açın, o klasörde PowerShell'de:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\kur.ps1
+```
+
+Betik `adb` yoksa sorarak indirir, uygulamayı kurar, "üzerinde göster" iznini verir ve başlatır.
+Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için aynı komut.
+
+Elle kurmak isterseniz:
+
+```powershell
+adb install -r nobet-1.0.0.apk
+adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
+adb shell am start -n tr.nobet.tv/.tv.WallActivity
+```
+
+## İlk kullanım
+
+1. Tarayıcıda `http://KUTU_IP:8080` adresini açın (adres ve QR kod TV ekranında da yazar).
+   Giriş, şifre veya kod yoktur.
+2. **Kameralar → Kamera ekle.** Ana akış adresini yazın; varsa alt akışı, kullanıcı adını ve
+   şifreyi ekleyin. Tam adres yapıştırırsanız (`rtsp://kullanici:sifre@ip:554/yol`) parçalarına ayrılır.
+3. **Ana akışı test et** ile deneyin, sonra **Kaydet**.
+
+Kameralarınızın adres biçimi marka ve modele göre değişir; üreticinin belgesine bakın.
+
+## Yönetim sayfası
+
+- **TV:** ekranda ne olduğu canlı görünür. Kameraya dokununca tam ekran olur; önceki/sonraki sayfa,
+  duvara dönüş, düzen, sırayla gezme. Duvar kapalıysa **Duvarı TV'de aç**.
+- **Kameralar:** ekle, düzenle, sil (geri alınabilir), kopyala, kapat, sürükleyerek veya
+  ok düğmeleriyle sırala.
+- **Durum:** çözünürlük, kodek, fps, yeniden bağlanma, düşen kare, bellek, sıcaklık, günlükler.
+- **Ayarlar:** dil, port, açılışta başlatma, yedek al / geri yükle.
+
+Kumanda, fare veya klavye de çalışır: yön tuşları seçer, OK tam ekran yapar, Geri döner,
+Menü (veya OK'a uzun basış) ayarları açar.
+
+## Güvenlik: bilmeniz gerekenler
+
+- **Yönetim sayfasında şifre yoktur.** Evinizdeki ağa bağlanan herkes (misafirler ve ağdaki
+  diğer cihazlar dahil) sayfayı açıp kameraları değiştirebilir. Sayfayı internete açmayın,
+  modemde port yönlendirmesi yapmayın.
+- Sayfa yalnızca yerel ağ adreslerine yanıt verir ve başka bir web sitesinin tarayıcınız
+  üzerinden ayar değiştirmesini engeller.
+- Kamera şifreleri kutuda Android Keystore anahtarıyla şifreli saklanır, sayfaya hiç geri
+  gönderilmez ve yedek dosyasına yazılmaz.
+- Sayfa HTTP kullanır: yazdığınız kamera şifresi, aynı ağı dinleyebilen biri tarafından görülebilir.
+- `rtsps` yalnızca cihazın güvendiği bir sertifikayla çalışır; kameraların kendi imzaladığı
+  sertifikalar reddedilir.
+
+## Sorun giderme
+
+| Belirti | Ne yapmalı |
+|---|---|
+| Sayfa açılmıyor | Telefon/bilgisayar kutuyla aynı ağda mı? Adres TV ekranında veya `adb shell ip addr`. |
+| "Kameraya ulaşılamıyor" | Adres, port ve kameranın açık olduğunu kontrol edin; **test et** ayrıntıyı gösterir. |
+| "Kullanıcı adı veya şifre yanlış" | Şifreyi yeniden yazın. Hesap kilitlenmesin diye deneme aralığı uzundur. |
+| "Bu yayın çözülemiyor" | Kameranın alt akışını kullanın ya da çözünürlüğü/kodeki düşürün. |
+| UDP seçiliyken görüntü yok | TCP seçin. UDP yanıt vermezse oynatıcı TCP'ye de düşebilir. |
+| Kutu açılınca duvar gelmiyor | `kur.ps1`'i yeniden çalıştırın (izin komutunu yeniler). |
+| "Güvenli mod" | Art arda üç çökme olmuş. Sorunlu kamerayı kapatın, sayfanın üstünden **Yayınları başlat**. |
+
+## Kaldırma
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\kur.ps1 -Kaldir
+```
+
+## Geliştirme
 
 JDK 21 ve Android SDK (platform 37.0) gerekir.
 
 ```bash
-./gradlew testDebugUnitTest assembleOlcum
+./gradlew testDebugUnitTest assembleRelease
 ```
+
+İmza için depo kökünde `keystore.properties` (git dışı): `storeFile`, `storePassword`,
+`keyAlias`, `keyPassword`. Donanım ölçüm aracı ayrı bir derlemedir (`assembleOlcum`,
+[olcum/OLCUM.md](olcum/OLCUM.md)). Test sonuçları: [TEST_RAPORU.md](TEST_RAPORU.md).
+Logo seçenekleri: [logo/](logo/). Lisanslar: [LICENSES/](LICENSES/README.md).

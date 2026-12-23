@@ -1,0 +1,50 @@
+package tr.nobet.tv.device
+
+import android.content.Context
+import android.hardware.display.DisplayManager
+import android.media.MediaCodecList
+import android.os.Build
+import android.view.Display
+import java.io.File
+import kotlin.math.roundToInt
+
+/** Cihaza özgü davranışların toplandığı yer. */
+object DeviceProfile {
+
+    /**
+     * Allwinner TV kutularında Android her zaman 1280x720 arayüz bildirir; HDMI çıkışı
+     * buradan öğrenilemez.
+     */
+    private val displayModeIsMisleading =
+        Build.HARDWARE.startsWith("sun", ignoreCase = true)
+
+    /** HDMI çıkışı, güvenilir değilse boş metin. */
+    fun screenDescription(context: Context): String {
+        if (displayModeIsMisleading) return ""
+        val display = context.getSystemService(DisplayManager::class.java)
+            .getDisplay(Display.DEFAULT_DISPLAY) ?: return ""
+        val mode = display.mode
+        return "${mode.physicalWidth}x${mode.physicalHeight}, ${mode.refreshRate.roundToInt()} Hz"
+    }
+
+    /** En sıcak bölge (°C); okunamıyorsa null. */
+    fun temperature(): Float? = runCatching {
+        File("/sys/class/thermal").listFiles { f -> f.name.startsWith("thermal_zone") }
+            ?.mapNotNull { zone -> runCatching { File(zone, "temp").readText().trim().toFloat() }.getOrNull() }
+            ?.map { if (it > 1000) it / 1000 else it }
+            ?.filter { it in 1f..150f }
+            ?.maxOrNull()
+    }.getOrNull()
+
+    /** Kodek adı varsaymadan: bu boyut için uygun bir çözücü var mı. */
+    fun canDecode(codec: String, width: Int, height: Int): Boolean {
+        val mime = if (codec == "H.265") "video/hevc" else "video/avc"
+        val beyondFullHd = width.toLong() * height > 1920L * 1088
+        return MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { info ->
+            !info.isEncoder &&
+                (!beyondFullHd || Build.VERSION.SDK_INT < 29 || info.isHardwareAccelerated) &&
+                info.supportedTypes.any { it.equals(mime, true) } &&
+                info.getCapabilitiesForType(mime).videoCapabilities?.isSizeSupported(width, height) == true
+        }
+    }
+}
