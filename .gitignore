@@ -3,6 +3,8 @@
 build/
 local.properties
 *.apk
+# Kullanıma hazır son derleme depoda durur.
+!/nobet-*.apk
 *.aab
 *.jks
 *.keystore

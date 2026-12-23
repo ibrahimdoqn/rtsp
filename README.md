@@ -9,7 +9,7 @@ tarayıcısından yönetilir; kumandaya gerek yoktur.
 
 ## Kurulum (Windows)
 
-Teslim zip'ini bir klasöre açın, o klasörde PowerShell'de:
+Hazır APK deponun kökünde durur (`nobet-*.apk`). Depoyu "Code → Download ZIP" ile indirin (veya teslim zip'ini kullanın), bir klasöre açıp o klasörde PowerShell'de:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\kur.ps1
