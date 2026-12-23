@@ -17,6 +17,7 @@ import io.ktor.server.request.httpMethod
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.response.header
 import io.ktor.server.response.respondBytes
+import io.ktor.server.response.respondOutputStream
 import io.ktor.server.response.respondText
 import io.ktor.server.response.respondTextWriter
 import io.ktor.server.routing.delete
@@ -50,8 +51,11 @@ import tr.nobet.tv.core.Transport
 import tr.nobet.tv.core.TvState
 import tr.nobet.tv.core.ViewAction
 import tr.nobet.tv.core.WallLayout
+import tr.nobet.tv.core.Zoom
+import tr.nobet.tv.player.LiveStream
 import tr.nobet.tv.core.rtsp.ProbeResult
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 
 @Serializable
 data class SystemInfo(
@@ -81,6 +85,8 @@ class AdminContext(
     val clearSafeMode: () -> Unit = {},
     /** Duvarı TV'de öne getirir; izin yoksa false. */
     val openWall: () -> Boolean = { false },
+    /** Kameranın canlı videosunu açar; açılamazsa null. */
+    val live: (url: String) -> LiveStream? = { null },
 )
 
 @Serializable
@@ -118,6 +124,8 @@ data class CameraInput(
 )
 
 @Serializable data class OrderInput(val ids: List<String>)
+
+@Serializable data class ZoomInput(val id: String, val z: Float = 1f, val x: Float = 0f, val y: Float = 0f)
 @Serializable data class ScreenInput(val layout: WallLayout, val rotationEnabled: Boolean, val rotationSeconds: Int, val showNames: Boolean)
 @Serializable data class ViewInput(val action: ViewAction, val id: String? = null)
 @Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean)
@@ -166,6 +174,7 @@ class AdminServer(private val context: AdminContext) {
             static()
             cameras()
             screenAndStatus()
+            live()
             settings()
         }
     }
@@ -180,7 +189,7 @@ class AdminServer(private val context: AdminContext) {
         call.response.header("Cache-Control", "no-store")
         call.response.header(
             "Content-Security-Policy",
-            "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+            "default-src 'self'; img-src 'self' data:; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
         )
         if (!NetGuard.isLocal(request.local.remoteAddress)) throw ApiError(HttpStatusCode.Forbidden, "not_local")
         val host = request.header(HttpHeaders.Host)
@@ -367,6 +376,51 @@ class AdminServer(private val context: AdminContext) {
         }
     }
 
+    private val viewers = AtomicInteger()
+
+    private fun io.ktor.server.routing.Route.live() {
+        get("/api/live/{id}") {
+            // Başka bir sitenin sayfası kamerayı açtıramasın.
+            val site = call.request.header("Sec-Fetch-Site")
+            if (site != null && site != "same-origin" && site != "none") {
+                throw ApiError(HttpStatusCode.Forbidden, "bad_origin")
+            }
+            val id = call.parameters["id"].orEmpty()
+            val camera = context.store.current().cameras.firstOrNull { it.id == id }
+                ?: throw ApiError(HttpStatusCode.NotFound, "not_found")
+            // Aktarım yalnızca TV bu kamerayı tek başına gösterirken yapılır.
+            if (!context.board.tv.value.showsOnly(id)) throw ApiError(HttpStatusCode.Conflict, "not_single")
+            try {
+                if (viewers.incrementAndGet() > MAX_VIEWERS) throw ApiError(HttpStatusCode.TooManyRequests, "busy")
+                val url = RtspAddress.playbackUrl(
+                    camera.urlFor(camera.fullStream), camera.username, context.secrets.open(camera.passwordEnc) ?: "",
+                ) ?: throw ApiError(HttpStatusCode.BadGateway, "live_failed")
+                val stream = withContext(Dispatchers.IO) { context.live(url) }
+                    ?: throw ApiError(HttpStatusCode.BadGateway, "live_failed")
+                stream.use {
+                    call.respondOutputStream(ContentType.parse(stream.contentType)) {
+                        withContext(Dispatchers.IO) {
+                            val buffer = ByteArray(64 * 1024)
+                            while (context.board.tv.value.showsOnly(id)) {
+                                val count = stream.input.read(buffer)
+                                if (count < 0) break
+                                write(buffer, 0, count)
+                                flush()
+                            }
+                        }
+                    }
+                }
+            } finally {
+                viewers.decrementAndGet()
+            }
+        }
+        post("/api/zoom") {
+            val input = call.body(ZoomInput.serializer())
+            context.board.zoom.value = Zoom.of(input.id, input.z, input.x, input.y)
+            call.done()
+        }
+    }
+
     private fun io.ktor.server.routing.Route.screenAndStatus() {
         put("/api/screen") {
             val input = call.body(ScreenInput.serializer())
@@ -446,6 +500,7 @@ class AdminServer(private val context: AdminContext) {
 
     companion object {
         const val MAX_BODY = 256 * 1024
+        const val MAX_VIEWERS = 3
         const val MAX_CAMERAS = 64
     }
 }

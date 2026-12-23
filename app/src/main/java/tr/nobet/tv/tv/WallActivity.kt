@@ -41,6 +41,7 @@ import tr.nobet.tv.core.TvState
 import tr.nobet.tv.core.ViewAction
 import tr.nobet.tv.core.WallLayout
 import tr.nobet.tv.core.WallState
+import tr.nobet.tv.core.Zoom
 import tr.nobet.tv.player.StreamPlayer
 import java.util.Locale
 
@@ -137,6 +138,14 @@ class WallActivity : Activity() {
             }
         }
         main.launch(Dispatchers.Main) { app.board.view.collect(::apply) }
+        main.launch(Dispatchers.Main) {
+            app.board.zoom.collect {
+                if (config != null) {
+                    applyZoom()
+                    publish()
+                }
+            }
+        }
         runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network) }
         handler.post(ticker)
     }
@@ -225,8 +234,18 @@ class WallActivity : Activity() {
             tile.cameraName = camera.name
         }
         decorate()
+        applyZoom()
         showPanels(current, enabled)
         publish()
+    }
+
+    /** Büyütme yalnızca tek kamera görünümünde geçerlidir; kamera değişince sıfırlanır. */
+    private fun applyZoom() {
+        val zoom = app.board.zoom.value
+        val single = tiles.size == 1 && (state.fullscreen != null || state.layout == WallLayout.SINGLE)
+        val matches = single && tiles.keys.first().cameraId == zoom.id
+        if (zoom.id.isNotEmpty() && !matches && tiles.isNotEmpty()) app.board.zoom.value = Zoom()
+        tiles.forEach { (_, tile) -> tile.setZoom(if (matches) zoom else Zoom()) }
     }
 
     private fun release(tile: CameraTile) {
@@ -286,6 +305,7 @@ class WallActivity : Activity() {
             pageCount = state.pageCount,
             visible = state.visible,
             fullscreen = state.fullscreen,
+            zoom = board.zoom.value,
         )
     }
 

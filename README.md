@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.0.1.apk
+adb install -r nobet-1.1.0.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -38,12 +38,19 @@ Kameralarınızın adres biçimi marka ve modele göre değişir; üreticinin be
 
 ## Yönetim sayfası
 
-- **TV:** ekranda ne olduğu canlı görünür. Kameraya dokununca tam ekran olur; önceki/sonraki sayfa,
-  duvara dönüş, düzen, sırayla gezme. Duvar kapalıysa **Duvarı TV'de aç**.
+- **TV:** açılır listeden kamera seçin (veya ‹ › okları); TV o kamerayı tam ekran gösterir. Sayfada
+  aynı kameranın **canlı görüntüsü** oynar. Sağda düzen, sırayla gezme ve kamera adları.
+- **Zoom:** tek kamera veya tam ekran görünümünde fare tekerleği imlecin olduğu yeri büyütür,
+  sürükleyince kayar, sağ tık tam görüntüye döner. Telefonda iki parmak ve çift dokunuş.
+  Beyaz çerçevenin içi TV'de görünür. Büyütme dijitaldir; yaklaştıkça netlik azalır.
 - **Kameralar:** ekle, düzenle, sil (geri alınabilir), kopyala, kapat, sürükleyerek veya
   ok düğmeleriyle sırala.
 - **Durum:** çözünürlük, kodek, fps, yeniden bağlanma, düşen kare, bellek, sıcaklık, günlükler.
 - **Ayarlar:** dil, port, açılışta başlatma, yedek al / geri yükle.
+
+Canlı görüntü yalnızca TV sekmesi açık ve görünürken, TV tek kamera gösterirken aktarılır; kutu
+videoyu yeniden sıkıştırmaz. Bu sırada kameraya ikinci bir bağlantı açılır. H.265 yayını bazı
+tarayıcılar oynatamaz; `rtsps` kameralarda canlı görüntü yoktur. Zoom her durumda TV'de çalışır.
 
 Kumanda, fare veya klavye de çalışır: yön tuşları seçer, OK tam ekran yapar, Geri döner,
 Menü (veya OK'a uzun basış) ayarları açar.
@@ -51,7 +58,7 @@ Menü (veya OK'a uzun basış) ayarları açar.
 ## Güvenlik: bilmeniz gerekenler
 
 - **Yönetim sayfasında şifre yoktur.** Evinizdeki ağa bağlanan herkes (misafirler ve ağdaki
-  diğer cihazlar dahil) sayfayı açıp kameraları değiştirebilir. Sayfayı internete açmayın,
+  diğer cihazlar dahil) sayfayı açıp **kameraları izleyebilir** ve ayarları değiştirebilir. Sayfayı internete açmayın,
   modemde port yönlendirmesi yapmayın.
 - Sayfa yalnızca yerel ağ adreslerine yanıt verir ve başka bir web sitesinin tarayıcınız
   üzerinden ayar değiştirmesini engeller.
@@ -81,7 +88,8 @@ powershell -ExecutionPolicy Bypass -File .\kur.ps1 -Kaldir
 
 ## Geliştirme
 
-JDK 21 ve Android SDK (platform 37.0) gerekir.
+JDK 21 ve Android SDK (platform 37.0) gerekir. Canlı önizleme aktarıcısı derlenmiş olarak depodadır;
+`relay/main.go` değişirse Go ile `relay/build.sh` çalıştırın.
 
 ```bash
 ./gradlew testDebugUnitTest assembleRelease

@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.0.1)
+# Test raporu (sürüm 1.1.0)
 
 **Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
@@ -26,6 +26,10 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | Yeniden başlatma sonrası kendiliğinden açılış | geçti |
 | Port değişimi, güvenli mod ve web'den çıkış | geçti |
 | 1.0.1: web'den tek dokunuşla istenen kameraya geçiş (tek kamera düzeni) | geçti |
+| 1.1.0: canlı önizleme (H.264, özel karakterli şifre), sekme değişince aktarıcının kapanması | geçti |
+| 1.1.0: fareyle zoom, kaydırma, sağ tıkla sıfırlama; TV'de aynı bölgenin büyümesi | geçti |
+| 1.1.0: H.265 oynatamayan tarayıcıda açıklama | geçti |
+| 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
 
@@ -45,6 +49,14 @@ kamera ekleme, bağlantı testi, oynatma ve durum sayfası geçti; çökme yok, 
 | 8 saatte çökme ve bellek artışı yok | denenmedi (`olcum/uzun_test.ps1`) |
 | 2K tek yayında en sıcak bölge < 80 °C | denenmedi |
 | Günlük ve API yanıtlarında şifre yok | birim testlerinde geçti; kutuda denenmedi |
+
+## Canlı önizleme aktarıcısı
+
+armeabi-v7a derlemesi (kutunun mimarisi) `qemu-arm` altında sahte kameradan geçerli MP4 üretti;
+Android üzerinde yalnızca x86_64 derlemesi çalıştırıldı. Kutuda çalışması, işlemci/bellek yükü,
+TV'de zoom'un donanım çözücüyle davranışı, H.265 önizleme ve telefonda dokunma hareketleri
+**denenmedi**. Emülatör dört yazılım çözücüyle çok yavaşladı (sayfa yanıtları onlarca saniye);
+tek kamerayla 0,3 saniyeye döndü.
 
 ## Betikler
 

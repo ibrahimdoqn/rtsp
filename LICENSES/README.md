@@ -71,3 +71,5 @@
 | org.jetbrains:annotations | 23.0.0 |
 | org.jspecify:jspecify | 1.0.0 |
 | org.slf4j:slf4j-api | 2.0.20 |
+
+Canlı önizleme aktarıcısının bileşenleri (MIT ve BSD): [aktarici.txt](aktarici.txt).

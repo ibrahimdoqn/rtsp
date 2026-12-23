@@ -16,8 +16,10 @@ android {
         // 37'yi hedeflemek yeni cihazlarda yerel ağ için ek çalışma zamanı izni gerektirir;
         // ekranı başında kimse olmadan açılan bir uygulamada bu istenmiyor.
         targetSdk = 36
-        versionCode = 101
-        versionName = "1.0.1"
+        versionCode = 110
+        versionName = "1.1.0"
+        // Aktarıcı bu iki mimari için derlenir; kutu armeabi-v7a.
+        ndk { abiFilters += listOf("armeabi-v7a", "x86_64") }
     }
 
     buildFeatures { buildConfig = true }
@@ -56,6 +58,8 @@ android {
     }
 
     packaging {
+        // Aktarıcı ayrı süreç olarak çalıştırıldığı için APK'dan diske çıkarılmalı.
+        jniLibs.useLegacyPackaging = true
         resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties")
     }
 

@@ -2,6 +2,14 @@
 
 const TEXT = {
   tr: {
+    allCameras: "Tüm kameralar", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
+    zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü. Telefonda iki parmakla yakınlaştır, çift dokunuşla sıfırla.",
+    liveStarting: "Canlı önizleme açılıyor…", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
+    liveUnsupported: "Bu tarayıcı bu yayını oynatamıyor. Zoom yine TV'de çalışır.",
+    general: "Genel", streams: "Yayınlar", advanced: "Gelişmiş", testHint: "Bağlantıyı deneyin: çözünürlük, kodek ve fps gösterilir.",
+    box: "Kutu", logsNote: "Şifreler gizlenir.", download: "İndir", logsTitle: "Günlükler", chooseFile: "Dosya seç", optional: "isteğe bağlı",
+    prevCam: "Önceki kamera", nextCam: "Sonraki kamera",
     tv: "TV", cameras: "Kameralar", status: "Durum", settings: "Ayarlar",
     add: "Kamera ekle", edit: "Düzenle", remove: "Sil", copy: "Kopyala", disable: "Kapat", enable: "Aç",
     up: "Yukarı taşı", down: "Aşağı taşı", drag: "Sıralamak için sürükleyin; klavyede Alt + yön tuşu",
@@ -42,6 +50,14 @@ const TEXT = {
     },
   },
   en: {
+    allCameras: "All cameras", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
+    zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
+    zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture. On a phone pinch to zoom, double tap to reset.",
+    liveStarting: "Starting live preview…", liveFailed: "No live preview, retrying.",
+    liveUnsupported: "This browser cannot play this stream. Zoom still works on the TV.",
+    general: "General", streams: "Streams", advanced: "Advanced", testHint: "Try the connection: resolution, codec and fps are shown.",
+    box: "Box", logsNote: "Passwords are hidden.", download: "Download", logsTitle: "Logs", chooseFile: "Choose file", optional: "optional",
+    prevCam: "Previous camera", nextCam: "Next camera",
     tv: "TV", cameras: "Cameras", status: "Status", settings: "Settings",
     add: "Add camera", edit: "Edit", remove: "Delete", copy: "Duplicate", disable: "Turn off", enable: "Turn on",
     up: "Move up", down: "Move down", drag: "Drag to reorder; Alt + arrow keys on a keyboard",
@@ -84,7 +100,6 @@ const TEXT = {
 };
 
 let lang = "tr", tab = "tv", config = null, status = { cameras: {}, tv: null, system: null }, events = null;
-let editing = null; // düzenlenen kamera: null | {} (yeni) | kamera
 let liveUpdaters = [];
 
 const t = (key, ...args) => (TEXT[lang][key] ?? key).replace(/\{(\d)\}/g, (_, i) => args[i]);
@@ -160,9 +175,10 @@ function render() {
   liveUpdaters = [];
   const tabs = document.getElementById("tabs");
   tabs.replaceChildren(...["tv", "cameras", "status", "settings"].map((name) =>
-    el("button", { class: "ghost", "aria-current": tab === name ? "page" : undefined, onclick: () => { tab = name; editing = null; render(); updateLive(); } }, t(name))));
-  const views = { cameras: editing ? cameraForm : cameraList, tv: tvView, status: statusView, settings: settingsView };
+    el("button", { type: "button", role: "tab", "aria-selected": String(tab === name), onclick: () => { tab = name; render(); updateLive(); } }, t(name))));
+  const views = { cameras: cameraList, tv: tvView, status: statusView, settings: settingsView };
   main.replaceChildren(...[views[tab]()].flat());
+  if (tab !== "tv") live.want(null);
 }
 
 function updateLive() {
@@ -174,6 +190,9 @@ function updateLive() {
     banner.replaceChildren(t("noOverlay"));
   }
   banner.hidden = !system || (!system.safeMode && system.overlayAllowed);
+  const pill = document.getElementById("tvState");
+  const on = !!status.tv?.foreground;
+  pill.replaceChildren(el("i", { class: "dot " + (on ? "PLAYING" : "") }), t(on ? "tvOn" : "tvOff"));
   liveUpdaters.forEach((f) => f());
 }
 
@@ -182,13 +201,26 @@ function describe(s) {
   return `${s.width}x${s.height} ${s.codec}${s.fps ? `, ${Math.round(s.fps * 10) / 10} fps` : ""}`;
 }
 
+function button(label, onclick, extra = "", props = {}) {
+  return el("button", { type: "button", class: "btn " + extra, onclick, ...props }, label);
+}
+
+function row(label, control, note) {
+  return el("div", { class: "row" },
+    el("div", { class: "grow" }, el("div", { class: "t" }, label), note && el("div", { class: "s" }, note)), control);
+}
+
+function toggle(label, checked) {
+  return el("input", { type: "checkbox", class: "sw", checked, "aria-label": label });
+}
+
 function cameraList() {
-  const list = config.cameras.map(cameraCard);
+  const list = config.cameras.map(cameraRow);
   return [
-    el("div", { class: "row" }, el("h1", { class: "grow" }, t("cameras")),
-      el("button", { class: "primary", onclick: () => { editing = {}; render(); } }, t("add"))),
-    list.length ? list : el("p", { class: "muted" }, t("empty")),
-  ].flat();
+    el("div", { class: "head" }, el("h1", {}, t("cameras")), button(t("add"), () => cameraForm({}), "fill")),
+    list.length ? el("div", { class: "card" }, list) : el("p", { class: "hint" }, t("empty")),
+    list.length > 1 && el("p", { class: "hint" }, t("drag")),
+  ].filter(Boolean);
 }
 
 async function saveOrder(ids) {
@@ -204,49 +236,40 @@ function moveCamera(id, delta, focusSelector) {
 }
 
 let dragged = null;
-function cameraCard(camera) {
+function cameraRow(camera) {
   const dot = el("span", { class: "dot" });
-  const state = el("span", { class: "muted" });
-  const detail = el("p", { class: "muted" });
-  const card = el("div", { class: "card" + (camera.enabled ? "" : " off"), "data-id": camera.id },
-    el("div", { class: "row" },
-      el("span", { class: "handle", tabindex: "0", title: t("drag"), "aria-label": t("drag"), draggable: "true",
-        onkeydown: (e) => {
-          if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
-          e.preventDefault();
-          moveCamera(camera.id, e.key === "ArrowUp" ? -1 : 1, ".handle");
-        },
-        ondragstart: (e) => { dragged = camera.id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", camera.id); card.classList.add("dragging"); },
-        ondragend: () => { dragged = null; card.classList.remove("dragging"); } }, "⠿"),
-      dot, el("h2", {}, camera.name), el("span", { class: "grow" }, state),
-      el("button", { "aria-label": t("up"), title: t("up"), onclick: () => moveCamera(camera.id, -1, "button") }, "↑"),
-      el("button", { "aria-label": t("down"), title: t("down"), onclick: () => moveCamera(camera.id, 1, "button") }, "↓")),
-    el("p", { class: "muted url" }, camera.mainUrl),
-    detail,
-    el("div", { class: "row" },
-      el("button", { onclick: () => { editing = camera; render(); } }, t("edit")),
-      el("button", { onclick: () => run(async () => { await api("PUT", "cameras/" + camera.id, { ...camera, enabled: !camera.enabled }); await reload(); }) }, t(camera.enabled ? "disable" : "enable")),
-      el("button", { onclick: () => run(async () => { await api("POST", `cameras/${camera.id}/duplicate`); await reload(); }) }, t("copy")),
-      el("button", { class: "danger", onclick: () => removeCamera(camera) }, t("remove"))));
-  card.addEventListener("dragover", (e) => { if (dragged) e.preventDefault(); });
-  card.addEventListener("drop", (e) => {
-    e.preventDefault();
-    if (!dragged || dragged === camera.id) return;
-    const ids = config.cameras.map((c) => c.id);
-    const to = ids.indexOf(camera.id);
-    ids.splice(to, 0, ids.splice(ids.indexOf(dragged), 1)[0]);
-    saveOrder(ids);
-  });
+  const state = el("div", { class: "s" });
+  const item = el("div", { class: "row cam" + (camera.enabled ? "" : " off"), "data-id": camera.id, draggable: "true",
+    ondragstart: (e) => { dragged = camera.id; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", camera.id); item.classList.add("dragging"); },
+    ondragend: () => { dragged = null; item.classList.remove("dragging"); },
+    ondragover: (e) => { if (dragged) e.preventDefault(); },
+    ondrop: (e) => {
+      e.preventDefault();
+      if (!dragged || dragged === camera.id) return;
+      const ids = config.cameras.map((c) => c.id);
+      const to = ids.indexOf(camera.id);
+      ids.splice(to, 0, ids.splice(ids.indexOf(dragged), 1)[0]);
+      saveOrder(ids);
+    } },
+    el("span", { class: "handle", title: t("drag"), "aria-hidden": "true" }, "⠿"),
+    dot,
+    el("div", { class: "grow" }, el("div", { class: "t" }, camera.name), el("div", { class: "s" }, camera.mainUrl), state),
+    el("div", { class: "acts" },
+      button("↑", () => moveCamera(camera.id, -1, ".up"), "sm up", { "aria-label": t("up"), title: t("up") }),
+      button("↓", () => moveCamera(camera.id, 1, ".down"), "sm down", { "aria-label": t("down"), title: t("down") }),
+      button(t("edit"), () => cameraForm(camera), "sm"),
+      button(t(camera.enabled ? "disable" : "enable"), () => run(async () => { await api("PUT", "cameras/" + camera.id, { ...camera, enabled: !camera.enabled }); await reload(); updateLive(); }), "sm"),
+      button(t("copy"), () => run(async () => { await api("POST", `cameras/${camera.id}/duplicate`); await reload(); updateLive(); }), "sm"),
+      button(t("remove"), () => removeCamera(camera), "sm red")));
   liveUpdaters.push(() => {
     const s = status.cameras[camera.id];
     dot.className = "dot " + (s && camera.enabled ? s.state : "");
-    state.textContent = !camera.enabled ? t("disabled") : s ? t(s.state) : t("notShown");
-    const parts = [describe(s)];
+    const parts = [!camera.enabled ? t("disabled") : s ? t(s.state) : t("notShown"), describe(s)];
     if (s && s.error) parts.push(errorText(s.error) + (s.detail ? ` — ${s.detail}` : ""));
-    detail.textContent = parts.filter(Boolean).join(" · ");
-    detail.className = s && s.error ? "error" : "muted";
+    state.textContent = parts.filter(Boolean).join(" · ");
+    state.className = s && s.error ? "s err" : "s";
   });
-  return card;
+  return item;
 }
 
 function removeCamera(camera) {
@@ -254,7 +277,8 @@ function removeCamera(camera) {
   run(async () => {
     await api("DELETE", "cameras/" + camera.id);
     await reload();
-    toast(t("deleted"), { label: t("undo"), run: () => run(async () => { await api("POST", `cameras/${camera.id}/restore`); await reload(); }) });
+    updateLive();
+    toast(t("deleted"), { label: t("undo"), run: () => run(async () => { await api("POST", `cameras/${camera.id}/restore`); await reload(); updateLive(); }) });
   });
 }
 
@@ -262,22 +286,22 @@ function select(values, current) {
   return el("select", {}, values.map((v) => el("option", { value: v, selected: v === current }, t(v))));
 }
 
-function cameraForm() {
-  const c = editing;
+function cameraForm(c) {
   const isNew = !c.id;
+  const text = (value, props) => el("input", { value: value || "", autocomplete: "off", spellcheck: "false", ...props });
   const f = {
-    name: el("input", { value: c.name || "", maxlength: "60", required: true }),
-    mainUrl: el("input", { value: c.mainUrl || "", placeholder: "rtsp://192.168.1.20:554/…", required: true, autocomplete: "off", spellcheck: "false" }),
-    subUrl: el("input", { value: c.subUrl || "", autocomplete: "off", spellcheck: "false" }),
-    username: el("input", { value: c.username || "", autocomplete: "off" }),
-    password: el("input", { type: "password", autocomplete: "new-password", placeholder: c.sifreVar ? t("keep") : "" }),
-    clearPassword: el("input", { type: "checkbox" }),
+    name: text(c.name, { id: "f-name", maxlength: "60", required: true }),
+    mainUrl: text(c.mainUrl, { id: "f-main", placeholder: "rtsp://192.168.1.20:554/…", required: true }),
+    subUrl: text(c.subUrl, { id: "f-sub", placeholder: t("optional") }),
+    username: text(c.username, { id: "f-user" }),
+    password: el("input", { id: "f-pass", type: "password", autocomplete: "new-password", placeholder: c.sifreVar ? t("keep") : "" }),
+    clearPassword: toggle(t("clearPassword"), false),
     transport: select(["TCP", "AUTO", "UDP"], c.transport || "TCP"),
     latency: select(["LOW", "BALANCED", "STABLE"], c.latency || "BALANCED"),
     gridStream: select(["SUB", "MAIN"], c.gridStream || "SUB"),
     fullStream: select(["MAIN", "SUB"], c.fullStream || "MAIN"),
-    audio: el("input", { type: "checkbox", checked: !!c.audio }),
-    enabled: el("input", { type: "checkbox", checked: c.enabled !== false }),
+    audio: toggle(t("audio"), !!c.audio),
+    enabled: toggle(t("enabled"), c.enabled !== false),
   };
   const values = () => ({
     id: c.id, name: f.name.value, mainUrl: f.mainUrl.value, subUrl: f.subUrl.value, username: f.username.value,
@@ -285,227 +309,460 @@ function cameraForm() {
     latency: f.latency.value, gridStream: f.gridStream.value, fullStream: f.fullStream.value,
     audio: f.audio.checked, enabled: f.enabled.checked,
   });
-  const result = el("p", { role: "status" });
+  const result = el("p", { role: "status", class: "hint" });
+  const problem = el("p", { role: "alert", class: "hint err" });
   const test = (field) => async () => {
-    result.className = "muted";
+    result.className = "hint";
     result.textContent = t("testing");
+    problem.textContent = "";
     try {
       const v = values();
       const { result: r, decodable } = await api("POST", "test", { ...v, mainUrl: v[field] });
       if (!r.ok) {
-        result.className = "error";
+        result.className = "hint err";
         result.textContent = errorText(r.error) + (r.detail ? ` — ${r.detail}` : "");
       } else {
-        result.className = decodable ? "ok" : "error";
+        result.className = decodable ? "hint good" : "hint err";
         result.textContent = [t("testOk"), describe(r), r.audio ? t("sound") : "", decodable ? "" : t("notDecodable")].filter(Boolean).join(" · ");
       }
     } catch (e) {
-      result.className = "error";
+      result.className = "hint err";
       result.textContent = e.text || t("offline");
     }
   };
-  const close = () => { editing = null; render(); updateLive(); };
-  const form = el("form", { class: "card" },
-    el("h1", {}, t(isNew ? "add" : "edit")),
-    el("label", {}, t("name"), f.name),
-    el("label", {}, t("mainUrl"), f.mainUrl),
-    el("label", {}, t("subUrl"), f.subUrl),
-    el("div", { class: "grid2" },
-      el("label", {}, t("username"), f.username),
-      el("label", {}, t("camPassword"), f.password),
-      el("label", {}, t("transport"), f.transport),
-      el("label", {}, t("latency"), f.latency),
-      el("label", {}, t("gridStream"), f.gridStream),
-      el("label", {}, t("fullStream"), f.fullStream)),
-    c.sifreVar && el("label", { class: "check" }, f.clearPassword, t("clearPassword")),
-    el("label", { class: "check" }, f.audio, t("audio")),
-    el("label", { class: "check" }, f.enabled, t("enabled")),
-    el("div", { class: "row" },
-      el("button", { type: "button", onclick: test("mainUrl") }, t("test")),
-      el("button", { type: "button", onclick: test("subUrl") }, t("testSub"))),
-    result,
-    el("div", { class: "row" },
-      el("button", { class: "primary" }, t("save")),
-      el("button", { type: "button", onclick: close }, t("cancel"))));
+  const field = (label, input) => el("div", { class: "row" }, el("label", { class: "k", for: input.id }, label), input);
+  const choice = (label, input) => { input.setAttribute("aria-label", label); return row(label, el("label", { class: "select compact" }, input)); };
+  const dialog = el("dialog", { "aria-label": t(isNew ? "add" : "edit") });
+  const form = el("form", {},
+    el("div", { class: "dh" }, el("button", { type: "button", onclick: () => dialog.close() }, t("cancel")),
+      el("span", {}, t(isNew ? "add" : "edit")), el("button", { type: "submit" }, t("save"))),
+    el("div", { class: "db" },
+      problem,
+      el("h2", {}, t("general")),
+      el("div", { class: "card" }, field(t("name"), f.name), row(t("enabled"), f.enabled)),
+      el("h2", {}, t("stream")),
+      el("div", { class: "card" }, field(t("MAIN"), f.mainUrl), field(t("SUB"), f.subUrl),
+        field(t("username"), f.username), field(t("camPassword"), f.password),
+        c.sifreVar && row(t("clearPassword"), f.clearPassword),
+        el("div", { class: "row testrow" }, el("span", { class: "grow s" }, t("testHint")),
+          button(t("test"), test("mainUrl"), "sm"), button(t("testSub"), test("subUrl"), "sm"))),
+      result,
+      el("h2", {}, t("advanced")),
+      el("div", { class: "card" }, choice(t("transport"), f.transport), choice(t("latency"), f.latency),
+        choice(t("gridStream"), f.gridStream), choice(t("fullStream"), f.fullStream), row(t("audio"), f.audio))));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    problem.textContent = "";
     run(async () => {
-      await api(isNew ? "POST" : "PUT", isNew ? "cameras" : "cameras/" + c.id, values());
-      editing = null;
+      try {
+        await api(isNew ? "POST" : "PUT", isNew ? "cameras" : "cameras/" + c.id, values());
+      } catch (error) {
+        problem.textContent = error.text || t("offline");
+        dialog.scrollTop = 0;
+        return;
+      }
+      dialog.close();
       await reload();
       updateLive();
       toast(t("saved"));
     });
   });
-  return form;
+  dialog.append(form);
+  dialog.addEventListener("close", () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 const SLOTS = { SINGLE: 1, DUAL: 2, QUAD: 4, ONE_PLUS_THREE: 4 };
 
 const view = (action, id) => run(() => api("POST", "view", { action, id }));
 
+/** Canlı önizleme: yalnızca istenen kamera için ve sayfa görünürken akış açık tutulur. */
+const live = (() => {
+  const video = el("video", { muted: true, autoplay: true, playsinline: true });
+  video.muted = true;
+  let id = null, abort = null, retry = null, onState = () => {};
+
+  async function play(current, signal) {
+    onState("starting");
+    const response = await fetch("/api/live/" + current, { signal });
+    if (!response.ok) throw new Error("live");
+    const type = response.headers.get("content-type");
+    const Source = window.MediaSource || window.ManagedMediaSource;
+    if (!Source || !Source.isTypeSupported(type)) {
+      response.body.cancel();
+      onState("unsupported");
+      return false;
+    }
+    const source = new Source();
+    video.disableRemotePlayback = true;
+    const url = URL.createObjectURL(source);
+    video.src = url;
+    await new Promise((resolve) => source.addEventListener("sourceopen", resolve, { once: true }));
+    URL.revokeObjectURL(url);
+    const buffer = source.addSourceBuffer(type);
+    const done = () => new Promise((resolve, reject) => {
+      buffer.addEventListener("updateend", resolve, { once: true });
+      buffer.addEventListener("error", reject, { once: true });
+    });
+    const reader = response.body.getReader();
+    for (;;) {
+      const chunk = await reader.read();
+      if (chunk.done || signal.aborted) return true;
+      let wait = done();
+      buffer.appendBuffer(chunk.value);
+      await wait;
+      const ranges = buffer.buffered;
+      if (!ranges.length) continue;
+      const start = ranges.start(0), end = ranges.end(ranges.length - 1);
+      // Gecikme birikmesin, bellek şişmesin.
+      if (video.currentTime < start || end - video.currentTime > 2) video.currentTime = Math.max(start, end - 0.4);
+      if (video.paused) video.play().catch(() => {});
+      if (video.readyState >= 2) onState("playing");
+      if (end - start > 20) {
+        wait = done();
+        buffer.remove(start, end - 10);
+        await wait;
+      }
+    }
+  }
+
+  function begin() {
+    const current = id;
+    const controller = abort = new AbortController();
+    play(current, controller.signal).catch(() => {
+      if (!controller.signal.aborted) onState("failed");
+    }).then((again) => {
+      controller.abort();
+      if (again === false || id !== current || abort !== controller) return;
+      retry = setTimeout(begin, 2000);
+    });
+  }
+
+  function stop() {
+    clearTimeout(retry);
+    if (abort) abort.abort();
+    abort = null;
+    if (video.src) {
+      video.removeAttribute("src");
+      video.load();
+    }
+  }
+
+  return {
+    video,
+    watch(listener) { onState = listener; },
+    want(next) {
+      const target = document.visibilityState === "visible" ? next : null;
+      if (target === id) return;
+      stop();
+      id = target;
+      onState(id ? "starting" : "off");
+      if (id) begin();
+    },
+  };
+})();
+document.addEventListener("visibilitychange", () => updateLive());
+addEventListener("pagehide", () => live.want(null));
+
+const MAX_ZOOM = 8;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
 function tvView() {
   const s = config.screen;
-  const byId = new Map(config.cameras.map((c) => [c.id, c]));
+  const enabled = config.cameras.filter((c) => c.enabled);
+  let shown = null; // TV'nin tek başına gösterdiği kameranın kimliği
+  let z = 1, x = 0, y = 0, touched = 0, sendTimer = null, liveState = "off";
 
-  // Canlı bölüm: TV'nin o an gösterdiği kutucuklar.
-  const preview = el("div", { class: "preview" });
-  const note = el("p", { class: "muted" });
-  const pageLabel = el("span", { class: "muted" });
-  const prev = el("button", { onclick: () => view("PREVIOUS") }, "‹ " + t("prevPage"));
-  const next = el("button", { onclick: () => view("NEXT") }, t("nextPage") + " ›");
-  const wall = el("button", { class: "primary", onclick: () => view("WALL") }, t("wall"));
-  const open = el("button", { class: "primary", onclick: () => run(() => api("POST", "tv/open")) }, t("openTv"));
-  let drawn = "";
+  const picker = el("select", { "aria-label": t("camera") });
+  const prev = button("‹", () => step(-1), "round", { "aria-label": t("prevCam"), title: t("prevCam") });
+  const next = button("›", () => step(1), "round", { "aria-label": t("nextCam"), title: t("nextCam") });
+  const frame = el("div", { class: "frame" });
+  const badge = el("div", { class: "badge" });
+  const message = el("span", {});
+  const open = button(t("openTv"), () => run(() => api("POST", "tv/open")), "fill");
+  const overlay = el("div", { class: "overlay" }, message, open);
+  open.hidden = true;
+  badge.hidden = true;
+  frame.hidden = true;
+  const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") }, live.video, overlay, frame, badge);
+  const out = button("−", () => zoomAt(z / 1.4), "round", { "aria-label": t("zoomOut") });
+  const into = button("+", () => zoomAt(z * 1.4), "round", { "aria-label": t("zoomIn") });
+  const range = el("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Zoom" });
+  const value = el("span", { class: "zval" });
+  const reset = button(t("reset"), () => { z = 1; changed(); }, "");
 
-  // Tek dokunuşla istenen kameraya geçiş; TV kapalıysa önce açılır.
-  const jump = (camera) => run(async () => {
+  // Seçim: tek dokunuşla istenen kameraya geçilir; TV kapalıysa önce açılır.
+  const jump = (id) => run(async () => {
+    if (id === "") return api("POST", "view", { action: "WALL" });
     if (!status.tv?.foreground) await api("POST", "tv/open");
-    await api("POST", "view", { action: "FULLSCREEN", id: camera.id });
+    await api("POST", "view", { action: "FULLSCREEN", id });
   });
-  const picks = config.cameras.filter((c) => c.enabled).map((camera) =>
-    el("button", { class: "pick", "data-pick": camera.id, onclick: () => jump(camera) }, camera.name));
-  const picker = el("div", { class: "picks", role: "group", "aria-label": t("pick") }, picks);
-  picker.hidden = picks.length < 2;
+  picker.addEventListener("change", () => jump(picker.value));
+  function step(by) {
+    if (!enabled.length) return;
+    const at = enabled.findIndex((c) => c.id === (shown || picker.value));
+    jump(enabled[(at < 0 ? (by > 0 ? 0 : enabled.length - 1) : (at + by + enabled.length) % enabled.length)].id);
+  }
 
-  const tile = (camera) => {
-    if (!camera) return el("div", { class: "tile empty" }, "—");
-    const s = status.cameras[camera.id];
-    const problem = s && s.error && s.state !== "PLAYING";
-    return el("button", { class: "tile", "data-id": camera.id, onclick: () => view(status.tv?.fullscreen ? "WALL" : "FULLSCREEN", camera.id) },
-      el("span", { class: "tile-name" }, el("span", { class: "dot " + (s ? s.state : "") }), camera.name),
-      el("span", { class: problem ? "tile-info error" : "tile-info" }, problem ? errorText(s.error) : describe(s) || (s ? t(s.state) : "")));
+  function draw() {
+    x = clamp(x, 0, 1 - 1 / z);
+    y = clamp(y, 0, 1 - 1 / z);
+    const on = !!shown && z > 1.001;
+    frame.hidden = !on;
+    Object.assign(frame.style, { left: x * 100 + "%", top: y * 100 + "%", width: 100 / z + "%", height: 100 / z + "%" });
+    value.textContent = Math.round(z * 10) / 10 + "×";
+    range.value = String(Math.log(z) / Math.log(MAX_ZOOM) * 100);
+    range.disabled = out.disabled = into.disabled = !shown;
+    reset.disabled = !on;
+    stage.classList.toggle("zoomed", on);
+    stage.classList.toggle("locked", !shown);
+  }
+
+  // Sürüklerken her hareket değil, en çok saniyede on iki güncelleme gönderilir.
+  function changed() {
+    draw();
+    touched = Date.now();
+    if (sendTimer || !shown) return;
+    sendTimer = setTimeout(() => {
+      sendTimer = null;
+      if (shown) run(() => api("POST", "zoom", { id: shown, z, x, y }));
+    }, 80);
+  }
+
+  function zoomAt(level, px = x + 0.5 / z, py = y + 0.5 / z) {
+    if (!shown) return;
+    level = clamp(level, 1, MAX_ZOOM);
+    x = px - (px - x) * z / level;
+    y = py - (py - y) * z / level;
+    z = level;
+    changed();
+  }
+
+  // İmleç beyaz çerçevenin içindeyse o nokta sabit kalır, dışındaysa çerçeve oraya gider.
+  function zoomToward(level, [px, py]) {
+    if (!shown) return;
+    if (px >= x && px <= x + 1 / z && py >= y && py <= y + 1 / z) return zoomAt(level, px, py);
+    z = clamp(level, 1, MAX_ZOOM);
+    x = px - 0.5 / z;
+    y = py - 0.5 / z;
+    changed();
+  }
+
+  const point = (e) => {
+    const r = stage.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  };
+  stage.addEventListener("wheel", (e) => {
+    if (!shown) return;
+    e.preventDefault();
+    zoomToward(z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018)), point(e));
+  }, { passive: false });
+  stage.addEventListener("contextmenu", (e) => { e.preventDefault(); z = 1; changed(); });
+  const pointers = new Map();
+  let last = null, pinch = 0, tap = 0;
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.button || !shown || e.target.closest("button")) return;
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, point(e));
+    last = point(e);
+    stage.classList.add("drag");
+    if (pointers.size === 1 && e.pointerType === "touch") {
+      if (Date.now() - tap < 300) { z = 1; changed(); }
+      tap = Date.now();
+    }
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const p = point(e);
+    pointers.set(e.pointerId, p);
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) zoomToward(z * distance / pinch, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+      pinch = distance;
+      return;
+    }
+    x += p[0] - last[0];
+    y += p[1] - last[1];
+    last = p;
+    changed();
+  });
+  const release = (e) => {
+    pointers.delete(e.pointerId);
+    pinch = 0;
+    last = [...pointers.values()][0] || null;
+    stage.classList.remove("drag");
+  };
+  stage.addEventListener("pointerup", release);
+  stage.addEventListener("pointercancel", release);
+  stage.addEventListener("keydown", (e) => {
+    const move = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
+    if (move) { x += move[0] / z; y += move[1] / z; changed(); }
+    else if (e.key === "+") zoomAt(z * 1.25);
+    else if (e.key === "-") zoomAt(z / 1.25);
+    else if (e.key === "Escape") { z = 1; changed(); }
+    else return;
+    e.preventDefault();
+  });
+  range.addEventListener("input", () => zoomAt(Math.pow(MAX_ZOOM, range.value / 100)));
+
+  // Alan, videonun en-boy oranını alır; çerçeve görüntüyle birebir örtüşür.
+  live.video.onresize = () => {
+    if (live.video.videoWidth) stage.style.aspectRatio = `${live.video.videoWidth} / ${live.video.videoHeight}`;
   };
 
+  const overlayText = () => {
+    const tv = status.tv;
+    if (!tv?.foreground) return t("tvClosed");
+    if (!shown) return t("pickOne");
+    return { starting: t("liveStarting"), failed: t("liveFailed"), unsupported: t("liveUnsupported") }[liveState] || "";
+  };
+  const showOverlay = () => {
+    const text = overlayText();
+    message.textContent = text;
+    overlay.hidden = !text;
+    open.hidden = !!status.tv?.foreground;
+  };
+  live.watch((state) => { liveState = state; showOverlay(); });
+
+  let options = "";
   liveUpdaters.push(() => {
     const tv = status.tv;
-    const enabled = config.cameras.filter((c) => c.enabled);
-    const live = tv && tv.foreground;
-    const layout = live ? (tv.fullscreen ? "SINGLE" : tv.layout) : s.layout;
-    const ids = live ? (tv.fullscreen ? [tv.fullscreen] : tv.visible) : enabled.slice(0, SLOTS[s.layout]).map((c) => c.id);
-    const key = JSON.stringify([layout, ids, ids.map((id) => status.cameras[id] && [status.cameras[id].state, status.cameras[id].error, describe(status.cameras[id])])]);
-    // Odak kaybolmasın diye yalnızca değişince yeniden çizilir.
-    if (key !== drawn) {
-      drawn = key;
-      const focused = document.activeElement?.closest?.(".preview [data-id]")?.dataset.id;
-      preview.className = "preview " + layout;
-      preview.replaceChildren(...Array.from({ length: SLOTS[layout] }, (_, i) => tile(byId.get(ids[i]))));
-      if (focused) preview.querySelector(`[data-id="${focused}"]`)?.focus();
+    const on = !!tv?.foreground;
+    const grid = (on ? tv.layout : s.layout) !== "SINGLE";
+    const now = !on ? null : tv.fullscreen || (tv.layout === "SINGLE" ? tv.visible[0] : null) || null;
+    const list = [...(grid || !now ? [["", t("allCameras")]] : []), ...enabled.map((c) => [c.id, c.name])];
+    if (JSON.stringify(list) !== options) {
+      options = JSON.stringify(list);
+      picker.replaceChildren(...list.map(([id, name]) => el("option", { value: id }, name)));
     }
-    for (const button of picks) {
-      const id = button.dataset.pick;
-      const shown = live && (tv.fullscreen ? tv.fullscreen === id : tv.layout === "SINGLE" && tv.visible[0] === id);
-      button.setAttribute("aria-pressed", String(!!shown));
+    if (document.activeElement !== picker || picker.value !== (now || "")) picker.value = now || "";
+    if (now !== shown) {
+      shown = now;
+      z = 1; x = 0; y = 0;
+      touched = 0;
     }
-    note.textContent = live ? (tv.fullscreen ? "" : t("tvHint")) : t("tvClosed");
-    const paged = live && !tv.fullscreen && tv.pageCount > 1;
-    const stepping = live && tv.fullscreen && enabled.length > 1;
-    prev.hidden = next.hidden = !(paged || stepping);
-    pageLabel.textContent = paged ? t("page", tv.page + 1, tv.pageCount) : "";
-    wall.hidden = !(live && tv.fullscreen);
-    open.hidden = !!live;
+    // Sayfa sonradan açıldıysa veya başka cihaz değiştirdiyse TV'deki büyütme alınır.
+    if (shown && !pointers.size && Date.now() - touched > 1500 && tv.zoom) {
+      const mine = tv.zoom.id === shown;
+      z = mine ? tv.zoom.z : 1; x = mine ? tv.zoom.x : 0; y = mine ? tv.zoom.y : 0;
+    }
+    badge.textContent = enabled.find((c) => c.id === shown)?.name || "";
+    badge.hidden = !shown;
+    prev.disabled = next.disabled = enabled.length < 2;
+    live.want(shown);
+    draw();
+    showOverlay();
   });
 
-  const rotate = el("input", { type: "checkbox", checked: s.rotationEnabled });
-  const seconds = el("input", { type: "number", min: "5", max: "3600", value: String(s.rotationSeconds) });
-  const names = el("input", { type: "checkbox", checked: s.showNames });
-  const layouts = el("div", { class: "segments", role: "group", "aria-label": t("layout") });
-  let layout = s.layout;
+  const names = toggle(t("showNames"), s.showNames);
+  const rotate = toggle(t("rotate"), s.rotationEnabled);
+  const seconds = el("input", { type: "number", min: "5", max: "3600", value: String(s.rotationSeconds), "aria-label": t("seconds") });
+  const layout = select(Object.keys(SLOTS), s.layout);
+  layout.setAttribute("aria-label", t("layout"));
   const save = () => run(async () => {
-    await api("PUT", "screen", { layout, rotationEnabled: rotate.checked, rotationSeconds: Number(seconds.value) || 15, showNames: names.checked });
+    await api("PUT", "screen", { layout: layout.value, rotationEnabled: rotate.checked, rotationSeconds: Number(seconds.value) || 15, showNames: names.checked });
     await reload();
     updateLive();
     toast(t("saved"));
   });
-  layouts.append(...Object.keys(SLOTS).map((name) => el("button", { type: "button", class: "segment", "aria-pressed": String(name === s.layout),
-    onclick: () => { layout = name; save(); } },
-    el("span", { class: "icon " + name, "aria-hidden": "true" }, Array.from({ length: SLOTS[name] }, () => el("i"))), t(name))));
-  [rotate, seconds, names].forEach((input) => input.addEventListener("change", save));
+  [layout, rotate, seconds, names].forEach((input) => input.addEventListener("change", save));
 
-  return [
-    el("section", { class: "card" }, el("h2", {}, t("onTv")), picker, preview, note,
-      el("div", { class: "row" }, prev, pageLabel, next, wall, open)),
-    el("section", { class: "card" }, el("h2", {}, t("view")), layouts,
-      el("label", { class: "check" }, rotate, t("rotate")),
-      el("label", {}, t("seconds"), seconds),
-      el("label", { class: "check" }, names, t("showNames"))),
-  ];
+  return el("div", { class: "tv" },
+    el("div", {}, el("div", { class: "card pad" },
+      el("div", { class: "tools" }, el("label", { class: "select" }, picker), prev, next),
+      stage,
+      el("div", { class: "zbar" }, out, range, into, value, reset),
+      el("p", { class: "hint" }, t("zoomHint")))),
+    el("aside", {},
+      el("h2", {}, t("view")),
+      el("div", { class: "card" },
+        row(t("layout"), el("label", { class: "select compact wide" }, layout)),
+        row(t("rotate"), rotate),
+        s.rotationEnabled && row(t("seconds"), seconds),
+        row(t("showNames"), names))));
 }
 
 function statusView() {
-  const info = el("table");
-  const table = el("table");
+  const stats = el("div", { class: "stats" });
+  const streams = el("div", { class: "card" });
+  const box = el("div", { class: "card" });
+  const logs = row(t("logsTitle"), el("a", { class: "btn", href: "/api/logs", download: "nobet-gunluk.txt" }, t("download")), t("logsNote"));
   liveUpdaters.push(() => {
     const s = status.system;
     if (!s) return;
     const up = s.uptimeSeconds;
-    const rows = [
-      [t("version"), s.version],
-      [t("uptime"), t("duration", Math.floor(up / 86400), Math.floor(up / 3600) % 24, Math.floor(up / 60) % 60)],
-      [t("memory"), `${s.appMemoryMb} MB`], [t("freeMemory"), `${s.freeMemoryMb} MB`],
-      [t("temperature"), s.temperature == null ? t("unknown") : `${s.temperature.toFixed(1)} °C`],
-      [t("display"), s.screen || t("unknown")],
-    ];
-    info.replaceChildren(...rows.map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, v))));
-    table.replaceChildren(
-      el("tr", {}, [t("name"), t("stream"), t("reconnects"), t("dropped"), t("decoder")].map((h) => el("th", {}, h))),
-      ...config.cameras.map((c) => {
-        const k = status.cameras[c.id];
-        return el("tr", {}, el("td", {}, c.name),
-          el("td", {}, k ? `${t(k.stream)}: ${describe(k) || (k.error ? errorText(k.error) : t(k.state))}` : t("notShown")),
-          el("td", {}, k ? String(k.reconnects) : "—"), el("td", {}, k ? String(k.dropped) : "—"),
-          el("td", {}, k && k.decoder ? k.decoder + (k.software ? ` (${t("software")})` : "") : "—"));
-      }));
+    stats.replaceChildren(...[
+      [t("duration", Math.floor(up / 86400), Math.floor(up / 3600) % 24, Math.floor(up / 60) % 60), t("uptime")],
+      [`${s.appMemoryMb} MB`, t("memory")],
+      [s.temperature == null ? t("unknown") : `${s.temperature.toFixed(1)} °C`, t("temperature")],
+      [s.screen || t("unknown"), t("display")],
+    ].map(([v, k]) => el("div", { class: "card pad stat" }, el("b", {}, v), el("span", {}, k))));
+    streams.replaceChildren(...config.cameras.map((c) => {
+      const k = status.cameras[c.id];
+      const text = k ? [t(k.stream), describe(k) || (k.error ? errorText(k.error) : t(k.state)), k.decoder ? k.decoder + (k.software ? ` (${t("software")})` : "") : ""].filter(Boolean).join(" · ") : t("notShown");
+      return el("div", { class: "row" }, el("i", { class: "dot " + (k ? k.state : "") }),
+        el("div", { class: "grow" }, el("div", { class: "t" }, c.name), el("div", { class: k?.error ? "s err" : "s" }, text)),
+        k && el("div", { class: "s" }, `${t("reconnects")}: ${k.reconnects}`, el("br"), `${t("dropped")}: ${k.dropped}`));
+    }));
+    box.replaceChildren(
+      row(t("version"), el("span", { class: "s" }, s.version)),
+      row(t("freeMemory"), el("span", { class: "s" }, `${s.freeMemoryMb} MB`)),
+      logs);
   });
-  return [
-    el("div", { class: "card scroll" }, info),
-    el("div", { class: "card scroll" }, table),
-    el("div", { class: "row" }, el("a", { class: "button", href: "/api/logs", download: "nobet-gunluk.txt" }, t("logs"))),
-  ];
+  return [el("h1", {}, t("status")), stats, config.cameras.length > 0 && el("h2", {}, t("streams")),
+    config.cameras.length > 0 && streams, el("h2", {}, t("box")), box].filter(Boolean);
 }
 
 function settingsView() {
   const s = config.settings;
-  const language = el("select", {}, [["tr", "Türkçe"], ["en", "English"]].map(([v, n]) => el("option", { value: v, selected: v === s.language }, n)));
-  const port = el("input", { type: "number", min: "1024", max: "65535", value: String(s.port) });
-  const autostart = el("input", { type: "checkbox", checked: s.autostart });
-  const general = el("form", { class: "card" }, el("h2", {}, t("settings")),
-    el("label", {}, t("language"), language), el("label", {}, t("port"), port),
-    el("label", { class: "check" }, autostart, t("autostart")),
-    el("div", { class: "row" }, el("button", { class: "primary" }, t("save"))));
-  general.addEventListener("submit", (e) => {
-    e.preventDefault();
-    run(async () => {
-      const newPort = Number(port.value);
-      await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked });
-      if (newPort !== s.port) {
-        const url = `http://${location.hostname}:${newPort}`;
-        toast(t("portMoved", url));
-        setTimeout(() => { location.href = url; }, 2500);
-      } else {
-        await reload();
-        toast(t("saved"));
-      }
-    });
+  const language = el("select", { "aria-label": t("language") }, [["tr", "Türkçe"], ["en", "English"]].map(([v, n]) => el("option", { value: v, selected: v === s.language }, n)));
+  const port = el("input", { id: "f-port", type: "number", min: "1024", max: "65535", value: String(s.port) });
+  const autostart = toggle(t("autostart"), s.autostart);
+  const save = () => run(async () => {
+    const newPort = Number(port.value);
+    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked });
+    if (newPort !== s.port) {
+      const url = `http://${location.hostname}:${newPort}`;
+      toast(t("portMoved", url));
+      setTimeout(() => { location.href = url; }, 2500);
+    } else {
+      await reload();
+      updateLive();
+      toast(t("saved"));
+    }
+  });
+  [language, port, autostart].forEach((input) => input.addEventListener("change", save));
+
+  const file = el("input", { type: "file", accept: "application/json,.json", hidden: true });
+  file.addEventListener("change", () => run(async () => {
+    const chosen = file.files[0];
+    file.value = "";
+    if (!chosen || !confirm(t("restoreConfirm"))) return;
+    await api("POST", "restore", { data: await chosen.text() });
+    await reload();
+    updateLive();
+    toast(t("restored"));
+  }));
+  const download = () => run(async () => {
+    const data = await api("POST", "backup", {});
+    const link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), download: "nobet-yedek.json" });
+    link.click();
+    URL.revokeObjectURL(link.href);
   });
 
-  const file = el("input", { type: "file", accept: "application/json,.json" });
-  const backup = el("div", { class: "card" }, el("h2", {}, t("backupTitle")),
-    el("p", { class: "muted" }, t("backupNote")),
-    el("div", { class: "row" }, el("button", { onclick: () => run(async () => {
-      const data = await api("POST", "backup", {});
-      const link = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), download: "nobet-yedek.json" });
-      link.click();
-      URL.revokeObjectURL(link.href);
-    }) }, t("backup"))),
-    el("label", {}, t("file"), file),
-    el("div", { class: "row" }, el("button", { onclick: () => run(async () => {
-      if (!file.files[0] || !confirm(t("restoreConfirm"))) return;
-      await api("POST", "restore", { data: await file.files[0].text() });
-      await reload();
-      toast(t("restored"));
-    }) }, t("restore"))));
-  return [general, backup];
+  return [
+    el("h1", {}, t("settings")),
+    el("div", { class: "card" },
+      row(t("language"), el("label", { class: "select compact wide" }, language)),
+      row(t("autostart"), autostart),
+      el("div", { class: "row" }, el("label", { class: "k grow", for: "f-port" }, t("port")), port)),
+    el("h2", {}, t("backupTitle")),
+    el("div", { class: "card" },
+      row(t("backup"), button(t("download"), download), t("backupNote")),
+      row(t("restore"), button(t("chooseFile"), () => file.click())), file),
+  ];
 }
 
 run(start);

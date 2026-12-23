@@ -23,6 +23,21 @@ data class CameraStatus(
 
 enum class ViewAction { WALL, FULLSCREEN, NEXT, PREVIOUS }
 
+/** Tek kamera görünümünde büyütme: [z] kat, [x]/[y] görünen bölgenin sol üst köşesi (0..1). */
+@Serializable
+data class Zoom(val id: String = "", val z: Float = 1f, val x: Float = 0f, val y: Float = 0f) {
+    companion object {
+        const val MAX = 8f
+
+        fun of(id: String, z: Float, x: Float, y: Float): Zoom {
+            if (!z.isFinite() || !x.isFinite() || !y.isFinite() || z <= 1f) return Zoom()
+            val scale = z.coerceAtMost(MAX)
+            val limit = 1f - 1f / scale
+            return Zoom(id, scale, x.coerceIn(0f, limit), y.coerceIn(0f, limit))
+        }
+    }
+}
+
 /** TV'nin o an ne gösterdiği; yönetim sayfası kumanda yerine bunu kullanır. */
 @Serializable
 data class TvState(
@@ -32,12 +47,19 @@ data class TvState(
     val pageCount: Int = 1,
     val visible: List<String> = emptyList(),
     val fullscreen: String? = null,
-)
+    val zoom: Zoom = Zoom(),
+) {
+    /** TV yalnızca bu kamerayı mı gösteriyor (tek kamera düzeni veya tam ekran). */
+    fun showsOnly(id: String): Boolean = foreground &&
+        (fullscreen == id || fullscreen == null && layout == WallLayout.SINGLE && visible.firstOrNull() == id)
+}
 
 /** Ekrandaki yayınların canlı durumu ve yönetim sayfasından gelen görünüm istekleri. */
 class StatusBoard {
     val cameras = MutableStateFlow<Map<String, CameraStatus>>(emptyMap())
     val tv = MutableStateFlow(TvState())
+
+    val zoom = MutableStateFlow(Zoom())
 
     data class ViewRequest(val serial: Int, val action: ViewAction, val cameraId: String?)
 

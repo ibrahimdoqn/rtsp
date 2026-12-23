@@ -19,6 +19,7 @@ import tr.nobet.tv.core.StreamError
 import tr.nobet.tv.core.StreamKind
 import tr.nobet.tv.core.StreamState
 import tr.nobet.tv.core.StreamSupervisor
+import tr.nobet.tv.core.Zoom
 import tr.nobet.tv.player.Media3StreamPlayer
 import tr.nobet.tv.player.StreamPlayer
 import kotlin.math.roundToInt
@@ -65,6 +66,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
     private var videoWidth = 0
     private var videoHeight = 0
     private var detail = ""
+    private var zoom = Zoom()
     private var stats = StreamPlayer.Stats()
     private var fps = 0f
     private var lastFrames = 0
@@ -113,10 +115,19 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
 
     private fun placeVideo() {
         val fit = Layouts.fit(Rect(0, 0, area.width, area.height), videoWidth, videoHeight)
-        surface.layoutParams = LayoutParams(fit.width, fit.height).apply {
-            leftMargin = fit.x
-            topMargin = fit.y
+        // Büyütmede video yüzeyi ekrandan taşacak kadar büyütülüp kaydırılır.
+        val width = (fit.width * zoom.z).roundToInt()
+        val height = (fit.height * zoom.z).roundToInt()
+        surface.layoutParams = LayoutParams(width, height).apply {
+            leftMargin = fit.x - (zoom.x * width).roundToInt()
+            topMargin = fit.y - (zoom.y * height).roundToInt()
         }
+    }
+
+    fun setZoom(value: Zoom) {
+        if (value == zoom) return
+        zoom = value
+        placeVideo()
     }
 
     fun start() {
