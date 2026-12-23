@@ -30,6 +30,8 @@ import tr.nobet.tv.app.AdminService
 import tr.nobet.tv.app.NobetApp
 import tr.nobet.tv.core.AppConfig
 import tr.nobet.tv.core.Camera
+import tr.nobet.tv.core.StreamState
+import tr.nobet.tv.core.CameraStatus
 import tr.nobet.tv.core.CrashGuard
 import tr.nobet.tv.core.Direction
 import tr.nobet.tv.core.Layouts
@@ -294,9 +296,26 @@ class WallActivity : Activity() {
         }
     }
 
+    private val loggedErrors = HashMap<String, String>()
+
+    /** Her yeni hata ve düzelme günlüğe bir kez yazılır. */
+    private fun logChange(id: String, name: String, status: CameraStatus) {
+        val error = status.error
+        if (error != null && status.state != StreamState.PLAYING) {
+            val line = "$error ${status.detail}".trim()
+            if (loggedErrors.put(id, line) != line) app.log.add("Yayın hatası ($name): $line")
+        } else if (status.state == StreamState.PLAYING && loggedErrors.remove(id) != null) {
+            app.log.add("Yayın düzeldi ($name)")
+        }
+    }
+
     private fun publish() {
         val board = app.board
-        tiles.forEach { (spec, tile) -> board.put(spec.cameraId, tile.status()) }
+        tiles.forEach { (spec, tile) ->
+            val status = tile.status()
+            logChange(spec.cameraId, tile.cameraName, status)
+            board.put(spec.cameraId, status)
+        }
         board.retain(tiles.keys.map { it.cameraId }.toSet())
         board.tv.value = TvState(
             foreground = scope != null,

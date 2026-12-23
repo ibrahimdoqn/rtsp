@@ -26,8 +26,11 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
 import io.ktor.utils.io.readRemaining
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.readByteArray
 import kotlinx.serialization.KSerializer
@@ -47,6 +50,7 @@ import tr.nobet.tv.core.SecretBox
 import tr.nobet.tv.core.sameServers
 import tr.nobet.tv.core.StatusBoard
 import tr.nobet.tv.core.StreamKind
+import tr.nobet.tv.core.StreamState
 import tr.nobet.tv.core.Transport
 import tr.nobet.tv.core.TvState
 import tr.nobet.tv.core.ViewAction
@@ -55,7 +59,7 @@ import tr.nobet.tv.core.Zoom
 import tr.nobet.tv.player.LiveStream
 import tr.nobet.tv.core.rtsp.ProbeResult
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 @Serializable
 data class SystemInfo(
@@ -376,7 +380,21 @@ class AdminServer(private val context: AdminContext) {
         }
     }
 
-    private val viewers = AtomicInteger()
+    /** Açık olan tek önizleme. Kameraya TV dışında en fazla bir bağlantı açılır. */
+    private class Preview(val id: String) {
+        @Volatile var stream: LiveStream? = null
+        @Volatile var progressAt = System.nanoTime()
+    }
+
+    private val preview = AtomicReference<Preview?>()
+
+    /** TV önceliklidir: önizleme yalnızca TV bu kamerayı tek başına gösterip oynatırken açılır. */
+    private fun previewAllowed(id: String) = context.board.tv.value.showsOnly(id) &&
+        context.board.cameras.value[id]?.state == StreamState.PLAYING
+
+    private fun end(session: Preview) {
+        if (preview.compareAndSet(session, null)) session.stream?.close()
+    }
 
     private fun io.ktor.server.routing.Route.live() {
         get("/api/live/{id}") {
@@ -388,30 +406,44 @@ class AdminServer(private val context: AdminContext) {
             val id = call.parameters["id"].orEmpty()
             val camera = context.store.current().cameras.firstOrNull { it.id == id }
                 ?: throw ApiError(HttpStatusCode.NotFound, "not_found")
-            // Aktarım yalnızca TV bu kamerayı tek başına gösterirken yapılır.
-            if (!context.board.tv.value.showsOnly(id)) throw ApiError(HttpStatusCode.Conflict, "not_single")
+            if (!previewAllowed(id)) throw ApiError(HttpStatusCode.Conflict, "tv_first")
+            val session = Preview(id)
+            if (!preview.compareAndSet(null, session)) throw ApiError(HttpStatusCode.TooManyRequests, "busy")
+            var watchdog: Job? = null
             try {
-                if (viewers.incrementAndGet() > MAX_VIEWERS) throw ApiError(HttpStatusCode.TooManyRequests, "busy")
                 val url = RtspAddress.playbackUrl(
                     camera.urlFor(camera.fullStream), camera.username, context.secrets.open(camera.passwordEnc) ?: "",
                 ) ?: throw ApiError(HttpStatusCode.BadGateway, "live_failed")
                 val stream = withContext(Dispatchers.IO) { context.live(url) }
-                    ?: throw ApiError(HttpStatusCode.BadGateway, "live_failed")
-                stream.use {
-                    call.respondOutputStream(ContentType.parse(stream.contentType)) {
-                        withContext(Dispatchers.IO) {
-                            val buffer = ByteArray(64 * 1024)
-                            while (context.board.tv.value.showsOnly(id)) {
-                                val count = stream.input.read(buffer)
-                                if (count < 0) break
-                                write(buffer, 0, count)
-                                flush()
-                            }
+                if (stream == null) {
+                    context.log.add("Canlı önizleme açılamadı: ${camera.name}")
+                    throw ApiError(HttpStatusCode.BadGateway, "live_failed")
+                }
+                session.stream = stream
+                session.progressAt = System.nanoTime()
+                context.log.add("Canlı önizleme başladı: ${camera.name}")
+                // İzleyici yavaşsa veya kaybolduysa yazma takılı kalır. Aktarıcı kamerayı tutmasın
+                // diye süreç dışarıdan kapatılır.
+                watchdog = CoroutineScope(Dispatchers.IO).launch {
+                    while (previewAllowed(id) && System.nanoTime() - session.progressAt < STALL_NANOS) delay(500)
+                    end(session)
+                }
+                call.respondOutputStream(ContentType.parse(stream.contentType)) {
+                    withContext(Dispatchers.IO) {
+                        val buffer = ByteArray(64 * 1024)
+                        while (preview.get() === session) {
+                            val count = stream.input.read(buffer)
+                            if (count < 0) break
+                            write(buffer, 0, count)
+                            flush()
+                            session.progressAt = System.nanoTime()
                         }
                     }
                 }
             } finally {
-                viewers.decrementAndGet()
+                watchdog?.cancel()
+                if (session.stream != null) context.log.add("Canlı önizleme bitti: ${camera.name}")
+                end(session)
             }
         }
         post("/api/zoom") {
@@ -500,7 +532,7 @@ class AdminServer(private val context: AdminContext) {
 
     companion object {
         const val MAX_BODY = 256 * 1024
-        const val MAX_VIEWERS = 3
+        const val STALL_NANOS = 5_000_000_000L
         const val MAX_CAMERAS = 64
     }
 }

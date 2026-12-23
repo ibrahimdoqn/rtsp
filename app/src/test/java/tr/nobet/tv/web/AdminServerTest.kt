@@ -18,10 +18,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import tr.nobet.tv.core.CameraStatus
 import tr.nobet.tv.core.ConfigStore
 import tr.nobet.tv.core.LogBuffer
 import tr.nobet.tv.core.SecretBox
 import tr.nobet.tv.core.StatusBoard
+import tr.nobet.tv.core.StreamState
 import tr.nobet.tv.core.TvState
 import tr.nobet.tv.core.ViewAction
 import tr.nobet.tv.core.WallLayout
@@ -116,6 +118,11 @@ class AdminServerTest {
         board.tv.value = TvState(foreground = true, layout = WallLayout.QUAD, visible = listOf(id))
         assertEquals(409, send("GET", "/api/live/$id", headers = emptyList()).status)
         board.tv.value = TvState(foreground = true, layout = WallLayout.SINGLE, visible = listOf(id))
+        // TV henüz oynatmıyorsa kameraya ikinci bağlantı açılmaz.
+        board.put(id, CameraStatus(StreamState.CONNECTING))
+        assertEquals(409, send("GET", "/api/live/$id", headers = emptyList()).status)
+        assertTrue(lived.isEmpty())
+        board.put(id, CameraStatus(StreamState.PLAYING))
         val reply = send("GET", "/api/live/$id", headers = emptyList())
         assertEquals(200, reply.status)
         assertTrue(reply.head, reply.head.contains("avc1.640029"))

@@ -5,7 +5,7 @@ const TEXT = {
     allCameras: "Tüm kameralar", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
     zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
     zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü. Telefonda iki parmakla yakınlaştır, çift dokunuşla sıfırla.",
-    liveStarting: "Canlı önizleme açılıyor…", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
+    liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveBusy: "Önizleme başka bir cihazda açık.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
     liveUnsupported: "Bu tarayıcı bu yayını oynatamıyor. Zoom yine TV'de çalışır.",
     general: "Genel", streams: "Yayınlar", advanced: "Gelişmiş", testHint: "Bağlantıyı deneyin: çözünürlük, kodek ve fps gösterilir.",
     box: "Kutu", logsNote: "Şifreler gizlenir.", download: "İndir", logsTitle: "Günlükler", chooseFile: "Dosya seç", optional: "isteğe bağlı",
@@ -53,7 +53,7 @@ const TEXT = {
     allCameras: "All cameras", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
     zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
     zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture. On a phone pinch to zoom, double tap to reset.",
-    liveStarting: "Starting live preview…", liveFailed: "No live preview, retrying.",
+    liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveBusy: "The preview is open on another device.", liveFailed: "No live preview, retrying.",
     liveUnsupported: "This browser cannot play this stream. Zoom still works on the TV.",
     general: "General", streams: "Streams", advanced: "Advanced", testHint: "Try the connection: resolution, codec and fps are shown.",
     box: "Box", logsNote: "Passwords are hidden.", download: "Download", logsTitle: "Logs", chooseFile: "Choose file", optional: "optional",
@@ -386,7 +386,10 @@ const live = (() => {
   async function play(current, signal) {
     onState("starting");
     const response = await fetch("/api/live/" + current, { signal });
-    if (!response.ok) throw new Error("live");
+    if (!response.ok) {
+      onState(response.status === 409 ? "waiting" : response.status === 429 ? "busy" : "failed");
+      return true;
+    }
     const type = response.headers.get("content-type");
     const Source = window.MediaSource || window.ManagedMediaSource;
     if (!Source || !Source.isTypeSupported(type)) {
@@ -616,7 +619,7 @@ function tvView() {
     const tv = status.tv;
     if (!tv?.foreground) return t("tvClosed");
     if (!shown) return t("pickOne");
-    return { starting: t("liveStarting"), failed: t("liveFailed"), unsupported: t("liveUnsupported") }[liveState] || "";
+    return { starting: t("liveStarting"), waiting: t("liveWaiting"), busy: t("liveBusy"), failed: t("liveFailed"), unsupported: t("liveUnsupported") }[liveState] || "";
   };
   const showOverlay = () => {
     const text = overlayText();
@@ -701,7 +704,7 @@ function statusView() {
     ].map(([v, k]) => el("div", { class: "card pad stat" }, el("b", {}, v), el("span", {}, k))));
     streams.replaceChildren(...config.cameras.map((c) => {
       const k = status.cameras[c.id];
-      const text = k ? [t(k.stream), describe(k) || (k.error ? errorText(k.error) : t(k.state)), k.decoder ? k.decoder + (k.software ? ` (${t("software")})` : "") : ""].filter(Boolean).join(" · ") : t("notShown");
+      const text = k ? [t(k.stream), describe(k) || (k.error ? errorText(k.error) : t(k.state)), k.error ? k.detail : "", k.decoder ? k.decoder + (k.software ? ` (${t("software")})` : "") : ""].filter(Boolean).join(" · ") : t("notShown");
       return el("div", { class: "row" }, el("i", { class: "dot " + (k ? k.state : "") }),
         el("div", { class: "grow" }, el("div", { class: "t" }, c.name), el("div", { class: k?.error ? "s err" : "s" }, text)),
         k && el("div", { class: "s" }, `${t("reconnects")}: ${k.reconnects}`, el("br"), `${t("dropped")}: ${k.dropped}`));
