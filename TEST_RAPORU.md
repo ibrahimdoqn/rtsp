@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.1.1)
+# Test raporu (sürüm 1.2.0)
 
 **Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
@@ -30,6 +30,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.1.0: fareyle zoom, kaydırma, sağ tıkla sıfırlama; TV'de aynı bölgenin büyümesi | geçti |
 | 1.1.0: H.265 oynatamayan tarayıcıda açıklama | geçti |
 | 1.1.1: önizleme yalnızca TV oynatırken açılıyor; TV yayın hatası ayrıntısıyla günlüğe yazılıyor | geçti |
+| 1.2.0: düzen haritası, resimli düzen seçici, telefon formu (320/360 px dokunma taklidi, sahte API) | geçti |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |

@@ -61,7 +61,8 @@ dialog::backdrop{background:rgba(0,0,0,.4);backdrop-filter:blur(6px)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;position:sticky;top:0;background:var(--bg);font-weight:600}
 .dh button{border:0;background:none;color:var(--accent);font:inherit;cursor:pointer}
 .db{padding:0 18px 20px}.db h2:first-child{margin-top:4px}
-.row input:not([type=checkbox]){border:0;background:none;color:var(--text);font:inherit;flex:1;min-width:0;text-align:right}
+.row input:not([type=checkbox]){border:0;background:var(--fill);color:var(--text);font:inherit;font-size:16px;flex:1;min-width:0;min-height:40px;border-radius:10px;padding:8px 12px}
+.row.field{cursor:text}.row.field label.k{cursor:text}
 .row label.k{flex:none;font-weight:500}
 @media (max-width:520px){.cam{flex-wrap:wrap}.cam .acts{width:100%;justify-content:flex-start}.thumb{width:72px}}
 .banner{background:var(--bad);color:#fff;padding:8px 16px;text-align:center}
@@ -84,3 +85,36 @@ a.btn{text-decoration:none;display:inline-block}
 .select.compact{flex:none;min-width:130px}.select.wide{min-width:160px}
 .testrow{flex-wrap:wrap;justify-content:flex-end}.testrow .grow{flex:1 1 220px}
 .tv aside h2{margin-top:0}
+
+@media (pointer:coarse){select{font-size:16px}.seg button{min-height:38px}.btn{min-height:40px}.btn.sm{min-height:38px}.round{width:44px;height:44px}.dh button{min-height:44px;padding:0 4px}}
+@media (max-width:520px){
+.row.field{flex-direction:column;align-items:stretch;gap:6px}
+.row.field input:not([type=checkbox]),.row input[type=number]{width:100%;max-width:none;flex:none;min-height:46px}
+dialog{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0}
+.zbar .round{width:40px;height:40px}.zval{width:36px}#reset{padding:8px 10px}
+}
+.layouts{padding:14px 18px 16px}.layouts .top{display:flex;justify-content:space-between;font-weight:500;margin-bottom:12px}.layouts .top span{color:var(--sub);font-weight:400;font-size:13px}
+.picker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.picker button{border:1px solid var(--line);background:var(--fill);border-radius:10px;padding:6px;cursor:pointer}
+.picker button:hover{border-color:var(--accent)}
+.picker button[aria-checked=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.snap{display:grid;gap:3px;aspect-ratio:16/9;width:100%}
+.snap i{display:flex;align-items:center;justify-content:center;background:rgba(128,128,136,.45);border-radius:4px;font:600 11px/1 system-ui;color:var(--card)}
+.picker [aria-checked=true] i{background:var(--accent);color:#fff}
+.map{position:absolute;inset:0;display:grid;gap:4px;padding:4px;background:#000}
+.SINGLE.snap{grid-template:1fr/1fr}.DUAL.snap,.map.DUAL{grid-template:1fr/1fr 1fr}.QUAD.snap,.map.QUAD{grid-template:1fr 1fr/1fr 1fr}
+.ONE_PLUS_THREE.snap,.map.ONE_PLUS_THREE{grid-template:repeat(3,1fr)/3fr 1fr}
+.ONE_PLUS_THREE.snap i:first-child,.map.ONE_PLUS_THREE .cell:first-child{grid-row:span 3}
+.cell{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;padding:2px 6px;border:2px solid transparent;border-radius:8px;background:#1c2029;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer}
+.cell span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell small{font-weight:400;font-size:12px;color:#8e8e93}
+.cell:hover,.cell:focus-visible{border-color:var(--accent);background:#222a39}
+@media (max-width:520px){.cell{font-size:13px;gap:2px}.cell small{font-size:10px}.map.ONE_PLUS_THREE .cell:not(:first-child){font-size:11px}.map.ONE_PLUS_THREE .cell:not(:first-child) small{display:none}}
+.btn.back{position:absolute;right:10px;top:10px;min-height:32px;padding:5px 14px;font-size:13px;background:rgba(30,30,32,.7);color:#fff}
+.row.field label.k{min-width:170px}@media (max-width:520px){.row.field label.k{min-width:0}}
+@media (max-width:520px){
+.bar{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:8px 14px}.bar .pill{width:auto}.seg{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,auto)}
+.zbar{flex-wrap:wrap;justify-content:space-between}.zbar input[type=range]{order:-1;flex:1 0 100%;width:100%;height:28px}
+.cam .acts{display:grid;grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:520px){.bar .pill{grid-row:1;grid-column:2;justify-self:end}}

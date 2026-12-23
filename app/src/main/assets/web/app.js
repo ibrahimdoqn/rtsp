@@ -2,9 +2,9 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    allCameras: "Tüm kameralar", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
     zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
-    zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü. Telefonda iki parmakla yakınlaştır, çift dokunuşla sıfırla.",
+    zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
     liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveBusy: "Önizleme başka bir cihazda açık.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
     liveUnsupported: "Bu tarayıcı bu yayını oynatamıyor. Zoom yine TV'de çalışır.",
     general: "Genel", streams: "Yayınlar", advanced: "Gelişmiş", testHint: "Bağlantıyı deneyin: çözünürlük, kodek ve fps gösterilir.",
@@ -50,9 +50,9 @@ const TEXT = {
     },
   },
   en: {
-    allCameras: "All cameras", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
+    allCameras: "All cameras", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
     zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
-    zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture. On a phone pinch to zoom, double tap to reset.",
+    zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
     liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveBusy: "The preview is open on another device.", liveFailed: "No live preview, retrying.",
     liveUnsupported: "This browser cannot play this stream. Zoom still works on the TV.",
     general: "General", streams: "Streams", advanced: "Advanced", testHint: "Try the connection: resolution, codec and fps are shown.",
@@ -184,11 +184,15 @@ function render() {
 function updateLive() {
   const banner = document.getElementById("banner");
   const system = status.system;
-  if (system && system.safeMode) {
+  const bannerKey = [lang, system?.safeMode, system?.overlayAllowed].join();
+  if (bannerKey === banner.dataset.key) {
+    // aynı uyarı: düğme yerinde kalsın
+  } else if (system && system.safeMode) {
     banner.replaceChildren(t("safeMode") + " ", el("button", { onclick: () => run(() => api("POST", "safe-mode/clear")) }, t("resume")));
   } else if (system && !system.overlayAllowed) {
     banner.replaceChildren(t("noOverlay"));
   }
+  banner.dataset.key = bannerKey;
   banner.hidden = !system || (!system.safeMode && system.overlayAllowed);
   const pill = document.getElementById("tvState");
   const on = !!status.tv?.foreground;
@@ -212,6 +216,12 @@ function row(label, control, note) {
 
 function toggle(label, checked) {
   return el("input", { type: "checkbox", class: "sw", checked, "aria-label": label });
+}
+
+/** Etiketli giriş satırı. Satırın neresine dokunulursa dokunulsun alan odaklanır ve klavye açılır. */
+function field(label, input) {
+  return el("div", { class: "row field", onclick: (e) => { if (e.target !== input) input.focus(); } },
+    el("label", { class: "k", for: input.id }, label), input);
 }
 
 function cameraList() {
@@ -288,13 +298,14 @@ function select(values, current) {
 
 function cameraForm(c) {
   const isNew = !c.id;
-  const text = (value, props) => el("input", { value: value || "", autocomplete: "off", spellcheck: "false", ...props });
+  // Telefon klavyesi adres ve kullanıcı adını büyük harfle başlatmasın veya düzeltmesin.
+  const text = (value, props) => el("input", { type: "text", value: value || "", autocomplete: "off", autocorrect: "off", autocapitalize: "none", spellcheck: "false", enterkeyhint: "next", ...props });
   const f = {
-    name: text(c.name, { id: "f-name", maxlength: "60", required: true }),
-    mainUrl: text(c.mainUrl, { id: "f-main", placeholder: "rtsp://192.168.1.20:554/…", required: true }),
-    subUrl: text(c.subUrl, { id: "f-sub", placeholder: t("optional") }),
+    name: text(c.name, { id: "f-name", maxlength: "60", required: true, autocapitalize: "sentences" }),
+    mainUrl: text(c.mainUrl, { id: "f-main", inputmode: "url", placeholder: "rtsp://192.168.1.20:554/…", required: true }),
+    subUrl: text(c.subUrl, { id: "f-sub", inputmode: "url", placeholder: t("optional") }),
     username: text(c.username, { id: "f-user" }),
-    password: el("input", { id: "f-pass", type: "password", autocomplete: "new-password", placeholder: c.sifreVar ? t("keep") : "" }),
+    password: el("input", { id: "f-pass", type: "password", enterkeyhint: "done", autocomplete: "new-password", placeholder: c.sifreVar ? t("keep") : "" }),
     clearPassword: toggle(t("clearPassword"), false),
     transport: select(["TCP", "AUTO", "UDP"], c.transport || "TCP"),
     latency: select(["LOW", "BALANCED", "STABLE"], c.latency || "BALANCED"),
@@ -330,7 +341,6 @@ function cameraForm(c) {
       result.textContent = e.text || t("offline");
     }
   };
-  const field = (label, input) => el("div", { class: "row" }, el("label", { class: "k", for: input.id }, label), input);
   const choice = (label, input) => { input.setAttribute("aria-label", label); return row(label, el("label", { class: "select compact" }, input)); };
   const dialog = el("dialog", { "aria-label": t(isNew ? "add" : "edit") });
   const form = el("form", {},
@@ -367,6 +377,13 @@ function cameraForm(c) {
       toast(t("saved"));
     });
   });
+  // Klavyedeki "ileri" tuşu formu erkenden kaydetmesin, sonraki alana geçsin.
+  const order = [f.name, f.mainUrl, f.subUrl, f.username, f.password];
+  order.forEach((input, i) => input.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (order[i + 1]) order[i + 1].focus(); else input.blur();
+  }));
   dialog.append(form);
   dialog.addEventListener("close", () => dialog.remove());
   document.body.append(dialog);
@@ -483,12 +500,17 @@ function tvView() {
   const frame = el("div", { class: "frame" });
   const badge = el("div", { class: "badge" });
   const message = el("span", {});
+  const map = el("div", { class: "map" });
+  const hint = el("p", { class: "hint" });
+  const back = button("‹ " + t("layout"), () => view("WALL"), "back");
   const open = button(t("openTv"), () => run(() => api("POST", "tv/open")), "fill");
   const overlay = el("div", { class: "overlay" }, message, open);
   open.hidden = true;
   badge.hidden = true;
+  back.hidden = true;
+  map.hidden = true;
   frame.hidden = true;
-  const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") }, live.video, overlay, frame, badge);
+  const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") }, live.video, map, overlay, frame, badge, back);
   const out = button("−", () => zoomAt(z / 1.4), "round", { "aria-label": t("zoomOut") });
   const into = button("+", () => zoomAt(z * 1.4), "round", { "aria-label": t("zoomIn") });
   const range = el("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Zoom" });
@@ -503,6 +525,8 @@ function tvView() {
   });
   picker.addEventListener("change", () => jump(picker.value));
   function step(by) {
+    // Düzen görünümünde oklar sayfa çevirir, tek kamerada sonraki kameraya geçer.
+    if (!shown && (status.tv?.layout ?? s.layout) !== "SINGLE") return view(by > 0 ? "NEXT" : "PREVIOUS");
     if (!enabled.length) return;
     const at = enabled.findIndex((c) => c.id === (shown || picker.value));
     jump(enabled[(at < 0 ? (by > 0 ? 0 : enabled.length - 1) : (at + by + enabled.length) % enabled.length)].id);
@@ -618,7 +642,7 @@ function tvView() {
   const overlayText = () => {
     const tv = status.tv;
     if (!tv?.foreground) return t("tvClosed");
-    if (!shown) return t("pickOne");
+    if (!shown) return tv.layout === "SINGLE" || !enabled.length ? t("pickOne") : "";
     return { starting: t("liveStarting"), waiting: t("liveWaiting"), busy: t("liveBusy"), failed: t("liveFailed"), unsupported: t("liveUnsupported") }[liveState] || "";
   };
   const showOverlay = () => {
@@ -629,7 +653,7 @@ function tvView() {
   };
   live.watch((state) => { liveState = state; showOverlay(); });
 
-  let options = "";
+  let options = "", cells = "";
   liveUpdaters.push(() => {
     const tv = status.tv;
     const on = !!tv?.foreground;
@@ -653,7 +677,29 @@ function tvView() {
     }
     badge.textContent = enabled.find((c) => c.id === shown)?.name || "";
     badge.hidden = !shown;
-    prev.disabled = next.disabled = enabled.length < 2;
+
+    // Tek kamera seçili değilken alanda TV'deki düzen, kamera adlarıyla görünür.
+    const layoutNow = on ? tv.layout : s.layout;
+    const mapped = !shown && layoutNow !== "SINGLE" && enabled.length > 0;
+    const ids = on && tv.visible.length ? tv.visible : enabled.slice(0, SLOTS[layoutNow]).map((c) => c.id);
+    const key = mapped ? layoutNow + JSON.stringify(ids) : "";
+    if (key !== cells) {
+      cells = key;
+      map.className = "map " + layoutNow;
+      map.replaceChildren(...(mapped ? ids : []).map((id) => el("button", { type: "button", class: "cell", onclick: () => jump(id) },
+        el("span", {}, enabled.find((c) => c.id === id)?.name || ""), el("small", {}, t("tapZoom")))));
+    }
+    map.hidden = !mapped;
+    back.hidden = !shown || layoutNow === "SINGLE";
+    if (!shown) stage.style.aspectRatio = "";
+    hint.textContent = t(mapped ? "mapHint" : matchMedia("(pointer: coarse)").matches ? "zoomHintTouch" : "zoomHint");
+
+    const paging = mapped && on && enabled.length > SLOTS[layoutNow];
+    prev.disabled = next.disabled = mapped ? !paging : enabled.length < 2;
+    for (const [node, name] of [[prev, mapped ? "prevPage" : "prevCam"], [next, mapped ? "nextPage" : "nextCam"]]) {
+      node.title = t(name);
+      node.setAttribute("aria-label", t(name));
+    }
     live.want(shown);
     draw();
     showOverlay();
@@ -661,40 +707,54 @@ function tvView() {
 
   const names = toggle(t("showNames"), s.showNames);
   const rotate = toggle(t("rotate"), s.rotationEnabled);
-  const seconds = el("input", { type: "number", min: "5", max: "3600", value: String(s.rotationSeconds), "aria-label": t("seconds") });
-  const layout = select(Object.keys(SLOTS), s.layout);
-  layout.setAttribute("aria-label", t("layout"));
+  const seconds = el("input", { id: "f-sec", type: "number", inputmode: "numeric", min: "5", max: "3600", value: String(s.rotationSeconds), "aria-label": t("seconds") });
+  let chosen = s.layout;
   const save = () => run(async () => {
-    await api("PUT", "screen", { layout: layout.value, rotationEnabled: rotate.checked, rotationSeconds: Number(seconds.value) || 15, showNames: names.checked });
+    await api("PUT", "screen", { layout: chosen, rotationEnabled: rotate.checked, rotationSeconds: Number(seconds.value) || 15, showNames: names.checked });
     await reload();
     updateLive();
     toast(t("saved"));
   });
-  [layout, rotate, seconds, names].forEach((input) => input.addEventListener("change", save));
+  // Düzen seçilince TV tam ekrandan çıkar ve yeni düzen görünür.
+  const choose = (name) => run(async () => {
+    chosen = name;
+    await save();
+    if (status.tv?.foreground) await api("POST", "view", { action: "WALL" });
+  });
+  const picks = el("div", { class: "picker", role: "radiogroup", "aria-label": t("layout") },
+    Object.keys(SLOTS).map((name) => el("button", { type: "button", role: "radio", "aria-checked": String(name === s.layout), "aria-label": t(name), title: t(name), onclick: () => choose(name) },
+      el("span", { class: "snap " + name, "aria-hidden": "true" }, Array.from({ length: SLOTS[name] }, (_, i) => el("i", {}, String(i + 1)))))));
+  [rotate, seconds, names].forEach((input) => input.addEventListener("change", save));
 
   return el("div", { class: "tv" },
     el("div", {}, el("div", { class: "card pad" },
       el("div", { class: "tools" }, el("label", { class: "select" }, picker), prev, next),
       stage,
       el("div", { class: "zbar" }, out, range, into, value, reset),
-      el("p", { class: "hint" }, t("zoomHint")))),
+      hint)),
     el("aside", {},
       el("h2", {}, t("view")),
       el("div", { class: "card" },
-        row(t("layout"), el("label", { class: "select compact wide" }, layout)),
+        el("div", { class: "layouts" }, el("div", { class: "top" }, t("layout"), el("span", {}, t(s.layout))), picks),
         row(t("rotate"), rotate),
-        s.rotationEnabled && row(t("seconds"), seconds),
+        s.rotationEnabled && field(t("seconds"), seconds),
         row(t("showNames"), names))));
 }
 
 function statusView() {
   const stats = el("div", { class: "stats" });
   const streams = el("div", { class: "card" });
-  const box = el("div", { class: "card" });
-  const logs = row(t("logsTitle"), el("a", { class: "btn", href: "/api/logs", download: "nobet-gunluk.txt" }, t("download")), t("logsNote"));
+  const version = el("span", { class: "s" });
+  const free = el("span", { class: "s" });
+  const box = el("div", { class: "card" }, row(t("version"), version), row(t("freeMemory"), free),
+    row(t("logsTitle"), el("a", { class: "btn", href: "/api/logs", download: "nobet-gunluk.txt" }, t("download")), t("logsNote")));
+  let drawn = "";
   liveUpdaters.push(() => {
     const s = status.system;
     if (!s) return;
+    const key = JSON.stringify([s, status.cameras]);
+    if (key === drawn) return;
+    drawn = key;
     const up = s.uptimeSeconds;
     stats.replaceChildren(...[
       [t("duration", Math.floor(up / 86400), Math.floor(up / 3600) % 24, Math.floor(up / 60) % 60), t("uptime")],
@@ -709,10 +769,8 @@ function statusView() {
         el("div", { class: "grow" }, el("div", { class: "t" }, c.name), el("div", { class: k?.error ? "s err" : "s" }, text)),
         k && el("div", { class: "s" }, `${t("reconnects")}: ${k.reconnects}`, el("br"), `${t("dropped")}: ${k.dropped}`));
     }));
-    box.replaceChildren(
-      row(t("version"), el("span", { class: "s" }, s.version)),
-      row(t("freeMemory"), el("span", { class: "s" }, `${s.freeMemoryMb} MB`)),
-      logs);
+    version.textContent = s.version;
+    free.textContent = `${s.freeMemoryMb} MB`;
   });
   return [el("h1", {}, t("status")), stats, config.cameras.length > 0 && el("h2", {}, t("streams")),
     config.cameras.length > 0 && streams, el("h2", {}, t("box")), box].filter(Boolean);
@@ -721,7 +779,7 @@ function statusView() {
 function settingsView() {
   const s = config.settings;
   const language = el("select", { "aria-label": t("language") }, [["tr", "Türkçe"], ["en", "English"]].map(([v, n]) => el("option", { value: v, selected: v === s.language }, n)));
-  const port = el("input", { id: "f-port", type: "number", min: "1024", max: "65535", value: String(s.port) });
+  const port = el("input", { id: "f-port", type: "number", inputmode: "numeric", min: "1024", max: "65535", value: String(s.port) });
   const autostart = toggle(t("autostart"), s.autostart);
   const save = () => run(async () => {
     const newPort = Number(port.value);
@@ -760,7 +818,7 @@ function settingsView() {
     el("div", { class: "card" },
       row(t("language"), el("label", { class: "select compact wide" }, language)),
       row(t("autostart"), autostart),
-      el("div", { class: "row" }, el("label", { class: "k grow", for: "f-port" }, t("port")), port)),
+      field(t("port"), port)),
     el("h2", {}, t("backupTitle")),
     el("div", { class: "card" },
       row(t("backup"), button(t("download"), download), t("backupNote")),
@@ -768,4 +826,7 @@ function settingsView() {
   ];
 }
 
-run(start);
+// Kutuya ilk anda ulaşılamazsa sayfa boş kalmasın.
+(function boot() {
+  start().catch((e) => { console.error(e); setTimeout(boot, 3000); });
+})();
