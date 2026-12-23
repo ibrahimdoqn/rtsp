@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Nöbet</string>
+    <string name="measure_idle">Nöbet ölçüm sürümü\nBu ekran bilgisayardaki olcum.ps1 betiğiyle sürülür.</string>
+</resources>

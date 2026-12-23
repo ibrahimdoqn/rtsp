@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+olcum/araclar/
+olcum/videolar/
+olcum/sonuclar/
+olcum/mediamtx.yml

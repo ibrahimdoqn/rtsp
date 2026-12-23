@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Nöbet</string>
+    <string name="measure_idle">Nöbet measurement build\nThis screen is driven by the olcum.ps1 script on your computer.</string>
+</resources>
