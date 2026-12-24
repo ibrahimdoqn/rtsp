@@ -217,10 +217,9 @@ class WallActivity : Activity() {
             shown.forEachIndexed { index, id ->
                 val camera = byId.getValue(id)
                 val single = fullscreen != null || layout == WallLayout.SINGLE
-                val gap = if (rects.size > 1) 1 else 0
+                // Kutucuklar arasında boşluk bırakılmaz: 720p yayın tam 1:1 kalsın, donanım küçültmeye zorlanmasın.
                 val r = rects[index]
-                val area = Rect(r.x + gap, r.y + gap, r.width - 2 * gap, r.height - 2 * gap)
-                wanted[spec(camera, single)] = area to camera
+                wanted[spec(camera, single)] = r to camera
             }
         }
 
