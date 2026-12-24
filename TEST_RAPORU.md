@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.11.4)
+# Test raporu (sürüm 1.11.5)
 
 **Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
@@ -71,7 +71,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.11.2: yüzey türü (Normal, Saydamlıksız) her çözünürlükte; diğer denemeler kaldırıldı (birim testleri, lint, tarayıcı) | geçti |
 | 1.11.3: 1431p kaldırıldı; eski 2544 seçimi 2560 sayılır (birim testleri, tarayıcı) | geçti |
 | 1.11.3: kutuda 37 dk çalışmada 73 °C, dört yayın, yeniden bağlanma yok (kullanıcı ekran görüntüsü) | geçti |
-| 1.11.4: kare hızında "Ekran hızı" seçeneği (birim testleri, tarayıcı) | geçti; kutuda ölçülecek |
+| 1.11.5: kare hızında "Native" (ekran hızı) seçeneği (birim testleri, tarayıcı) | geçti; kutuda ölçülecek |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
