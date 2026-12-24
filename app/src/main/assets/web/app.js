@@ -2,11 +2,11 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", presets: "Kayıtlı konumlar", savePreset: "Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", savedProfile: "Kayıtlı ({0})", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
-    zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomNear: "Yakınlaş", zoomFar: "Uzaklaş", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
-    zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
+    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", presets: "Kayıtlı konumlar", savePreset: "Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", savedProfile: "Kayıtlı ({0})", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir.", tapZoom: "Açmak için dokunun", pickOne: "Bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    zoomNear: "Yakınlaş", zoomFar: "Uzaklaş", camera: "Kamera",
+   
     liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
-    liveUnsupported: "Bu tarayıcı bu yayını oynatamıyor. Zoom yine TV'de çalışır.",
+    liveUnsupported: "Bu tarayıcı bu yayını oynatamıyor.",
     general: "Genel", streams: "Yayınlar", advanced: "Gelişmiş", testHint: "Bağlantıyı deneyin: çözünürlük, kodek ve fps gösterilir.",
     box: "Kutu", logsNote: "Şifreler gizlenir.", download: "İndir", logsTitle: "Günlükler", chooseFile: "Dosya seç", optional: "isteğe bağlı",
     prevCam: "Önceki kamera", nextCam: "Sonraki kamera",
@@ -51,11 +51,11 @@ const TEXT = {
     },
   },
   en: {
-    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", presets: "Saved positions", savePreset: "Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", savedProfile: "Saved ({0})", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
-    zoomArea: "Zoom area", zoomIn: "Zoom in", zoomNear: "Zoom in", zoomFar: "Zoom out", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
-    zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
+    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", presets: "Saved positions", savePreset: "Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", savedProfile: "Saved ({0})", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen.", tapZoom: "Tap to open", pickOne: "Pick a camera.", tvOn: "TV connected", tvOff: "TV closed",
+    zoomNear: "Zoom in", zoomFar: "Zoom out", camera: "Camera",
+   
     liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveFailed: "No live preview, retrying.",
-    liveUnsupported: "This browser cannot play this stream. Zoom still works on the TV.",
+    liveUnsupported: "This browser cannot play this stream.",
     general: "General", streams: "Streams", advanced: "Advanced", testHint: "Try the connection: resolution, codec and fps are shown.",
     box: "Box", logsNote: "Passwords are hidden.", download: "Download", logsTitle: "Logs", chooseFile: "Choose file", optional: "optional",
     prevCam: "Previous camera", nextCam: "Next camera",
@@ -221,7 +221,7 @@ const ICONS = {
   edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", power: "M12 3v9M7 6.5a8 8 0 1 0 10 0", copy: "M9 9h11v11H9zM15 9V4H4v11h5",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", refresh: "M20 11a8 8 0 1 0-2 6M20 4v7h-7", test: "M3 12h4l2-6 4 12 2-6h6",
   link: "M10 14l4-4M8 11l-3 3a3.5 3.5 0 0 0 5 5l3-3M16 13l3-3a3.5 3.5 0 0 0-5-5l-3 3", pin: "M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 7v6M9 10h6",
-  reset: "M4 12a8 8 0 1 0 2-5M4 4v5h5", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", tv: "M3 5h18v12H3zM8 21h8M12 17v4",
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", tv: "M3 5h18v12H3zM8 21h8M12 17v4",
   cam: "M3 7h12v10H3zM15 11l6-3v8l-6-3", gear: "M4 7h10M18 7h2M14 4v6M4 17h2M10 17h10M10 14v6", download: "M12 4v11M7 11l5 5 5-5M5 20h14",
   upload: "M12 20V9M7 13l5-5 5 5M5 4h14", play: "M7 5l12 7-12 7z", check: "M5 12l5 5 9-10", close: "M6 6l12 12M18 6L6 18",
 };
@@ -579,7 +579,6 @@ const live = (() => {
 document.addEventListener("visibilitychange", () => updateLive());
 addEventListener("pagehide", () => live.want(null));
 
-const maxZoom = () => config.settings.maxZoom || 3;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /** Basılı tutulduğu sürece kamerayı çevirir; bırakınca, sayfa gizlenince veya sekme değişince durur. */
@@ -621,9 +620,6 @@ const ptz = (() => {
 
 /** Kamera çevirme paneli. [camera] seçili kameranın kimliğini verir. */
 function ptzPanel(camera) {
-  const speed = el("input", { type: "range", min: "10", max: "100", value: localStorage.getItem("ptzSpeed") || "50", "aria-label": t("speed") });
-  speed.addEventListener("change", () => localStorage.setItem("ptzSpeed", speed.value));
-  const rate = () => Number(speed.value) / 100;
   const knob = el("div", { class: "knob", "aria-hidden": "true" });
   const pad = el("div", { class: "pad-wheel", tabindex: "0", role: "application", "aria-label": t("ptzPad"), title: t("ptzPad") },
     ["up", "right", "down", "left"].map((d) => el("span", { class: "arrow " + d, "aria-hidden": "true" })), knob);
@@ -634,7 +630,7 @@ function ptzPanel(camera) {
     const length = Math.hypot(x, y);
     if (length > 1) { x /= length; y /= length; }
     knob.style.transform = `translate(${x * r.width * 0.28}px, ${y * r.height * 0.28}px)`;
-    // Ortaya yakın dokunuş hareket ettirmez; yön belli olunca seçilen hızla döner.
+    // Ortaya yakın dokunuş hareket ettirmez; yön belli olunca kamera tam hızla döner.
     if (length < 0.22) return ptz.set(camera(), [0, 0, 0]);
     const n = Math.max(length, 0.0001);
     let pan = x / Math.min(n, 1), tilt = -y / Math.min(n, 1);
@@ -643,7 +639,7 @@ function ptzPanel(camera) {
     // Neredeyse yatay veya dikey itişte diğer eksen oynamasın.
     if (Math.abs(pan) < 0.38) pan = 0;
     if (Math.abs(tilt) < 0.38) tilt = 0;
-    ptz.set(camera(), [pan * rate(), tilt * rate(), 0]);
+    ptz.set(camera(), [pan, tilt, 0]);
   };
   const release = () => { held = null; knob.style.transform = ""; pad.classList.remove("active"); ptz.stop(); };
   pad.addEventListener("pointerdown", (e) => { if (e.button) return; held = e.pointerId; pad.setPointerCapture(held); pad.classList.add("active"); push(e); });
@@ -656,16 +652,16 @@ function ptzPanel(camera) {
   pad.addEventListener("keydown", (e) => {
     if (!keys[e.key]) return;
     e.preventDefault();
-    ptz.set(camera(), [keys[e.key][0] * rate(), keys[e.key][1] * rate(), 0]);
+    ptz.set(camera(), [keys[e.key][0], keys[e.key][1], 0]);
   });
   pad.addEventListener("keyup", release);
 
   const hold = (label, direction, name) => {
     const node = el("button", { type: "button", class: "btn hold", "aria-label": name, title: name }, label);
-    node.addEventListener("pointerdown", (e) => { if (e.button) return; node.setPointerCapture(e.pointerId); ptz.set(camera(), [0, 0, direction * rate()]); });
+    node.addEventListener("pointerdown", (e) => { if (e.button) return; node.setPointerCapture(e.pointerId); ptz.set(camera(), [0, 0, direction]); });
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) node.addEventListener(type, ptz.stop);
     node.addEventListener("contextmenu", (e) => e.preventDefault());
-    node.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ptz.set(camera(), [0, 0, direction * rate()]); } });
+    node.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ptz.set(camera(), [0, 0, direction]); } });
     node.addEventListener("keyup", ptz.stop);
     return node;
   };
@@ -691,8 +687,7 @@ function ptzPanel(camera) {
     el("div", { class: "ptz-body" }, pad,
       el("div", { class: "ptz-side" },
         el("div", { class: "s" }, t("opticalZoom")),
-        el("div", { class: "holds" }, keyed(hold("", -1, `${t("opticalZoom")} −`), "minus", t("zoomFar")), keyed(hold("", 1, `${t("opticalZoom")} +`), "plus", t("zoomNear"))),
-        el("div", { class: "s" }, t("speed")), speed)),
+        el("div", { class: "holds" }, keyed(hold("", -1, `${t("opticalZoom")} −`), "minus", t("zoomFar")), keyed(hold("", 1, `${t("opticalZoom")} +`), "plus", t("zoomNear"))))),
     el("div", { class: "s" }, t("presets")), chips);
   node.hidden = true;
   return {
@@ -711,17 +706,15 @@ function tvView() {
   const s = config.screen;
   const enabled = config.cameras.filter((c) => c.enabled);
   let shown = null; // TV'nin tek başına gösterdiği kameranın kimliği
-  let z = 1, x = 0, y = 0, touched = 0, sendTimer = null, liveState = live.state;
+  let liveState = live.state;
 
   const picker = el("select", { "aria-label": t("camera") });
   const prev = keyed(button("", () => step(-1), "round only", { "aria-label": t("prevCam"), title: t("prevCam") }), "left");
   const next = keyed(button("", () => step(1), "round only", { "aria-label": t("nextCam"), title: t("nextCam") }), "right");
-  const frame = el("div", { class: "frame" });
   const badge = el("div", { class: "badge" });
   const message = el("span", {});
   const map = el("div", { class: "map" });
   const hint = el("p", { class: "hint" });
-  const zbar = el("div", { class: "zbar" });
   const back = keyed(button("", () => view("WALL"), "back"), "grid", t("layout"));
   const open = keyed(button("", () => run(() => api("POST", "tv/open")), "fill"), "tv", t("openTv"));
   const here = keyed(button("", () => { live.claim(); updateLive(); }, "fill"), "play", t("watchHere"));
@@ -731,14 +724,7 @@ function tvView() {
   badge.hidden = true;
   back.hidden = true;
   map.hidden = true;
-  frame.hidden = true;
-  const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") }, live.video, map, overlay, frame, badge, back);
-  const out = keyed(button("", () => zoomAt(z / 1.4), "round only", { "aria-label": t("zoomOut") }), "minus");
-  const into = keyed(button("", () => zoomAt(z * 1.4), "round only", { "aria-label": t("zoomIn") }), "plus");
-  const range = el("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Zoom" });
-  const value = el("span", { class: "zval" });
-  const reset = keyed(button("", () => { z = 1; changed(); }, ""), "reset", t("reset"));
-
+  const stage = el("div", { class: "stage" }, live.video, map, overlay, badge, back);
   // Seçim: tek dokunuşla istenen kameraya geçilir; TV kapalıysa önce açılır.
   const jump = (id) => run(async () => {
     live.claim();
@@ -755,110 +741,7 @@ function tvView() {
     jump(enabled[(at < 0 ? (by > 0 ? 0 : enabled.length - 1) : (at + by + enabled.length) % enabled.length)].id);
   }
 
-  function draw() {
-    x = clamp(x, 0, 1 - 1 / z);
-    y = clamp(y, 0, 1 - 1 / z);
-    const on = !!shown && z > 1.001;
-    frame.hidden = !on;
-    Object.assign(frame.style, { left: x * 100 + "%", top: y * 100 + "%", width: 100 / z + "%", height: 100 / z + "%" });
-    value.textContent = Math.round(z * 10) / 10 + "×";
-    range.value = String(Math.log(z) / Math.log(maxZoom()) * 100);
-    range.disabled = out.disabled = into.disabled = !shown;
-    reset.disabled = !on;
-    stage.classList.toggle("zoomed", on);
-    stage.classList.toggle("locked", !shown);
-  }
-
-  // Sürüklerken her hareket değil, en çok saniyede on iki güncelleme gönderilir.
-  function changed() {
-    draw();
-    touched = Date.now();
-    if (sendTimer || !shown) return;
-    sendTimer = setTimeout(() => {
-      sendTimer = null;
-      if (shown) run(() => api("POST", "zoom", { id: shown, z, x, y }));
-    }, 80);
-  }
-
-  function zoomAt(level, px = x + 0.5 / z, py = y + 0.5 / z) {
-    if (!shown) return;
-    level = clamp(level, 1, maxZoom());
-    x = px - (px - x) * z / level;
-    y = py - (py - y) * z / level;
-    z = level;
-    changed();
-  }
-
-  // İmleç beyaz çerçevenin içindeyse o nokta sabit kalır, dışındaysa çerçeve oraya gider.
-  function zoomToward(level, [px, py]) {
-    if (!shown) return;
-    if (px >= x && px <= x + 1 / z && py >= y && py <= y + 1 / z) return zoomAt(level, px, py);
-    z = clamp(level, 1, maxZoom());
-    x = px - 0.5 / z;
-    y = py - 0.5 / z;
-    changed();
-  }
-
-  const point = (e) => {
-    const r = stage.getBoundingClientRect();
-    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
-  };
-  stage.addEventListener("wheel", (e) => {
-    if (!shown) return;
-    e.preventDefault();
-    zoomToward(z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018)), point(e));
-  }, { passive: false });
-  stage.addEventListener("contextmenu", (e) => { e.preventDefault(); z = 1; changed(); });
-  const pointers = new Map();
-  let last = null, pinch = 0, tap = 0;
-  stage.addEventListener("pointerdown", (e) => {
-    if (e.button || !shown || e.target.closest("button")) return;
-    stage.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, point(e));
-    last = point(e);
-    stage.classList.add("drag");
-    if (pointers.size === 1 && e.pointerType === "touch") {
-      if (Date.now() - tap < 300) { z = 1; changed(); }
-      tap = Date.now();
-    }
-  });
-  stage.addEventListener("pointermove", (e) => {
-    if (!pointers.has(e.pointerId)) return;
-    const p = point(e);
-    pointers.set(e.pointerId, p);
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      const distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch) zoomToward(z * distance / pinch, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
-      pinch = distance;
-      return;
-    }
-    x += p[0] - last[0];
-    y += p[1] - last[1];
-    last = p;
-    changed();
-  });
-  const release = (e) => {
-    pointers.delete(e.pointerId);
-    pinch = 0;
-    last = [...pointers.values()][0] || null;
-    stage.classList.remove("drag");
-  };
-  stage.addEventListener("pointerup", release);
-  stage.addEventListener("pointercancel", release);
-  stage.addEventListener("keydown", (e) => {
-    const move = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
-    if (move) { x += move[0] / z; y += move[1] / z; changed(); }
-    else if (e.key === "+") zoomAt(z * 1.25);
-    else if (e.key === "-") zoomAt(z / 1.25);
-    else if (e.key === "Escape") { z = 1; changed(); }
-    else return;
-    e.preventDefault();
-  });
-  zbar.append(out, range, into, value, reset);
-  range.addEventListener("input", () => zoomAt(Math.pow(maxZoom(), range.value / 100)));
-
-  // Alan, videonun en-boy oranını alır; çerçeve görüntüyle birebir örtüşür.
+  // Alan, videonun en-boy oranını alır.
   live.video.onresize = () => {
     if (live.video.videoWidth) stage.style.aspectRatio = `${live.video.videoWidth} / ${live.video.videoHeight}`;
   };
@@ -891,16 +774,7 @@ function tvView() {
       picker.replaceChildren(...list.map(([id, name]) => el("option", { value: id }, name)));
     }
     if (document.activeElement !== picker || picker.value !== (now || "")) picker.value = now || "";
-    if (now !== shown) {
-      shown = now;
-      z = 1; x = 0; y = 0;
-      touched = 0;
-    }
-    // Sayfa sonradan açıldıysa veya başka cihaz değiştirdiyse TV'deki büyütme alınır.
-    if (shown && !pointers.size && Date.now() - touched > 1500 && tv.zoom) {
-      const mine = tv.zoom.id === shown;
-      z = mine ? tv.zoom.z : 1; x = mine ? tv.zoom.x : 0; y = mine ? tv.zoom.y : 0;
-    }
+    shown = now;
     badge.textContent = enabled.find((c) => c.id === shown)?.name || "";
     badge.hidden = !shown;
 
@@ -923,10 +797,10 @@ function tvView() {
       cell.lastChild.textContent = bad ? errorText(state.error) : t(state?.state === "CONNECTING" ? "CONNECTING" : "tapZoom");
     });
     map.hidden = !mapped;
-    zbar.hidden = mapped;
     back.hidden = !shown || layoutNow === "SINGLE";
     if (!shown) stage.style.aspectRatio = "";
-    hint.textContent = t(mapped ? "mapHint" : matchMedia("(pointer: coarse)").matches ? "zoomHintTouch" : "zoomHint");
+    hint.textContent = mapped ? t("mapHint") : "";
+    hint.hidden = !mapped;
 
     const paging = mapped && on && enabled.length > SLOTS[layoutNow];
     prev.disabled = next.disabled = mapped ? !paging : enabled.length < 2;
@@ -938,7 +812,6 @@ function tvView() {
     const current = enabled.find((c) => c.id === shown);
     mover.show(current?.onvifHost && current.ptzProfile ? shown : null);
     restart.disabled = !on;
-    draw();
     showOverlay();
   });
 
@@ -973,7 +846,6 @@ function tvView() {
     el("div", {}, el("div", { class: "card pad" },
       el("div", { class: "tools" }, el("label", { class: "select" }, picker), prev, next),
       stage,
-      zbar,
       hint), mover.node),
     el("aside", {},
       el("h2", {}, t("view")),
@@ -1025,10 +897,9 @@ function settingsView() {
   const language = el("select", { "aria-label": t("language") }, [["tr", "Türkçe"], ["en", "English"]].map(([v, n]) => el("option", { value: v, selected: v === s.language }, n)));
   const port = el("input", { id: "f-port", type: "number", inputmode: "numeric", min: "1024", max: "65535", value: String(s.port) });
   const autostart = toggle(t("autostart"), s.autostart);
-  const limit = el("select", { "aria-label": t("maxZoom") }, [2, 3, 4, 6, 8].map((n) => el("option", { value: String(n), selected: n === maxZoom() }, n + "×")));
   const save = () => run(async () => {
     const newPort = Number(port.value);
-    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked, maxZoom: Number(limit.value) });
+    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked, maxZoom: config.settings.maxZoom });
     if (newPort !== s.port) {
       const url = `http://${location.hostname}:${newPort}`;
       toast(t("portMoved", url));
@@ -1039,7 +910,7 @@ function settingsView() {
       toast(t("saved"));
     }
   });
-  [language, port, autostart, limit].forEach((input) => input.addEventListener("change", save));
+  [language, port, autostart].forEach((input) => input.addEventListener("change", save));
 
   const file = el("input", { type: "file", accept: "application/json,.json", hidden: true });
   file.addEventListener("change", () => run(async () => {
@@ -1063,7 +934,6 @@ function settingsView() {
     el("div", { class: "card" },
       row(t("language"), el("label", { class: "select compact wide" }, language)),
       row(t("autostart"), autostart),
-      row(t("maxZoom"), el("label", { class: "select compact wide" }, limit)),
       el("div", { class: "row field inline", onclick: () => port.focus() }, el("label", { class: "k grow", for: "f-port" }, t("port")), port)),
     el("h2", {}, t("backupTitle")),
     el("div", { class: "card" },

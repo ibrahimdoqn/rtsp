@@ -229,14 +229,17 @@ input[type=text],input[type=password],input[type=number],input[type=url],input:n
 .stage .overlay{background:rgba(245,245,247,.94);color:#1d1d1f}
 .btn.back{background:rgba(255,255,255,.92);color:#1d1d1f;border-color:#d2d2d8}
 
-/* logo: ana sayfa tuşu */
-.brand{font:inherit;font-weight:700;font-size:20px;letter-spacing:-.3px;color:var(--key-text);cursor:pointer;gap:10px;padding:6px 16px 6px 7px;justify-self:start;border:1px solid var(--key-line);border-radius:15px;background:linear-gradient(var(--key-top),var(--key-bot));box-shadow:0 3px 0 var(--key-edge),inset 0 1px 0 var(--hi);margin-bottom:3px;text-shadow:0 1px 0 #fff}
-.brand img{display:block;border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.brand:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.2)}
-@media (max-width:520px){.brand{font-size:18px;padding:4px 13px 4px 5px}.brand img{width:32px;height:32px}}
+/* logo: düz; basınca ana sayfa */
+.brand{font:inherit;font-weight:700;font-size:23px;letter-spacing:-.5px;color:var(--text);cursor:pointer;gap:10px;padding:0;justify-self:start;border:0;background:none}
+.brand img{display:block;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.brand:active{opacity:.6}
+@media (max-width:520px){.brand{font-size:21px}.brand img{width:34px;height:34px}}
 /* pencerede kaydırma çubuğu görünmez; kaydırma çalışır */
 dialog,dialog form{scrollbar-width:none}
 dialog::-webkit-scrollbar,dialog form::-webkit-scrollbar{display:none}
 /* mavi tuşlar: iOS 6 parlaklığı, altında gri değil koyu mavi kenar */
 .btn.fill,.dh button[type=submit],.seg button[aria-selected=true]{background:linear-gradient(#6fb0f8,#3a8cee 50%,#1c73e0 51%,#1a6ad2);border:1px solid #1560bd;color:#fff;box-shadow:0 3px 0 #0f4f9e,inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 -1px 0 rgba(0,0,0,.3)}
 .btn.fill:active:not(:disabled),.dh button[type=submit]:active{transform:translateY(3px);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.stage{touch-action:auto;cursor:default}
+/* bildirim altındaki tuşu engellemesin; içindeki "Geri al" basılır */
+#toast{pointer-events:none}#toast button{pointer-events:auto}

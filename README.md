@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.4.2.apk
+adb install -r nobet-1.4.3.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -40,9 +40,6 @@ Kameralarınızın adres biçimi marka ve modele göre değişir; üreticinin be
 
 - **TV:** açılır listeden kamera seçin (veya ‹ › okları); TV o kamerayı tam ekran gösterir. Sayfada
   aynı kameranın **canlı görüntüsü** oynar. Sağda düzen, sırayla gezme ve kamera adları.
-- **Zoom:** tek kamera veya tam ekran görünümünde fare tekerleği imlecin olduğu yeri büyütür,
-  sürükleyince kayar, sağ tık tam görüntüye döner. Telefonda iki parmak ve çift dokunuş.
-  Beyaz çerçevenin içi TV'de görünür. Büyütme dijitaldir; yaklaştıkça netlik azalır.
 - **Kameralar:** ekle, düzenle, sil (geri alınabilir), kopyala, kapat, sürükleyerek veya
   ok düğmeleriyle sırala.
 - **Durum:** çözünürlük, kodek, fps, yeniden bağlanma, düşen kare, bellek, sıcaklık, günlükler.
@@ -50,7 +47,7 @@ Kameralarınızın adres biçimi marka ve modele göre değişir; üreticinin be
 
 Canlı görüntü yalnızca TV sekmesi açık ve görünürken, TV tek kamera gösterirken aktarılır; kutu
 videoyu yeniden sıkıştırmaz. Bu sırada kameraya ikinci bir bağlantı açılır. H.265 yayını bazı
-tarayıcılar oynatamaz; `rtsps` kameralarda canlı görüntü yoktur. Zoom her durumda TV'de çalışır.
+tarayıcılar oynatamaz; `rtsps` kameralarda canlı görüntü yoktur.
 
 Kumanda, fare veya klavye de çalışır: yön tuşları seçer, OK tam ekran yapar, Geri döner,
 Menü (veya OK'a uzun basış) ayarları açar.
@@ -84,7 +81,7 @@ Menü (veya OK'a uzun basış) ayarları açar.
 
 1. **Kameralar → kamerayı düzenle → ONVIF (PTZ):** o kameranın ONVIF IP adresi, portu, kullanıcı adı ve şifresi; **Bağlan**.
 2. PTZ profili kendiliğinden seçilir (birden fazlaysa doğrusunu seçin); **Kaydet**.
-3. **TV** sekmesinde kamerayı seçin: yön tekerleği, optik zoom, hız ve kayıtlı konumlar görünür.
+3. **TV** sekmesinde kamerayı seçin: yön tekerleği, optik zoom ve kayıtlı konumlar görünür.
 
 Tekerleği bırakınca kamera durur; bağlantı koparsa kutu iki saniyede durdurma komutu gönderir.
 Günlükler **Durum → Günlükler → İndir** ile alınır ve kutu yeniden başlasa da saklanır.
