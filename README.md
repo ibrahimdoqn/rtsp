@@ -88,8 +88,7 @@ powershell -ExecutionPolicy Bypass -File .\kur.ps1 -Kaldir
 
 ## Geliştirme
 
-JDK 21 ve Android SDK (platform 37.0) gerekir. Canlı önizleme aktarıcısı derlenmiş olarak depodadır;
-`relay/main.go` değişirse Go ile `relay/build.sh` çalıştırın.
+JDK 21 ve Android SDK (platform 37.0) gerekir.
 
 ```bash
 ./gradlew testDebugUnitTest assembleRelease

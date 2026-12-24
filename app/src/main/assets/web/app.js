@@ -2,11 +2,11 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    allCameras: "Tüm kameralar", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
     zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
     zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
-    liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveBusy: "Önizleme başka bir cihazda açık.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
-    liveUnsupported: "Bu tarayıcı bu yayını oynatamıyor. Zoom yine TV'de çalışır.",
+   
+   
     general: "Genel", streams: "Yayınlar", advanced: "Gelişmiş", testHint: "Bağlantıyı deneyin: çözünürlük, kodek ve fps gösterilir.",
     box: "Kutu", logsNote: "Şifreler gizlenir.", download: "İndir", logsTitle: "Günlükler", chooseFile: "Dosya seç", optional: "isteğe bağlı",
     prevCam: "Önceki kamera", nextCam: "Sonraki kamera",
@@ -50,11 +50,11 @@ const TEXT = {
     },
   },
   en: {
-    allCameras: "All cameras", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
+    allCameras: "All cameras", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
     zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
     zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
-    liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveBusy: "The preview is open on another device.", liveFailed: "No live preview, retrying.",
-    liveUnsupported: "This browser cannot play this stream. Zoom still works on the TV.",
+   
+   
     general: "General", streams: "Streams", advanced: "Advanced", testHint: "Try the connection: resolution, codec and fps are shown.",
     box: "Box", logsNote: "Passwords are hidden.", download: "Download", logsTitle: "Logs", chooseFile: "Choose file", optional: "optional",
     prevCam: "Previous camera", nextCam: "Next camera",
@@ -178,7 +178,6 @@ function render() {
     el("button", { type: "button", role: "tab", "aria-selected": String(tab === name), onclick: () => { tab = name; render(); updateLive(); } }, t(name))));
   const views = { cameras: cameraList, tv: tvView, status: statusView, settings: settingsView };
   main.replaceChildren(...[views[tab]()].flat());
-  if (tab !== "tv") live.want(null);
 }
 
 function updateLive() {
@@ -394,105 +393,14 @@ const SLOTS = { SINGLE: 1, DUAL: 2, QUAD: 4, ONE_PLUS_THREE: 4 };
 
 const view = (action, id) => run(() => api("POST", "view", { action, id }));
 
-/** Canlı önizleme: yalnızca istenen kamera için ve sayfa görünürken akış açık tutulur. */
-const live = (() => {
-  const video = el("video", { muted: true, autoplay: true, playsinline: true });
-  video.muted = true;
-  let id = null, abort = null, retry = null, onState = () => {};
-
-  async function play(current, signal) {
-    onState("starting");
-    const response = await fetch("/api/live/" + current, { signal });
-    if (!response.ok) {
-      onState(response.status === 409 ? "waiting" : response.status === 429 ? "busy" : "failed");
-      return true;
-    }
-    const type = response.headers.get("content-type");
-    const Source = window.MediaSource || window.ManagedMediaSource;
-    if (!Source || !Source.isTypeSupported(type)) {
-      response.body.cancel();
-      onState("unsupported");
-      return false;
-    }
-    const source = new Source();
-    video.disableRemotePlayback = true;
-    const url = URL.createObjectURL(source);
-    video.src = url;
-    await new Promise((resolve) => source.addEventListener("sourceopen", resolve, { once: true }));
-    URL.revokeObjectURL(url);
-    const buffer = source.addSourceBuffer(type);
-    const done = () => new Promise((resolve, reject) => {
-      buffer.addEventListener("updateend", resolve, { once: true });
-      buffer.addEventListener("error", reject, { once: true });
-    });
-    const reader = response.body.getReader();
-    for (;;) {
-      const chunk = await reader.read();
-      if (chunk.done || signal.aborted) return true;
-      let wait = done();
-      buffer.appendBuffer(chunk.value);
-      await wait;
-      const ranges = buffer.buffered;
-      if (!ranges.length) continue;
-      const start = ranges.start(0), end = ranges.end(ranges.length - 1);
-      // Gecikme birikmesin, bellek şişmesin.
-      if (video.currentTime < start || end - video.currentTime > 2) video.currentTime = Math.max(start, end - 0.4);
-      if (video.paused) video.play().catch(() => {});
-      if (video.readyState >= 2) onState("playing");
-      if (end - start > 20) {
-        wait = done();
-        buffer.remove(start, end - 10);
-        await wait;
-      }
-    }
-  }
-
-  function begin() {
-    const current = id;
-    const controller = abort = new AbortController();
-    play(current, controller.signal).catch(() => {
-      if (!controller.signal.aborted) onState("failed");
-    }).then((again) => {
-      controller.abort();
-      if (again === false || id !== current || abort !== controller) return;
-      retry = setTimeout(begin, 2000);
-    });
-  }
-
-  function stop() {
-    clearTimeout(retry);
-    if (abort) abort.abort();
-    abort = null;
-    if (video.src) {
-      video.removeAttribute("src");
-      video.load();
-    }
-  }
-
-  return {
-    video,
-    watch(listener) { onState = listener; },
-    want(next) {
-      const target = document.visibilityState === "visible" ? next : null;
-      if (target === id) return;
-      stop();
-      id = target;
-      onState(id ? "starting" : "off");
-      if (id) begin();
-    },
-  };
-})();
-document.addEventListener("visibilitychange", () => updateLive());
-addEventListener("pagehide", () => live.want(null));
-
-const MAX_ZOOM = 8;
+const MAX_ZOOM = 3;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 function tvView() {
   const s = config.screen;
   const enabled = config.cameras.filter((c) => c.enabled);
   let shown = null; // TV'nin tek başına gösterdiği kameranın kimliği
-  let z = 1, x = 0, y = 0, touched = 0, sendTimer = null, liveState = "off";
+  let z = 1, x = 0, y = 0, touched = 0, sendTimer = null;
 
   const picker = el("select", { "aria-label": t("camera") });
   const prev = button("‹", () => step(-1), "round", { "aria-label": t("prevCam"), title: t("prevCam") });
@@ -510,7 +418,8 @@ function tvView() {
   back.hidden = true;
   map.hidden = true;
   frame.hidden = true;
-  const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") }, live.video, map, overlay, frame, badge, back);
+  const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") },
+    el("img", { class: "scene", src: "/scene.svg", alt: "", draggable: "false" }), map, overlay, frame, badge, back);
   const out = button("−", () => zoomAt(z / 1.4), "round", { "aria-label": t("zoomOut") });
   const into = button("+", () => zoomAt(z * 1.4), "round", { "aria-label": t("zoomIn") });
   const range = el("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Zoom" });
@@ -634,16 +543,10 @@ function tvView() {
   });
   range.addEventListener("input", () => zoomAt(Math.pow(MAX_ZOOM, range.value / 100)));
 
-  // Alan, videonun en-boy oranını alır; çerçeve görüntüyle birebir örtüşür.
-  live.video.onresize = () => {
-    if (live.video.videoWidth) stage.style.aspectRatio = `${live.video.videoWidth} / ${live.video.videoHeight}`;
-  };
-
   const overlayText = () => {
     const tv = status.tv;
     if (!tv?.foreground) return t("tvClosed");
-    if (!shown) return tv.layout === "SINGLE" || !enabled.length ? t("pickOne") : "";
-    return { starting: t("liveStarting"), waiting: t("liveWaiting"), busy: t("liveBusy"), failed: t("liveFailed"), unsupported: t("liveUnsupported") }[liveState] || "";
+    return !shown && (tv.layout === "SINGLE" && !enabled.length) ? t("pickOne") : "";
   };
   const showOverlay = () => {
     const text = overlayText();
@@ -651,7 +554,6 @@ function tvView() {
     overlay.hidden = !text;
     open.hidden = !!status.tv?.foreground;
   };
-  live.watch((state) => { liveState = state; showOverlay(); });
 
   let options = "", cells = "";
   liveUpdaters.push(() => {
@@ -691,7 +593,6 @@ function tvView() {
     }
     map.hidden = !mapped;
     back.hidden = !shown || layoutNow === "SINGLE";
-    if (!shown) stage.style.aspectRatio = "";
     hint.textContent = t(mapped ? "mapHint" : matchMedia("(pointer: coarse)").matches ? "zoomHintTouch" : "zoomHint");
 
     const paging = mapped && on && enabled.length > SLOTS[layoutNow];
@@ -700,7 +601,7 @@ function tvView() {
       node.title = t(name);
       node.setAttribute("aria-label", t(name));
     }
-    live.want(shown);
+    restartButton.disabled = !on;
     draw();
     showOverlay();
   });
@@ -726,6 +627,12 @@ function tvView() {
       el("span", { class: "snap " + name, "aria-hidden": "true" }, Array.from({ length: SLOTS[name] }, (_, i) => el("i", {}, String(i + 1)))))));
   [rotate, seconds, names].forEach((input) => input.addEventListener("change", save));
 
+  // TV'deki bütün oynatıcılar kapatılıp yeniden açılır.
+  const restartButton = button(t("reloadStreams"), () => run(async () => {
+    await api("POST", "view", { action: "RELOAD" });
+    toast(t("reloadingStreams"));
+  }), "block");
+
   return el("div", { class: "tv" },
     el("div", {}, el("div", { class: "card pad" },
       el("div", { class: "tools" }, el("label", { class: "select" }, picker), prev, next),
@@ -738,7 +645,8 @@ function tvView() {
         el("div", { class: "layouts" }, el("div", { class: "top" }, t("layout"), el("span", {}, t(s.layout))), picks),
         row(t("rotate"), rotate),
         s.rotationEnabled && field(t("seconds"), seconds),
-        row(t("showNames"), names))));
+        row(t("showNames"), names)),
+      restartButton));
 }
 
 function statusView() {
