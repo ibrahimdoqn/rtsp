@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180"><rect width="320" height="180" fill="#0e1116"/><g transform="translate(34,48)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="24 24 60 60" width="84" height="84">
-  
-  <path fill="#e8ecf1" d="M33,29H51V36.3A18,18 0 0 0 36.3,51H29V33A4,4 0 0 1 33,29Z"/>
-  <path fill="#e8ecf1" d="M75,29H57V36.3A18,18 0 0 1 71.7,51H79V33A4,4 0 0 0 75,29Z"/>
-  <path fill="#e8ecf1" d="M33,79H51V71.7A18,18 0 0 1 36.3,57H29V75A4,4 0 0 0 33,79Z"/>
-  <path fill="#e8ecf1" d="M75,79H57V71.7A18,18 0 0 0 71.7,57H79V75A4,4 0 0 1 75,79Z"/>
-  <circle cx="54" cy="54" r="11" fill="#ffb338"/>
-</svg>
-</g><text x="134" y="104" font-family="DejaVu Sans, sans-serif" font-weight="700" font-size="40" fill="#e8ecf1">Nöbet</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#12233d"/><g transform="translate(58 90) scale(1.8)"><path d="M12 50Q30 23 50 23T88 50Q70 77 50 77T12 50z" fill="#fff"/><circle cx="50" cy="50" r="19" fill="#1c7bea"/><circle cx="50" cy="50" r="8" fill="#12233d"/><circle cx="57" cy="43" r="4.5" fill="#fff"/></g><text x="268" y="208" font-family="DejaVu Sans" font-weight="bold" font-size="80" fill="#fff">Nöbet</text></svg>

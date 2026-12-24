@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.3.2.apk
+adb install -r nobet-1.4.0.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -109,4 +109,4 @@ bir anahtar yoktur; bunun bedeli, herkesin bu uygulamanın yerine geçen bir gü
 Yalnızca kendi derlediğiniz veya güvendiğiniz APK'yı kurun.
 Donanım ölçüm aracı ayrı bir derlemedir (`assembleOlcum`,
 [olcum/OLCUM.md](olcum/OLCUM.md)). Test sonuçları: [TEST_RAPORU.md](TEST_RAPORU.md).
-Logo seçenekleri: [logo/](logo/). Lisanslar: [LICENSES/](LICENSES/README.md).
+Logo (mercek göz) ve eski seçenekler: [logo/](logo/). Web arayüzünün tuş kuralları: [docs/ARAYUZ.md](docs/ARAYUZ.md). Lisanslar: [LICENSES/](LICENSES/README.md).

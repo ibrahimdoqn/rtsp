@@ -7,4 +7,5 @@
     <color name="ok">#5FD28A</color>
     <color name="error">#FF8A80</color>
     <color name="wait">#7CC0FF</color>
+    <color name="icon_bg">#12233D</color>
 </resources>

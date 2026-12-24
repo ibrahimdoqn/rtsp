@@ -2,8 +2,8 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", presets: "Kayıtlı konumlar", savePreset: "+ Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", savedProfile: "Kayıtlı ({0})", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
-    zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
+    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", presets: "Kayıtlı konumlar", savePreset: "Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", savedProfile: "Kayıtlı ({0})", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomNear: "Yakınlaş", zoomFar: "Uzaklaş", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
     zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
     liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
     liveUnsupported: "Bu tarayıcı bu yayını oynatamıyor. Zoom yine TV'de çalışır.",
@@ -51,8 +51,8 @@ const TEXT = {
     },
   },
   en: {
-    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", presets: "Saved positions", savePreset: "+ Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", savedProfile: "Saved ({0})", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
-    zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
+    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", presets: "Saved positions", savePreset: "Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", savedProfile: "Saved ({0})", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
+    zoomArea: "Zoom area", zoomIn: "Zoom in", zoomNear: "Zoom in", zoomFar: "Zoom out", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
     zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
     liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveFailed: "No live preview, retrying.",
     liveUnsupported: "This browser cannot play this stream. Zoom still works on the TV.",
@@ -177,7 +177,7 @@ function render() {
   liveUpdaters = [];
   const tabs = document.getElementById("tabs");
   tabs.replaceChildren(...["tv", "cameras", "status", "settings"].map((name) =>
-    el("button", { type: "button", role: "tab", "aria-selected": String(tab === name), onclick: () => { tab = name; if (name === "tv") live.claim(); render(); updateLive(); } }, t(name))));
+    el("button", { type: "button", role: "tab", "aria-selected": String(tab === name), onclick: () => { tab = name; if (name === "tv") live.claim(); render(); updateLive(); } }, icon({ tv: "tv", cameras: "cam", status: "test", settings: "gear" }[name] || "tv"), el("span", {}, t(name)))));
   const views = { cameras: cameraList, tv: tvView, status: statusView, settings: settingsView };
   main.replaceChildren(...[views[tab]()].flat());
   if (tab !== "tv") { live.want(null); ptz.stop(); }
@@ -207,6 +207,28 @@ function describe(s) {
   return `${s.width}x${s.height} ${s.codec}${s.fps ? `, ${Math.round(s.fps * 10) / 10} fps` : ""}`;
 }
 
+const ICONS = {
+  left: "M15 6l-6 6 6 6", right: "M9 6l6 6-6 6", up: "M6 15l6-6 6 6", down: "M6 9l6 6 6-6", plus: "M12 5v14M5 12h14", minus: "M5 12h14",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4", power: "M12 3v9M7 6.5a8 8 0 1 0 10 0", copy: "M9 9h11v11H9zM15 9V4H4v11h5",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6", refresh: "M20 11a8 8 0 1 0-2 6M20 4v7h-7", test: "M3 12h4l2-6 4 12 2-6h6",
+  link: "M10 14l4-4M8 11l-3 3a3.5 3.5 0 0 0 5 5l3-3M16 13l3-3a3.5 3.5 0 0 0-5-5l-3 3", pin: "M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 7v6M9 10h6",
+  reset: "M4 12a8 8 0 1 0 2-5M4 4v5h5", grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z", tv: "M3 5h18v12H3zM8 21h8M12 17v4",
+  cam: "M3 7h12v10H3zM15 11l6-3v8l-6-3", gear: "M4 7h10M18 7h2M14 4v6M4 17h2M10 17h10M10 14v6", download: "M12 4v11M7 11l5 5 5-5M5 20h14",
+  upload: "M12 20V9M7 13l5-5 5 5M5 4h14", play: "M7 5l12 7-12 7z", check: "M5 12l5 5 9-10", close: "M6 6l12 12M18 6L6 18",
+};
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "ic");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+const tiled = (name, label, onclick) => keyed(button("", onclick, "sm tile"), name, label);
+const tiledWide = (name, label, onclick, extra = "") => keyed(button("", onclick, extra), name, label);
+const keyed = (node, name, label) => { node.replaceChildren(icon(name), ...(label ? [el("span", {}, label)] : [])); return node; };
 function button(label, onclick, extra = "", props = {}) {
   return el("button", { type: "button", class: "btn " + extra, onclick, ...props }, label);
 }
@@ -229,7 +251,7 @@ function field(label, input) {
 function cameraList() {
   const list = config.cameras.map(cameraRow);
   return [
-    el("div", { class: "head" }, el("h1", {}, t("cameras")), button(t("add"), () => cameraForm({}), "fill")),
+    el("div", { class: "head" }, el("h1", {}, t("cameras")), keyed(button("", () => cameraForm({}), "fill"), "plus", t("add"))),
     list.length ? el("div", { class: "card" }, list) : el("p", { class: "hint" }, t("empty")),
     list.length > 1 && el("p", { class: "hint" }, t("drag")),
   ].filter(Boolean);
@@ -267,12 +289,12 @@ function cameraRow(camera) {
     el("div", { class: "grow" }, el("div", { class: "t" }, dot, camera.name), el("div", { class: "s url" }, camera.mainUrl), state),
     el("div", { class: "acts" },
       el("div", { class: "moves" },
-        button("↑", () => moveCamera(camera.id, -1, ".up"), "sm up", { "aria-label": t("up"), title: t("up"), disabled: config.cameras[0] === camera }),
-        button("↓", () => moveCamera(camera.id, 1, ".down"), "sm down", { "aria-label": t("down"), title: t("down"), disabled: config.cameras[config.cameras.length - 1] === camera })),
-      button(t("edit"), () => cameraForm(camera), "sm"),
-      button(t(camera.enabled ? "disable" : "enable"), () => run(async () => { await api("PUT", "cameras/" + camera.id, { ...camera, enabled: !camera.enabled }); await reload(); updateLive(); }), "sm"),
-      button(t("copy"), () => run(async () => { await api("POST", `cameras/${camera.id}/duplicate`); await reload(); updateLive(); }), "sm"),
-      button(t("remove"), () => removeCamera(camera), "sm red")));
+        keyed(button("", () => moveCamera(camera.id, -1, ".up"), "sm up only", { "aria-label": t("up"), title: t("up"), disabled: config.cameras[0] === camera }), "up"),
+        keyed(button("", () => moveCamera(camera.id, 1, ".down"), "sm down only", { "aria-label": t("down"), title: t("down"), disabled: config.cameras[config.cameras.length - 1] === camera }), "down")),
+      keyed(button("", () => cameraForm(camera), "sm tile"), "edit", t("edit")),
+      tiled("power", t(camera.enabled ? "disable" : "enable"), () => run(async () => { await api("PUT", "cameras/" + camera.id, { ...camera, enabled: !camera.enabled }); await reload(); updateLive(); })),
+      tiled("copy", t("copy"), () => run(async () => { await api("POST", `cameras/${camera.id}/duplicate`); await reload(); updateLive(); })),
+      keyed(button("", () => removeCamera(camera), "sm tile red"), "trash", t("remove"))));
   liveUpdaters.push(() => {
     const s = status.cameras[camera.id];
     dot.className = "dot " + (s && camera.enabled ? s.state : "");
@@ -389,14 +411,14 @@ function cameraForm(c) {
         field(t("username"), f.username), field(t("camPassword"), f.password),
         c.sifreVar && row(t("clearPassword"), f.clearPassword),
         el("div", { class: "row actions" }, el("span", { class: "s" }, t("testHint")),
-          el("div", { class: "pair" }, button(t("test"), test("mainUrl")), button(t("testSub"), test("subUrl"))))),
+          el("div", { class: "pair" }, keyed(button("", test("mainUrl")), "test", t("test")), keyed(button("", test("subUrl")), "test", t("testSub"))))),
       result,
       el("h2", {}, t("onvif")),
       el("div", { class: "card" }, field(t("onvifHost"), f.onvifHost), field(t("port"), f.onvifPort),
         field(t("username"), f.onvifUser), field(t("camPassword"), f.onvifPassword),
         choice(t("ptzProfile"), f.ptzProfile),
         el("div", { class: "row actions" }, el("span", { class: "s" }, t("onvifNote")),
-          el("div", { class: "pair" }, button(t("connect"), connect)))),
+          el("div", { class: "pair" }, keyed(button("", connect), "link", t("connect"))))),
       ptzResult,
       el("h2", {}, t("advanced")),
       el("div", { class: "card" }, choice(t("transport"), f.transport), choice(t("latency"), f.latency),
@@ -649,10 +671,10 @@ function ptzPanel(camera) {
     chips.replaceChildren(
       ...list.map((p) => button(p.name, () => run(() => api("POST", `ptz/${id}/preset`, { token: p.token })), "sm")),
       ...(list.length ? [] : [el("span", { class: "s" }, t("noPresets"))]),
-      button(t("savePreset"), () => {
+      keyed(button("", () => {
         const name = prompt(t("presetName"));
         if (name && name.trim()) run(async () => { await api("POST", `ptz/${id}/preset/save`, { name }); toast(t("saved")); await load(id); });
-      }, "sm add"));
+      }, "sm add"), "pin", t("savePreset")));
   };
 
   const node = el("div", { class: "card pad ptz" },
@@ -660,7 +682,7 @@ function ptzPanel(camera) {
     el("div", { class: "ptz-body" }, pad,
       el("div", { class: "ptz-side" },
         el("div", { class: "s" }, t("opticalZoom")),
-        el("div", { class: "holds" }, hold("−", -1, `${t("opticalZoom")} −`), hold("+", 1, `${t("opticalZoom")} +`)),
+        el("div", { class: "holds" }, keyed(hold("", -1, `${t("opticalZoom")} −`), "minus", t("zoomFar")), keyed(hold("", 1, `${t("opticalZoom")} +`), "plus", t("zoomNear"))),
         el("div", { class: "s" }, t("speed")), speed)),
     el("div", { class: "s" }, t("presets")), chips);
   node.hidden = true;
@@ -683,17 +705,17 @@ function tvView() {
   let z = 1, x = 0, y = 0, touched = 0, sendTimer = null, liveState = live.state;
 
   const picker = el("select", { "aria-label": t("camera") });
-  const prev = button("‹", () => step(-1), "round", { "aria-label": t("prevCam"), title: t("prevCam") });
-  const next = button("›", () => step(1), "round", { "aria-label": t("nextCam"), title: t("nextCam") });
+  const prev = keyed(button("", () => step(-1), "round only", { "aria-label": t("prevCam"), title: t("prevCam") }), "left");
+  const next = keyed(button("", () => step(1), "round only", { "aria-label": t("nextCam"), title: t("nextCam") }), "right");
   const frame = el("div", { class: "frame" });
   const badge = el("div", { class: "badge" });
   const message = el("span", {});
   const map = el("div", { class: "map" });
   const hint = el("p", { class: "hint" });
   const zbar = el("div", { class: "zbar" });
-  const back = button("‹ " + t("layout"), () => view("WALL"), "back");
-  const open = button(t("openTv"), () => run(() => api("POST", "tv/open")), "fill");
-  const here = button(t("watchHere"), () => { live.claim(); updateLive(); }, "fill");
+  const back = keyed(button("", () => view("WALL"), "back"), "grid", t("layout"));
+  const open = keyed(button("", () => run(() => api("POST", "tv/open")), "fill"), "tv", t("openTv"));
+  const here = keyed(button("", () => { live.claim(); updateLive(); }, "fill"), "play", t("watchHere"));
   const overlay = el("div", { class: "overlay" }, message, open, here);
   here.hidden = true;
   open.hidden = true;
@@ -702,11 +724,11 @@ function tvView() {
   map.hidden = true;
   frame.hidden = true;
   const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") }, live.video, map, overlay, frame, badge, back);
-  const out = button("−", () => zoomAt(z / 1.4), "round", { "aria-label": t("zoomOut") });
-  const into = button("+", () => zoomAt(z * 1.4), "round", { "aria-label": t("zoomIn") });
+  const out = keyed(button("", () => zoomAt(z / 1.4), "round only", { "aria-label": t("zoomOut") }), "minus");
+  const into = keyed(button("", () => zoomAt(z * 1.4), "round only", { "aria-label": t("zoomIn") }), "plus");
   const range = el("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Zoom" });
   const value = el("span", { class: "zval" });
-  const reset = button(t("reset"), () => { z = 1; changed(); }, "");
+  const reset = keyed(button("", () => { z = 1; changed(); }, ""), "reset", t("reset"));
 
   // Seçim: tek dokunuşla istenen kameraya geçilir; TV kapalıysa önce açılır.
   const jump = (id) => run(async () => {
@@ -933,7 +955,7 @@ function tvView() {
   [rotate, seconds, names].forEach((input) => input.addEventListener("change", save));
 
   // TV'deki bütün oynatıcılar kapatılıp yeniden açılır.
-  const restart = button(t("reloadStreams"), () => run(async () => {
+  const restart = tiledWide("refresh", t("reloadStreams"), () => run(async () => {
     await api("POST", "view", { action: "RELOAD" });
     toast(t("reloadingStreams"));
   }), "block");
@@ -958,7 +980,7 @@ function statusView() {
   const stats = el("div", { class: "stats" });
   const streams = el("div", { class: "card" });
   const version = el("span", { class: "s" });
-  const box = el("div", { class: "card" }, row(t("version"), version), row(t("logsTitle"), el("a", { class: "btn", href: "/api/logs", download: "nobet-gunluk.txt" }, t("download")), t("logsNote")));
+  const box = el("div", { class: "card" }, row(t("version"), version), row(t("logsTitle"), el("a", { class: "btn", href: "/api/logs", download: "nobet-gunluk.txt" }, icon("download"), el("span", {}, t("download"))), t("logsNote")));
   let drawn = "";
   liveUpdaters.push(() => {
     const s = status.system;
@@ -1036,8 +1058,8 @@ function settingsView() {
       el("div", { class: "row field inline", onclick: () => port.focus() }, el("label", { class: "k grow", for: "f-port" }, t("port")), port)),
     el("h2", {}, t("backupTitle")),
     el("div", { class: "card" },
-      row(t("backup"), button(t("download"), download), t("backupNote")),
-      row(t("restore"), button(t("chooseFile"), () => file.click())), file),
+      row(t("backup"), tiledWide("download", t("download"), download), t("backupNote")),
+      row(t("restore"), tiledWide("upload", t("chooseFile"), () => file.click())), file),
   ];
 }
 
