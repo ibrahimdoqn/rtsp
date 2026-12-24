@@ -221,9 +221,8 @@ class WallActivity : Activity() {
                 val gap = if (rects.size > 1) 1 else 0
                 val r = rects[index]
                 val composite = if (!single && layout == WallLayout.QUAD && current.settings.composite && !compositorFailed) {
-                    // Genişlik ve yöntem tek anahtarda: biri değişince kutucuklar yeni yüzeye bağlanır.
-                    val size = current.settings.compositeWidth
-                    size * 10 + if (size == 2560) current.settings.compositeMethod else 0
+                    // Genişlik ve yüzey türü tek anahtarda: biri değişince kutucuklar yeni yüzeye bağlanır.
+                    current.settings.compositeWidth * 10 + current.settings.compositeMethod.coerceIn(0, 1)
                 } else {
                     0
                 }
@@ -296,9 +295,7 @@ class WallActivity : Activity() {
             }
             compositor = created
             compositorKey = key
-            // Arayüzün 1 pikseli panelde 2 pikseldir; taşan kenar ekranın dışında kalır.
-            val over = method.extra / 2
-            wall.addView(created.view, 0, FrameLayout.LayoutParams(width + over, height + over))
+            wall.addView(created.view, 0, FrameLayout.LayoutParams(width, height))
             app.log.add("Izgara birleştirme: ${bufferWidth}x$bufferHeight ${method.label}")
         }
         compositor?.setDesignSize(width, height)

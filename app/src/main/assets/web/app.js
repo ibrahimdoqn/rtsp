@@ -29,7 +29,7 @@ const TEXT = {
     rotate: "Kameralar arasında sırayla gez", seconds: "Süre (saniye)", showNames: "TV'de kamera adlarını göster",
     pick: "Kameraya geç", onTv: "TV'de şu an", wall: "Duvara dön", tvHint: "Tam ekran için bir kameraya dokunun.", tvClosed: "Duvar şu an TV'de açık değil.",
     openTv: "Duvarı TV'de aç", prevPage: "Önceki", nextPage: "Sonraki", page: "Sayfa {0} / {1}", view: "Görünüm",
-    version: "Sürüm", experimental: "Deneysel", composite: "Izgara GPU Çizimi", gridSize: "Çizim çözünürlüğü", gridSizeNote: "Yüksek değer kutuyu daha çok ısıtır. 1440p Allwinner kutuda bozuk görünür.", gridMethod: "1440p yöntemi", gridMethods: ["Normal", "Saydamlıksız", "16 bit renk", "İki yarım", "Taşırmalı"], gridMethodNote: "Bozuk görünüyorsa sırayla deneyin.", gridFps: "Kare hızı", gridFpsNote: "Kutu ısınıyorsa düşürün.", compositeNote: "4'lü ızgarada dört görüntü GPU ile tek yüzeyde çizilir.", duration: "{0} gün {1} sa", hours: "{0} sa {1} dk", minutes: "{0} dk", backupTitle: "Yedekleme", uptime: "Çalışma süresi", memory: "Uygulama belleği", freeMemory: "Boş bellek",
+    version: "Sürüm", experimental: "Deneysel", composite: "Izgara GPU Çizimi", gridSize: "Çizim çözünürlüğü", gridSizeNote: "Yüksek değer kutuyu daha çok ısıtır.", gridMethod: "Yüzey türü", gridMethods: ["Normal", "Saydamlıksız"], gridMethodNote: "Allwinner kutuda 1440p yalnızca saydamlıksız düzgün görünür.", gridFps: "Kare hızı", gridFpsNote: "Kutu ısınıyorsa düşürün.", compositeNote: "4'lü ızgarada dört görüntü GPU ile tek yüzeyde çizilir.", duration: "{0} gün {1} sa", hours: "{0} sa {1} dk", minutes: "{0} dk", backupTitle: "Yedekleme", uptime: "Çalışma süresi", memory: "Uygulama belleği", freeMemory: "Boş bellek",
     temperature: "Sıcaklık", display: "Ekran çıkışı", unknown: "Bilinmiyor",
     stream: "Yayın", reconnects: "Yeniden bağlanma", dropped: "Düşen kare", decoder: "Çözücü", software: "yazılım",
     logs: "Günlükleri indir", language: "Dil", port: "Port", autostart: "Kutu açılınca başlat",
@@ -78,7 +78,7 @@ const TEXT = {
     rotate: "Cycle through cameras", seconds: "Interval (seconds)", showNames: "Show camera names on TV",
     pick: "Jump to camera", onTv: "On the TV now", wall: "Back to wall", tvHint: "Tap a camera to show it full screen.", tvClosed: "The wall is not open on the TV.",
     openTv: "Open the wall on the TV", prevPage: "Previous", nextPage: "Next", page: "Page {0} / {1}", view: "View",
-    version: "Version", experimental: "Experimental", composite: "Grid GPU drawing", gridSize: "Drawing resolution", gridSizeNote: "Higher values heat the box more. 1440p breaks up on Allwinner boxes.", gridMethod: "1440p method", gridMethods: ["Normal", "Opaque", "16-bit colour", "Two halves", "Overscan"], gridMethodNote: "If it looks broken, try them in turn.", gridFps: "Frame rate", gridFpsNote: "Lower it if the box runs hot.", compositeNote: "The four pictures of the 2x2 grid are drawn by the GPU on one surface.", duration: "{0} d {1} h", hours: "{0} h {1} min", minutes: "{0} min", backupTitle: "Backup", uptime: "Uptime", memory: "App memory", freeMemory: "Free memory",
+    version: "Version", experimental: "Experimental", composite: "Grid GPU drawing", gridSize: "Drawing resolution", gridSizeNote: "Higher values heat the box more.", gridMethod: "Surface type", gridMethods: ["Normal", "Opaque"], gridMethodNote: "On Allwinner boxes 1440p only looks right with Opaque.", gridFps: "Frame rate", gridFpsNote: "Lower it if the box runs hot.", compositeNote: "The four pictures of the 2x2 grid are drawn by the GPU on one surface.", duration: "{0} d {1} h", hours: "{0} h {1} min", minutes: "{0} min", backupTitle: "Backup", uptime: "Uptime", memory: "App memory", freeMemory: "Free memory",
     temperature: "Temperature", display: "Display output", unknown: "Unknown",
     stream: "Stream", reconnects: "Reconnects", dropped: "Dropped frames", decoder: "Decoder", software: "software",
     logs: "Download logs", language: "Language", port: "Port", autostart: "Start when the box boots",
@@ -1083,7 +1083,7 @@ function settingsView() {
   const gridFps = el("select", { "aria-label": t("gridFps") }, [60, 30, 25, 20, 15].map((v) =>
     el("option", { value: String(v), selected: v === (s.compositeFps ?? 15) }, `${v} fps`)));
   const gridMethod = el("select", { "aria-label": t("gridMethod") }, TEXT[lang].gridMethods.map((n, v) =>
-    el("option", { value: String(v), selected: v === (s.compositeMethod ?? 0) }, n)));
+    el("option", { value: String(v), selected: v === (s.compositeMethod === 0 ? 0 : 1) }, n)));
   const limit = el("select", { "aria-label": t("maxZoom") }, [2, 3, 4, 6, 8].map((n) => el("option", { value: String(n), selected: n === maxZoom() }, n + "×")));
   const save = () => run(async () => {
     const newPort = Number(port.value);
@@ -1128,7 +1128,7 @@ function settingsView() {
     el("div", { class: "card" },
       row(t("composite"), composite, t("compositeNote")),
       s.composite && row(t("gridSize"), el("label", { class: "select compact wide" }, gridSize), t("gridSizeNote")),
-      s.composite && s.compositeWidth === 2560 && row(t("gridMethod"), el("label", { class: "select compact wide" }, gridMethod), t("gridMethodNote")),
+      s.composite && row(t("gridMethod"), el("label", { class: "select compact wide" }, gridMethod), t("gridMethodNote")),
       s.composite && row(t("gridFps"), el("label", { class: "select compact wide" }, gridFps), t("gridFpsNote"))),
     el("h2", {}, t("backupTitle")),
     el("div", { class: "card" },
