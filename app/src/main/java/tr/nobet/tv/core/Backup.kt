@@ -22,7 +22,7 @@ object Backup {
 
     fun export(config: AppConfig): String = json.encodeToString(
         BackupFile.serializer(),
-        BackupFile(cameras = config.cameras.map { it.copy(passwordEnc = "") }, settings = config.settings),
+        BackupFile(cameras = config.cameras.map { it.copy(passwordEnc = "") }, settings = config.settings.copy(onvifPasswordEnc = "")),
     )
 
     /** Port korunur. Aynı kimlikli ve aynı sunuculu kameranın kayıtlı şifresi kalır. */
@@ -39,7 +39,17 @@ object Backup {
             val sealed = old[camera.id]?.takeIf { it.sameServers(camera) }?.passwordEnc ?: ""
             camera.copy(passwordEnc = sealed)
         }
-        return current.copy(cameras = cameras, settings = file.settings.copy(port = current.settings.port))
+        // ONVIF şifresi yalnızca aynı aygıt için korunur.
+        val now = current.settings
+        val sealed = if (file.settings.onvifHost == now.onvifHost && file.settings.onvifPort == now.onvifPort) {
+            now.onvifPasswordEnc
+        } else {
+            ""
+        }
+        return current.copy(
+            cameras = cameras,
+            settings = file.settings.copy(port = now.port, onvifPasswordEnc = sealed),
+        )
     }
 }
 

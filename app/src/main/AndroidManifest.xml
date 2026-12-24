@@ -15,6 +15,7 @@
     <application
         android:name=".app.NobetApp"
         android:allowBackup="false"
+        android:usesCleartextTraffic="true"
         android:banner="@drawable/banner"
         android:dataExtractionRules="@xml/no_backup"
         android:icon="@mipmap/ic_launcher"

@@ -16,8 +16,8 @@ android {
         // 37'yi hedeflemek yeni cihazlarda yerel ağ için ek çalışma zamanı izni gerektirir;
         // ekranı başında kimse olmadan açılan bir uygulamada bu istenmiyor.
         targetSdk = 36
-        versionCode = 122
-        versionName = "1.2.2"
+        versionCode = 130
+        versionName = "1.3.0"
         // Aktarıcı bu iki mimari için derlenir; kutu armeabi-v7a.
         ndk { abiFilters += listOf("armeabi-v7a", "x86_64") }
     }

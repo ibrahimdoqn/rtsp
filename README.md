@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.2.2.apk
+adb install -r nobet-1.3.0.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -79,6 +79,15 @@ Menü (veya OK'a uzun basış) ayarları açar.
 | UDP seçiliyken görüntü yok | TCP seçin. UDP yanıt vermezse oynatıcı TCP'ye de düşebilir. |
 | Kutu açılınca duvar gelmiyor | `kur.ps1`'i yeniden çalıştırın (izin komutunu yeniler). |
 | "Güvenli mod" | Art arda üç çökme olmuş. Sorunlu kamerayı kapatın, sayfanın üstünden **Yayınları başlat**. |
+
+## PTZ (kamera çevirme)
+
+1. **Ayarlar → ONVIF (PTZ):** ONVIF aygıtının (NVR veya kamera) IP adresi, portu, kullanıcı adı ve şifresi; **Bağlan ve kaydet**.
+2. **Kamera eşleştirme:** her kameraya kendi ONVIF profilini seçin.
+3. **TV** sekmesinde kamerayı seçin: yön tekerleği, optik zoom, hız ve kayıtlı konumlar görünür.
+
+Tekerleği bırakınca kamera durur; bağlantı koparsa kutu iki saniyede durdurma komutu gönderir.
+Günlükler **Durum → Günlükler → İndir** ile alınır ve kutu yeniden başlasa da saklanır.
 
 ## Kaldırma
 

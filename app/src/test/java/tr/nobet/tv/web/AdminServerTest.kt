@@ -155,6 +155,39 @@ class AdminServerTest {
         assertEquals(2f, board.zoom.value.z)
     }
 
+    @Test fun ptzTalksOnvifWithDigestAndStops() {
+        val device = FakeOnvif("kamera", "gizli-onvif")
+        try {
+            val id = add()
+            fun save(password: String) = send(
+                "PUT", "/api/onvif",
+                """{"host":"127.0.0.1","port":${device.port},"username":"kamera","password":"$password"}""",
+            )
+            assertEquals(502, save("yanlis").status)
+            assertEquals("", board.let { config()["onvif"]!!.jsonObject["host"]!!.jsonPrimitive.content })
+            val saved = save("gizli-onvif")
+            assertEquals(saved.body, 200, saved.status)
+            assertTrue(saved.body, saved.body.contains("Profile_1"))
+            assertFalse(config().toString().contains("gizli-onvif"))
+            assertTrue(send("POST", "/api/backup", "{}").body.contains("\"onvifPasswordEnc\": \"\""))
+            assertEquals(409, send("POST", "/api/ptz", """{"id":"$id","pan":1}""").status)
+            assertEquals(200, send("PUT", "/api/cameras/$id/ptz", """{"profile":"Profile_1"}""").status)
+            assertEquals(200, send("POST", "/api/ptz", """{"id":"$id","pan":5,"tilt":-0.5}""").status)
+            assertTrue(device.requests.last(), device.requests.last().let { "ContinuousMove" in it && "x=\"1.0\" y=\"-0.5\"" in it })
+            // Yenilenmeyen hareket kendiliğinden durdurulur.
+            Thread.sleep(2_800)
+            assertTrue(device.requests.last(), "<Stop " in device.requests.last())
+            assertTrue(send("GET", "/api/ptz/$id/presets").body.contains("Kapı"))
+            assertEquals(200, send("POST", "/api/ptz/$id/preset", """{"token":"1"}""").status)
+            assertTrue("GotoPreset" in device.requests.last())
+            // Şifre başka bir aygıta gönderilmez.
+            assertEquals(400, send("PUT", "/api/onvif", """{"host":"127.0.0.1","port":1,"username":"kamera"}""").status)
+            assertEquals(400, send("PUT", "/api/onvif", """{"host":"8.8.8.8","port":80}""").status)
+        } finally {
+            device.stop()
+        }
+    }
+
     @Test fun zoomIsClamped() {
         assertEquals(200, send("POST", "/api/zoom", """{"id":"a","z":20,"x":2,"y":-1}""").status)
         assertEquals(Zoom("a", 3f, 1f - 1f / 3f, 0f), board.zoom.value)

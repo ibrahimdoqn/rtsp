@@ -2,7 +2,7 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", presets: "Kayıtlı konumlar", savePreset: "+ Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "IP adresi", onvifNote: "PTZ komutları bu adrese gider. Kameranın görüntü adresinden farklı olabilir.", connectSave: "Bağlan ve kaydet", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", mapping: "Kamera eşleştirme", mappingNote: "Her kameraya kendi ONVIF profilini seçin; yanlış seçilirse başka kamera döner.", noPtz: "PTZ yok", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
     zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
     zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
     liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
@@ -43,14 +43,15 @@ const TEXT = {
     err: {
       UNREACHABLE: "Kameraya ulaşılamıyor", AUTH: "Kullanıcı adı veya şifre yanlış", UNSUPPORTED: "Bu yayın çözülemiyor",
       NOT_FOUND: "Kamerada bu yayın yolu yok", FROZEN: "Görüntü dondu", BAD_ADDRESS: "Adres geçersiz",
+      onvif_off: "Ayarlarda ONVIF tanımlı değil.", onvif_auth: "ONVIF kullanıcı adı veya şifresi yanlış.", onvif_unreachable: "ONVIF aygıtına ulaşılamıyor: IP ve portu kontrol edin.", onvif_failed: "ONVIF aygıtı komutu kabul etmedi (ayrıntı günlükte).", onvif_host: "Yerel ağdaki geçerli bir IP adresi ve port yazın.", no_ptz: "Bu kamera için PTZ profili seçilmemiş.", preset_name: "Konuma bir ad verin.",
       bad_file: "Bu dosya geçerli bir Nöbet yedeği değil.",
       name: "Kameraya 1-60 karakterlik bir ad verin.", main_url: "Ana akış adresi rtsp:// ile başlayan geçerli bir adres olmalı.",
-      sub_url: "Alt akış adresi geçersiz.", password_needed: "Kamera adresi değişti: şifreyi yeniden yazın.", username: "Kullanıcı adında ':' olamaz.", port: "Port 1024-65535 arasında olmalı.",
+      sub_url: "Alt akış adresi geçersiz.", password_needed: "Adres değişti: şifreyi yeniden yazın.", username: "Kullanıcı adında ':' olamaz.", port: "Port 1024-65535 arasında olmalı.",
       too_many: "Daha fazla kamera eklenemez.", no_overlay: "Duvarı uzaktan açmak için “üzerinde göster” izni gerekli (kılavuza bakın).", other: "İşlem yapılamadı ({0}).",
     },
   },
   en: {
-    allCameras: "All cameras", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
+    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", presets: "Saved positions", savePreset: "+ Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "IP address", onvifNote: "PTZ commands go to this address. It can differ from the video address.", connectSave: "Connect and save", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", mapping: "Camera mapping", mappingNote: "Pick each camera's own ONVIF profile; a wrong pick moves another camera.", noPtz: "No PTZ", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
     zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
     zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
     liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveFailed: "No live preview, retrying.",
@@ -91,9 +92,10 @@ const TEXT = {
     err: {
       UNREACHABLE: "Camera unreachable", AUTH: "Wrong user name or password", UNSUPPORTED: "This stream cannot be decoded",
       NOT_FOUND: "No such stream path on the camera", FROZEN: "Picture froze", BAD_ADDRESS: "Invalid address",
+      onvif_off: "ONVIF is not set up in Settings.", onvif_auth: "Wrong ONVIF user name or password.", onvif_unreachable: "Cannot reach the ONVIF device: check IP and port.", onvif_failed: "The ONVIF device rejected the command (see the log).", onvif_host: "Enter a valid local IP address and port.", no_ptz: "No PTZ profile is selected for this camera.", preset_name: "Give the position a name.",
       bad_file: "This is not a valid Nöbet backup.",
       name: "Give the camera a name of 1-60 characters.", main_url: "The main stream address must be a valid rtsp:// address.",
-      sub_url: "The sub stream address is invalid.", password_needed: "The camera address changed: type the password again.", username: "The user name cannot contain ':'.", port: "Port must be 1024-65535.",
+      sub_url: "The sub stream address is invalid.", password_needed: "The address changed: type the password again.", username: "The user name cannot contain ':'.", port: "Port must be 1024-65535.",
       too_many: "No more cameras can be added.", no_overlay: "Opening the wall remotely needs the 'display over other apps' permission (see the guide).", other: "Could not complete ({0}).",
     },
   },
@@ -178,7 +180,7 @@ function render() {
     el("button", { type: "button", role: "tab", "aria-selected": String(tab === name), onclick: () => { tab = name; if (name === "tv") live.claim(); render(); updateLive(); } }, t(name))));
   const views = { cameras: cameraList, tv: tvView, status: statusView, settings: settingsView };
   main.replaceChildren(...[views[tab]()].flat());
-  if (tab !== "tv") live.want(null);
+  if (tab !== "tv") { live.want(null); ptz.stop(); }
 }
 
 function updateLive() {
@@ -504,6 +506,131 @@ addEventListener("pagehide", () => live.want(null));
 const maxZoom = () => config.settings.maxZoom || 3;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/** Basılı tutulduğu sürece kamerayı çevirir; bırakınca, sayfa gizlenince veya sekme değişince durur. */
+const ptz = (() => {
+  let id = null, vector = [0, 0, 0], sending = false, dirty = false, timer = null, failed = false;
+  const moving = () => vector.some((v) => v !== 0);
+  async function flush() {
+    if (sending) { dirty = true; return; }
+    if (!id) return;
+    sending = true;
+    dirty = false;
+    const [pan, tilt, zoom] = vector;
+    try {
+      await api("POST", "ptz", { id, pan, tilt, zoom });
+    } catch (e) {
+      if (!failed && e.text) toast(e.text);
+      failed = true;
+    }
+    sending = false;
+    if (dirty) setTimeout(flush, 120);
+  }
+  function set(camera, next) {
+    const rounded = next.map((v) => Math.round(v * 20) / 20);
+    if (camera === id && rounded.every((v, i) => v === vector[i])) return;
+    if (!moving()) failed = false;
+    id = camera;
+    vector = rounded;
+    clearInterval(timer);
+    // Kutu, yenilenmeyen hareketi iki saniyede durdurur.
+    timer = moving() ? setInterval(flush, 800) : null;
+    flush();
+  }
+  const stop = () => { if (id && moving()) set(id, [0, 0, 0]); };
+  addEventListener("pagehide", stop);
+  addEventListener("blur", stop);
+  document.addEventListener("visibilitychange", stop);
+  return { set, stop };
+})();
+
+/** Kamera çevirme paneli. [camera] seçili kameranın kimliğini verir. */
+function ptzPanel(camera) {
+  const speed = el("input", { type: "range", min: "10", max: "100", value: localStorage.getItem("ptzSpeed") || "50", "aria-label": t("speed") });
+  speed.addEventListener("change", () => localStorage.setItem("ptzSpeed", speed.value));
+  const rate = () => Number(speed.value) / 100;
+  const knob = el("div", { class: "knob", "aria-hidden": "true" });
+  const pad = el("div", { class: "pad-wheel", tabindex: "0", role: "application", "aria-label": t("ptzPad"), title: t("ptzPad") },
+    ["up", "right", "down", "left"].map((d) => el("span", { class: "arrow " + d, "aria-hidden": "true" })), knob);
+  let held = null;
+  const push = (e) => {
+    const r = pad.getBoundingClientRect();
+    let x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+    const length = Math.hypot(x, y);
+    if (length > 1) { x /= length; y /= length; }
+    knob.style.transform = `translate(${x * r.width * 0.28}px, ${y * r.height * 0.28}px)`;
+    // Ortaya yakın dokunuş hareket ettirmez; yön belli olunca seçilen hızla döner.
+    if (length < 0.22) return ptz.set(camera(), [0, 0, 0]);
+    const n = Math.max(length, 0.0001);
+    let pan = x / Math.min(n, 1), tilt = -y / Math.min(n, 1);
+    const unit = Math.hypot(pan, tilt);
+    pan /= unit; tilt /= unit;
+    // Neredeyse yatay veya dikey itişte diğer eksen oynamasın.
+    if (Math.abs(pan) < 0.38) pan = 0;
+    if (Math.abs(tilt) < 0.38) tilt = 0;
+    ptz.set(camera(), [pan * rate(), tilt * rate(), 0]);
+  };
+  const release = () => { held = null; knob.style.transform = ""; pad.classList.remove("active"); ptz.stop(); };
+  pad.addEventListener("pointerdown", (e) => { if (e.button) return; held = e.pointerId; pad.setPointerCapture(held); pad.classList.add("active"); push(e); });
+  pad.addEventListener("pointermove", (e) => { if (e.pointerId === held) push(e); });
+  pad.addEventListener("pointerup", release);
+  pad.addEventListener("pointercancel", release);
+  pad.addEventListener("lostpointercapture", release);
+  pad.addEventListener("contextmenu", (e) => e.preventDefault());
+  const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  pad.addEventListener("keydown", (e) => {
+    if (!keys[e.key]) return;
+    e.preventDefault();
+    ptz.set(camera(), [keys[e.key][0] * rate(), keys[e.key][1] * rate(), 0]);
+  });
+  pad.addEventListener("keyup", release);
+
+  const hold = (label, direction, name) => {
+    const node = el("button", { type: "button", class: "btn hold", "aria-label": name, title: name }, label);
+    node.addEventListener("pointerdown", (e) => { if (e.button) return; node.setPointerCapture(e.pointerId); ptz.set(camera(), [0, 0, direction * rate()]); });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) node.addEventListener(type, ptz.stop);
+    node.addEventListener("contextmenu", (e) => e.preventDefault());
+    node.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ptz.set(camera(), [0, 0, direction * rate()]); } });
+    node.addEventListener("keyup", ptz.stop);
+    return node;
+  };
+
+  const chips = el("div", { class: "chips" });
+  let loadedFor = null;
+  const load = async (id) => {
+    chips.replaceChildren();
+    let list = [];
+    try { list = (await api("GET", `ptz/${id}/presets`)).presets; } catch (e) { if (e.text) toast(e.text); }
+    if (loadedFor !== id) return;
+    chips.replaceChildren(
+      ...list.map((p) => button(p.name, () => run(() => api("POST", `ptz/${id}/preset`, { token: p.token })), "sm")),
+      ...(list.length ? [] : [el("span", { class: "s" }, t("noPresets"))]),
+      button(t("savePreset"), () => {
+        const name = prompt(t("presetName"));
+        if (name && name.trim()) run(async () => { await api("POST", `ptz/${id}/preset/save`, { name }); toast(t("saved")); await load(id); });
+      }, "sm add"));
+  };
+
+  const node = el("div", { class: "card pad ptz" },
+    el("div", { class: "ptz-title" }, t("ptz")),
+    el("div", { class: "ptz-body" }, pad,
+      el("div", { class: "ptz-side" },
+        el("div", { class: "s" }, t("opticalZoom")),
+        el("div", { class: "holds" }, hold("−", -1, `${t("opticalZoom")} −`), hold("+", 1, `${t("opticalZoom")} +`)),
+        el("div", { class: "s" }, t("speed")), speed)),
+    el("div", { class: "s" }, t("presets")), chips);
+  node.hidden = true;
+  return {
+    node,
+    show(id) {
+      node.hidden = !id;
+      if (id === loadedFor) return;
+      ptz.stop();
+      loadedFor = id;
+      if (id) load(id);
+    },
+  };
+}
+
 function tvView() {
   const s = config.screen;
   const enabled = config.cameras.filter((c) => c.enabled);
@@ -673,6 +800,7 @@ function tvView() {
   };
   live.watch((state) => { liveState = state; showOverlay(); });
 
+  const mover = ptzPanel(() => shown);
   let options = "", cells = "";
   liveUpdaters.push(() => {
     const tv = status.tv;
@@ -728,6 +856,8 @@ function tvView() {
       node.setAttribute("aria-label", t(name));
     }
     live.want(shown);
+    const current = enabled.find((c) => c.id === shown);
+    mover.show(config.onvif.host && current?.ptzProfile ? shown : null);
     restart.disabled = !on;
     draw();
     showOverlay();
@@ -765,7 +895,7 @@ function tvView() {
       el("div", { class: "tools" }, el("label", { class: "select" }, picker), prev, next),
       stage,
       el("div", { class: "zbar" }, out, range, into, value, reset),
-      hint)),
+      hint), mover.node),
     el("aside", {},
       el("h2", {}, t("view")),
       el("div", { class: "card" },
@@ -809,6 +939,65 @@ function statusView() {
   });
   return [el("h1", {}, t("status")), stats, config.cameras.length > 0 && el("h2", {}, t("streams")),
     config.cameras.length > 0 && streams, el("h2", {}, t("box")), box].filter(Boolean);
+}
+
+function onvifSettings() {
+  const o = config.onvif;
+  const text = (value, props) => el("input", { type: "text", value, autocomplete: "off", autocorrect: "off", autocapitalize: "none", spellcheck: "false", ...props });
+  const host = text(o.host, { id: "f-ohost", inputmode: "url", placeholder: "192.168.1.10" });
+  const port = el("input", { id: "f-oport", type: "number", inputmode: "numeric", min: "1", max: "65535", value: String(o.port) });
+  const user = text(o.username, { id: "f-ouser" });
+  const password = el("input", { id: "f-opass", type: "password", autocomplete: "new-password", placeholder: o.sifreVar ? t("keep") : "" });
+  const result = el("p", { role: "status", class: "hint" });
+  const mapping = el("div", { class: "card" });
+  const mappingBlock = el("div", {}, el("h2", {}, t("mapping")), mapping, el("p", { class: "hint" }, t("mappingNote")));
+  mappingBlock.hidden = true;
+
+  const drawMapping = (profiles) => {
+    const usable = profiles.filter((p) => p.ptz);
+    mappingBlock.hidden = !config.cameras.length || !usable.length;
+    mapping.replaceChildren(...config.cameras.map((c) => {
+      const choice = el("select", { "aria-label": c.name }, el("option", { value: "" }, t("noPtz")),
+        usable.map((p) => el("option", { value: p.token, selected: p.token === c.ptzProfile }, p.name)));
+      choice.addEventListener("change", () => run(async () => {
+        await api("PUT", `cameras/${c.id}/ptz`, { profile: choice.value });
+        c.ptzProfile = choice.value;
+        toast(t("saved"));
+      }));
+      return row(c.name, el("label", { class: "select compact wide" }, choice));
+    }));
+  };
+
+  const connect = button(t("connectSave"), () => run(async () => {
+    result.className = "hint";
+    result.textContent = t("connecting");
+    connect.disabled = true;
+    try {
+      const { profiles } = await api("PUT", "onvif", { host: host.value, port: Number(port.value) || 80, username: user.value, password: password.value });
+      config = await api("GET", "config");
+      password.value = "";
+      password.placeholder = config.onvif.sifreVar ? t("keep") : "";
+      result.className = "hint good";
+      result.textContent = config.onvif.host ? t("connected", profiles.filter((p) => p.ptz).length) : t("saved");
+      drawMapping(profiles);
+    } catch (e) {
+      result.className = "hint err";
+      result.textContent = e.text || t("offline");
+    } finally {
+      connect.disabled = false;
+    }
+  }), "fill");
+
+  if (o.host) api("GET", "onvif/profiles").then((r) => drawMapping(r.profiles)).catch((e) => { result.className = "hint err"; result.textContent = e.text || t("offline"); });
+
+  return [
+    el("h2", {}, t("onvif")),
+    el("div", { class: "card" },
+      field(t("onvifHost"), host), field(t("port"), port), field(t("username"), user), field(t("camPassword"), password),
+      el("div", { class: "row testrow" }, el("span", { class: "grow s" }, t("onvifNote")), connect)),
+    result,
+    mappingBlock,
+  ];
 }
 
 function settingsView() {
@@ -856,6 +1045,7 @@ function settingsView() {
       row(t("autostart"), autostart),
       row(t("maxZoom"), el("label", { class: "select compact wide" }, limit)),
       field(t("port"), port)),
+    ...onvifSettings(),
     el("h2", {}, t("backupTitle")),
     el("div", { class: "card" },
       row(t("backup"), button(t("download"), download), t("backupNote")),

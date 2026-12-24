@@ -1,5 +1,14 @@
 package tr.nobet.tv.web
 
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import java.util.concurrent.ConcurrentHashMap
+import java.net.InetAddress
+import tr.nobet.tv.core.Settings
+import tr.nobet.tv.core.OnvifPreset
+import tr.nobet.tv.core.OnvifProfile
+import tr.nobet.tv.core.OnvifException
+import tr.nobet.tv.core.OnvifClient
 import io.ktor.http.ContentDisposition
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -107,6 +116,7 @@ data class CameraView(
     val enabled: Boolean,
     val gridStream: StreamKind,
     val fullStream: StreamKind,
+    val ptzProfile: String = "",
 )
 
 @Serializable
@@ -134,7 +144,20 @@ data class CameraInput(
 @Serializable data class ViewInput(val action: ViewAction, val id: String? = null)
 @Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val maxZoom: Int = 3)
 @Serializable data class BackupInput(val data: String)
-@Serializable data class ConfigView(val cameras: List<CameraView>, val screen: ScreenInput, val settings: SettingsInput)
+@Serializable data class OnvifInput(
+    val host: String,
+    val port: Int = 80,
+    val username: String = "",
+    val password: String = "",
+    val clearPassword: Boolean = false,
+)
+@Serializable data class OnvifView(val host: String, val port: Int, val username: String, val sifreVar: Boolean)
+@Serializable data class ProfilesView(val profiles: List<OnvifProfile>)
+@Serializable data class PresetsView(val presets: List<OnvifPreset>)
+@Serializable data class MappingInput(val profile: String)
+@Serializable data class MoveInput(val id: String, val pan: Float = 0f, val tilt: Float = 0f, val zoom: Float = 0f)
+@Serializable data class PresetInput(val token: String = "", val name: String = "")
+@Serializable data class ConfigView(val cameras: List<CameraView>, val screen: ScreenInput, val settings: SettingsInput, val onvif: OnvifView)
 @Serializable data class StatusView(val cameras: Map<String, CameraStatus>, val tv: TvState, val system: SystemInfo)
 @Serializable data class TestView(val result: ProbeResult, val decodable: Boolean)
 @Serializable data class ErrorView(val error: String)
@@ -179,6 +202,7 @@ class AdminServer(private val context: AdminContext) {
             cameras()
             screenAndStatus()
             live()
+            ptz()
             settings()
         }
     }
@@ -232,13 +256,14 @@ class AdminServer(private val context: AdminContext) {
 
     private fun view(c: Camera) = CameraView(
         c.id, c.name, c.mainUrl, c.subUrl, c.username, c.passwordEnc.isNotEmpty(),
-        c.transport, c.latency, c.audio, c.enabled, c.gridStream, c.fullStream,
+        c.transport, c.latency, c.audio, c.enabled, c.gridStream, c.fullStream, c.ptzProfile,
     )
 
     private fun configView(config: AppConfig) = ConfigView(
         config.cameras.map(::view),
         config.settings.run { ScreenInput(layout, rotationEnabled, rotationSeconds, showNames) },
         config.settings.run { SettingsInput(language, port, autostart, maxZoom) },
+        config.settings.run { OnvifView(onvifHost, onvifPort, onvifUser, onvifPasswordEnc.isNotEmpty()) },
     )
 
     /** Formdan gelen veriyi doğrular; adrese gömülü kimlik bilgisini ayrı alanlara taşır. */
@@ -268,6 +293,7 @@ class AdminServer(private val context: AdminContext) {
             enabled = input.enabled,
             gridStream = input.gridStream,
             fullStream = input.fullStream,
+            ptzProfile = old?.ptzProfile ?: "",
         )
         // Kayıtlı şifre yeni bir sunucuya kendiliğinden gönderilmez.
         if (password.isEmpty() && sealed.isNotEmpty() && !old!!.sameServers(camera)) bad("password_needed")
@@ -498,6 +524,142 @@ class AdminServer(private val context: AdminContext) {
         }
     }
 
+    // ------------------------------------------------------------------ PTZ
+
+    private var client: Pair<String, OnvifClient>? = null
+    private val ptzLock = Mutex()
+    private val stops = ConcurrentHashMap<String, Job>()
+
+    /** Kayıtlı ayarla istemci; ayar değişmedikçe yeniden bağlanmaz. */
+    private fun onvif(settings: Settings): OnvifClient {
+        if (settings.onvifHost.isEmpty()) throw ApiError(HttpStatusCode.Conflict, "onvif_off")
+        val key = with(settings) { "$onvifHost|$onvifPort|$onvifUser|$onvifPasswordEnc" }
+        client?.let { if (it.first == key) return it.second }
+        val created = OnvifClient(
+            settings.onvifHost, settings.onvifPort, settings.onvifUser,
+            context.secrets.open(settings.onvifPasswordEnc) ?: "",
+        )
+        client = key to created
+        return created
+    }
+
+    /** ONVIF çağrıları sırayla yapılır: "dur", önceki "git" komutunu geçemez. */
+    private suspend fun <T> talk(what: String, block: () -> T): T = ptzLock.withLock {
+        try {
+            withContext(Dispatchers.IO) { block() }
+        } catch (e: OnvifException) {
+            context.log.add("ONVIF hatası ($what): ${e.code} ${e.message}")
+            throw ApiError(HttpStatusCode.BadGateway, "onvif_${e.code}")
+        }
+    }
+
+    private suspend fun target(id: String): Pair<Camera, OnvifClient> {
+        val config = context.store.current()
+        val camera = config.cameras.firstOrNull { it.id == id }
+            ?: throw ApiError(HttpStatusCode.NotFound, "not_found")
+        if (camera.ptzProfile.isEmpty()) throw ApiError(HttpStatusCode.Conflict, "no_ptz")
+        return camera to onvif(config.settings)
+    }
+
+    private fun io.ktor.server.routing.Route.ptz() {
+        put("/api/onvif") {
+            val input = call.body(OnvifInput.serializer())
+            val host = input.host.trim()
+            val old = context.store.current().settings
+            var sealed = ""
+            var found = emptyList<OnvifProfile>()
+            if (host.isNotEmpty()) {
+                if (input.port !in 1..65535) bad("onvif_host")
+                val local = withContext(Dispatchers.IO) {
+                    host.none { it in "/@?# " } &&
+                        runCatching { NetGuard.isLocal(InetAddress.getByName(host).hostAddress!!) }.getOrDefault(false)
+                }
+                if (!local) bad("onvif_host")
+                val same = host == old.onvifHost && input.port == old.onvifPort
+                sealed = when {
+                    input.password.isNotEmpty() -> context.secrets.seal(input.password)
+                    input.clearPassword -> ""
+                    // Kayıtlı şifre başka bir aygıta gönderilmez.
+                    old.onvifPasswordEnc.isNotEmpty() && !same -> bad("password_needed")
+                    else -> old.onvifPasswordEnc
+                }
+                val probe = OnvifClient(host, input.port, input.username, context.secrets.open(sealed) ?: "")
+                found = talk("$host:${input.port}") { probe.profiles() }
+                context.log.add(
+                    "ONVIF bağlandı: $host:${input.port}, " +
+                        found.joinToString { "${it.name}${if (it.ptz) " (PTZ)" else ""}" },
+                )
+            } else {
+                context.log.add("ONVIF kapatıldı")
+            }
+            context.store.update {
+                it.copy(
+                    settings = it.settings.copy(
+                        onvifHost = host, onvifPort = input.port, onvifUser = input.username,
+                        onvifPasswordEnc = sealed,
+                    ),
+                )
+            }
+            call.reply(ProfilesView.serializer(), ProfilesView(found))
+        }
+        get("/api/onvif/profiles") {
+            val client = onvif(context.store.current().settings)
+            call.reply(ProfilesView.serializer(), ProfilesView(talk("profiller") { client.profiles() }))
+        }
+        put("/api/cameras/{id}/ptz") {
+            val id = call.parameters["id"]
+            val profile = call.body(MappingInput.serializer()).profile.take(200)
+            context.store.update { config ->
+                val camera = config.cameras.firstOrNull { it.id == id }
+                    ?: throw ApiError(HttpStatusCode.NotFound, "not_found")
+                context.log.add("PTZ eşleştirme: ${camera.name} -> ${profile.ifEmpty { "yok" }}")
+                config.copy(cameras = config.cameras.map { if (it.id == id) it.copy(ptzProfile = profile) else it })
+            }
+            call.done()
+        }
+        post("/api/ptz") {
+            val input = call.body(MoveInput.serializer())
+            val (camera, client) = target(input.id)
+            fun speed(v: Float) = if (v.isFinite()) v.coerceIn(-1f, 1f) else 0f
+            val pan = speed(input.pan)
+            val tilt = speed(input.tilt)
+            val zoom = speed(input.zoom)
+            val profile = camera.ptzProfile
+            stops.remove(profile)?.cancel()
+            if (pan == 0f && tilt == 0f && zoom == 0f) {
+                talk(camera.name) { client.stop(profile) }
+            } else {
+                talk(camera.name) { client.move(profile, pan, tilt, zoom) }
+                // Tarayıcı kaybolursa kamera dönmeye devam etmesin.
+                stops[profile] = CoroutineScope(Dispatchers.IO).launch {
+                    delay(PTZ_STOP_MS)
+                    runCatching { talk(camera.name) { client.stop(profile) } }
+                }
+            }
+            call.done()
+        }
+        get("/api/ptz/{id}/presets") {
+            val (camera, client) = target(call.parameters["id"].orEmpty())
+            val presets = talk(camera.name) { client.presets(camera.ptzProfile) }
+            call.reply(PresetsView.serializer(), PresetsView(presets.take(64)))
+        }
+        post("/api/ptz/{id}/preset") {
+            val token = call.body(PresetInput.serializer()).token.take(200)
+            val (camera, client) = target(call.parameters["id"].orEmpty())
+            talk(camera.name) { client.gotoPreset(camera.ptzProfile, token) }
+            context.log.add("PTZ konuma git: ${camera.name} $token")
+            call.done()
+        }
+        post("/api/ptz/{id}/preset/save") {
+            val name = call.body(PresetInput.serializer()).name.trim().take(40)
+            if (name.isEmpty()) bad("preset_name")
+            val (camera, client) = target(call.parameters["id"].orEmpty())
+            talk(camera.name) { client.savePreset(camera.ptzProfile, name) }
+            context.log.add("PTZ konum kaydedildi: ${camera.name} \"$name\"")
+            call.done()
+        }
+    }
+
     private fun io.ktor.server.routing.Route.screenAndStatus() {
         put("/api/screen") {
             val input = call.body(ScreenInput.serializer())
@@ -593,6 +755,7 @@ class AdminServer(private val context: AdminContext) {
 
     companion object {
         const val MAX_BODY = 256 * 1024
+        const val PTZ_STOP_MS = 2_000L
         const val STALL_NANOS = 5_000_000_000L
         const val OWNER_NANOS = 15_000_000_000L
         const val MAX_CAMERAS = 64
