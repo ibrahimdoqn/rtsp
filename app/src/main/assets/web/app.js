@@ -806,6 +806,8 @@ function tvView() {
     const r = stage.getBoundingClientRect();
     return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   };
+  // Ekran güncellemesi de bakar; dijital zoom kapalıyken boş kalır.
+  const pointers = new Map();
   if (digital) {
   stage.addEventListener("wheel", (e) => {
     if (!shown) return;
@@ -813,7 +815,6 @@ function tvView() {
     zoomToward(z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018)), point(e));
   }, { passive: false });
   stage.addEventListener("contextmenu", (e) => { e.preventDefault(); z = 1; changed(); });
-  const pointers = new Map();
   let last = null, pinch = 0, tap = 0;
   stage.addEventListener("pointerdown", (e) => {
     if (e.button || !shown || e.target.closest("button")) return;

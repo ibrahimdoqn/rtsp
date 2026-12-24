@@ -146,7 +146,7 @@ class AdminServerTest {
     }
 
     @Test fun maximumZoomComesFromSettings() {
-        fun put(max: Int) = send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"maxZoom":$max}""").status
+        fun put(max: Int) = send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"digitalZoom":true,"maxZoom":$max}""").status
         assertEquals(400, put(9))
         assertEquals(200, put(6))
         send("POST", "/api/zoom", """{"id":"a","z":20}""")
