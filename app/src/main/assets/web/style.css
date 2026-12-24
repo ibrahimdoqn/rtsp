@@ -243,3 +243,6 @@ dialog::-webkit-scrollbar,dialog form::-webkit-scrollbar{display:none}
 .stage.plain{touch-action:auto;cursor:default}
 /* bildirim altındaki tuşu engellemesin; içindeki "Geri al" basılır */
 #toast{pointer-events:none}#toast button{pointer-events:auto}
+/* durum: ağ kartları ile bağlantı satırları arası */
+.stats+.card{margin-top:12px}
+.stat span{display:block}.stat b.long{font-size:18px;white-space:normal}

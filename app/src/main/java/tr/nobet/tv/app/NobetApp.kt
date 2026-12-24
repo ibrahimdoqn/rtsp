@@ -83,6 +83,7 @@ class NobetApp : Application() {
         }
         return "Sağlık: çalışma ${info.uptimeSeconds / 60} dk, sıcaklık ${info.temperature ?: "?"} °C, " +
             "uygulama ${info.appMemoryMb} MB, boş ${info.freeMemoryMb} MB, " +
+            "ağ ${info.network}${info.wifiRssi?.let { " $it dBm" } ?: ""}, işlemci (uygulama) ${info.appCpuPercent ?: "?"}%, " +
             "TV ${if (board.tv.value.foreground) "açık" else "kapalı"}${if (streams.isEmpty()) "" else " | $streams"}"
     }
 
@@ -114,7 +115,11 @@ class NobetApp : Application() {
         live = Relay(applicationInfo.nativeLibraryDir)::open,
     )
 
+    private val stats by lazy { SystemStats(this) }
+
     private fun systemInfo(): SystemInfo {
+        val load = stats.load()
+        val link = stats.link()
         val memory = ActivityManager.MemoryInfo()
         getSystemService(ActivityManager::class.java).getMemoryInfo(memory)
         return SystemInfo(
@@ -126,6 +131,22 @@ class NobetApp : Application() {
             screen = DeviceProfile.screenDescription(this),
             safeMode = guard.safeMode,
             overlayAllowed = overlayAllowed(),
+            bootSeconds = SystemClock.elapsedRealtime() / 1000,
+            freeStorageMb = stats.freeStorageMb(),
+            network = link.type,
+            ip = link.ip,
+            wifiRssi = link.rssi,
+            wifiMbps = link.mbps,
+            wifiMhz = link.mhz,
+            rxRate = load.rxRate,
+            txRate = load.txRate,
+            rxTotal = load.rxTotal,
+            txTotal = load.txTotal,
+            appRx = load.appRx,
+            appTx = load.appTx,
+            cpuPercent = load.cpuPercent,
+            appCpuPercent = load.appCpuPercent,
+            cpuMhz = stats.cpuMhz(),
         )
     }
 

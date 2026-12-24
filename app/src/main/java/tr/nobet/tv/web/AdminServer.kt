@@ -81,6 +81,24 @@ data class SystemInfo(
     val screen: String,
     val safeMode: Boolean,
     val overlayAllowed: Boolean,
+    val bootSeconds: Long = 0,
+    val freeStorageMb: Long = 0,
+    /** "wifi", "ethernet", "other" veya "none". */
+    val network: String = "",
+    val ip: String = "",
+    val wifiRssi: Int? = null,
+    val wifiMbps: Int? = null,
+    val wifiMhz: Int? = null,
+    /** Saniyedeki bayt ve cihaz açıldığından beri toplamlar. */
+    val rxRate: Long? = null,
+    val txRate: Long? = null,
+    val rxTotal: Long? = null,
+    val txTotal: Long? = null,
+    val appRx: Long? = null,
+    val appTx: Long? = null,
+    val cpuPercent: Int? = null,
+    val appCpuPercent: Int? = null,
+    val cpuMhz: List<Int> = emptyList(),
 )
 
 /** Sunucunun cihazdan istediği her şey. */

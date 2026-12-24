@@ -2,7 +2,7 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", ptzSettings: "PTZ ve zoom", optZoomSet: "Optik zoom tuşları", presetsSet: "Kayıtlı konumlar", speedSet: "Hız ayarı", digitalSet: "Dijital zoom", digitalNote: "Görüntüyü büyütür; yaklaştıkça netlik azalır.", presets: "Kayıtlı konumlar", savePreset: "Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", savedProfile: "Kayıtlı ({0})", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir.", tapZoom: "Açmak için dokunun", pickOne: "Bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", network: "Ağ", download2: "Anlık indirme", upload2: "Anlık yükleme", rxTotal: "Toplam gelen", txTotal: "Toplam giden", appShare: "Nöbet: {0}", connection: "Bağlantı", wifi: "Wi-Fi", ethernet: "Kablolu", otherNet: "Diğer", noNet: "Bağlantı yok", signal: "Wi-Fi sinyali", good: "iyi", fair: "orta", weak: "zayıf", linkSpeed: "Bağlantı hızı", ipAddress: "IP adresi", processor: "İşlemci", cpuTotal: "Toplam kullanım", cpuApp: "Nöbet kullanımı", cpuClock: "Çekirdek hızları", bootTime: "Kutunun açık kalma süresi", storage: "Boş depolama", sinceBoot: "Toplamlar kutu açıldığından beri sayılır.", ptzSettings: "PTZ ve zoom", optZoomSet: "Optik zoom tuşları", presetsSet: "Kayıtlı konumlar", speedSet: "Hız ayarı", digitalSet: "Dijital zoom", digitalNote: "Görüntüyü büyütür; yaklaştıkça netlik azalır.", presets: "Kayıtlı konumlar", savePreset: "Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", savedProfile: "Kayıtlı ({0})", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir.", tapZoom: "Açmak için dokunun", pickOne: "Bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
     zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomNear: "Yakınlaş", zoomFar: "Uzaklaş", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
     zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
     liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
@@ -51,7 +51,7 @@ const TEXT = {
     },
   },
   en: {
-    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", ptzSettings: "PTZ and zoom", optZoomSet: "Optical zoom buttons", presetsSet: "Saved positions", speedSet: "Speed control", digitalSet: "Digital zoom", digitalNote: "Magnifies the picture; sharpness drops as you zoom in.", presets: "Saved positions", savePreset: "Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", savedProfile: "Saved ({0})", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen.", tapZoom: "Tap to open", pickOne: "Pick a camera.", tvOn: "TV connected", tvOff: "TV closed",
+    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", network: "Network", download2: "Download now", upload2: "Upload now", rxTotal: "Total received", txTotal: "Total sent", appShare: "Nöbet: {0}", connection: "Connection", wifi: "Wi-Fi", ethernet: "Wired", otherNet: "Other", noNet: "No connection", signal: "Wi-Fi signal", good: "good", fair: "fair", weak: "weak", linkSpeed: "Link speed", ipAddress: "IP address", processor: "Processor", cpuTotal: "Total usage", cpuApp: "Nöbet usage", cpuClock: "Core speeds", bootTime: "Box uptime", storage: "Free storage", sinceBoot: "Totals are counted since the box started.", ptzSettings: "PTZ and zoom", optZoomSet: "Optical zoom buttons", presetsSet: "Saved positions", speedSet: "Speed control", digitalSet: "Digital zoom", digitalNote: "Magnifies the picture; sharpness drops as you zoom in.", presets: "Saved positions", savePreset: "Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", savedProfile: "Saved ({0})", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen.", tapZoom: "Tap to open", pickOne: "Pick a camera.", tvOn: "TV connected", tvOff: "TV closed",
     zoomArea: "Zoom area", zoomIn: "Zoom in", zoomNear: "Zoom in", zoomFar: "Zoom out", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
     zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
     liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveFailed: "No live preview, retrying.",
@@ -992,11 +992,25 @@ function tvView() {
       restart));
 }
 
+const amount = (bytes) => bytes >= 1e9 ? `${(bytes / 1e9).toFixed(2)} GB` : `${(bytes / 1e6).toFixed(bytes >= 1e7 ? 0 : 1)} MB`;
+const rateText = (bytes) => bytes >= 125000 ? `${(bytes * 8 / 1e6).toFixed(1)} Mbit/s` : `${Math.round(bytes * 8 / 1000)} kbit/s`;
+const span = (up) => up >= 86400 ? t("duration", Math.floor(up / 86400), Math.floor(up / 3600) % 24)
+  : up >= 3600 ? t("hours", Math.floor(up / 3600), Math.floor(up / 60) % 60)
+    : t("minutes", Math.floor(up / 60));
+const statCards = (list) => list.filter(Boolean).map(([v, k, note]) =>
+  el("div", { class: "card pad stat" }, el("b", { class: v.length > 10 ? "long" : "" }, v), el("span", {}, k), note && el("span", {}, note)));
+
 function statusView() {
   const stats = el("div", { class: "stats" });
+  const net = el("div", { class: "stats" });
+  const netRows = el("div", { class: "card" });
+  const cpu = el("div", { class: "stats" });
+  const cpuTitle = el("h2", {}, t("processor"));
+  const value = (text) => el("span", { class: "s" }, text);
   const streams = el("div", { class: "card" });
   const version = el("span", { class: "s" });
-  const box = el("div", { class: "card" }, row(t("version"), version), row(t("logsTitle"), el("a", { class: "btn", href: "/api/logs", download: "nobet-gunluk.txt" }, icon("download"), el("span", {}, t("download"))), t("logsNote")));
+  const boot = value(""), storage = value("");
+  const box = el("div", { class: "card" }, row(t("version"), version), row(t("bootTime"), boot), row(t("storage"), storage), row(t("logsTitle"), el("a", { class: "btn", href: "/api/logs", download: "nobet-gunluk.txt" }, icon("download"), el("span", {}, t("download"))), t("logsNote")));
   let drawn = "";
   liveUpdaters.push(() => {
     const s = status.system;
@@ -1004,16 +1018,35 @@ function statusView() {
     const key = JSON.stringify([s, status.cameras]);
     if (key === drawn) return;
     drawn = key;
-    const up = s.uptimeSeconds;
-    stats.replaceChildren(...[
-      [up >= 86400 ? t("duration", Math.floor(up / 86400), Math.floor(up / 3600) % 24)
-        : up >= 3600 ? t("hours", Math.floor(up / 3600), Math.floor(up / 60) % 60)
-          : t("minutes", Math.floor(up / 60)), t("uptime")],
+    stats.replaceChildren(...statCards([
+      [span(s.uptimeSeconds), t("uptime")],
       [`${s.appMemoryMb} MB`, t("memory")],
-      [s.temperature == null ? t("unknown") : `${s.temperature.toFixed(1)} °C`, t("temperature")],
+      s.temperature != null && [`${s.temperature.toFixed(1)} °C`, t("temperature")],
       [`${s.freeMemoryMb} MB`, t("freeMemory")],
       s.screen && [s.screen, t("display")],
-    ].filter(Boolean).map(([v, k]) => el("div", { class: "card pad stat" }, el("b", {}, v), el("span", {}, k))));
+    ]));
+    // Okunamayan değerin kartı hiç çizilmez.
+    net.replaceChildren(...statCards([
+      s.rxRate != null && [rateText(s.rxRate), t("download2")],
+      s.txRate != null && [rateText(s.txRate), t("upload2")],
+      s.rxTotal != null && [amount(s.rxTotal), t("rxTotal"), s.appRx != null && t("appShare", amount(s.appRx))],
+      s.txTotal != null && [amount(s.txTotal), t("txTotal"), s.appTx != null && t("appShare", amount(s.appTx))],
+    ]));
+    const quality = s.wifiRssi == null ? "" : t(s.wifiRssi >= -60 ? "good" : s.wifiRssi >= -72 ? "fair" : "weak");
+    netRows.replaceChildren(...[
+      row(t("connection"), value(t({ wifi: "wifi", ethernet: "ethernet", other: "otherNet" }[s.network] || "noNet") + (s.wifiMhz ? ` · ${s.wifiMhz > 4900 ? "5" : "2,4"} GHz` : ""))),
+      s.wifiRssi != null && row(t("signal"), value(`${s.wifiRssi} dBm · ${quality}`)),
+      s.wifiMbps != null && row(t("linkSpeed"), value(`${s.wifiMbps} Mbit/s`)),
+      s.ip && row(t("ipAddress"), value(s.ip)),
+    ].filter(Boolean));
+    cpu.replaceChildren(...statCards([
+      s.cpuPercent != null && [`%${s.cpuPercent}`, t("cpuTotal")],
+      s.appCpuPercent != null && [`%${s.appCpuPercent}`, t("cpuApp")],
+      s.cpuMhz?.length && [`${Math.max(...s.cpuMhz)} MHz`, t("cpuClock"), s.cpuMhz.join(" · ")],
+    ]));
+    cpuTitle.hidden = !cpu.childElementCount;
+    boot.textContent = span(s.bootSeconds);
+    storage.textContent = s.freeStorageMb >= 1024 ? `${(s.freeStorageMb / 1024).toFixed(1)} GB` : `${s.freeStorageMb} MB`;
     streams.replaceChildren(...config.cameras.map((c) => {
       const k = status.cameras[c.id];
       const text = k ? [t(k.stream), describe(k) || (k.error ? errorText(k.error) : t(k.state)), k.decoder ? k.decoder + (k.software ? ` (${t("software")})` : "") : ""].filter(Boolean).join(" · ") : t("notShown");
@@ -1023,7 +1056,10 @@ function statusView() {
     }));
     version.textContent = s.version;
   });
-  return [el("h1", {}, t("status")), stats, config.cameras.length > 0 && el("h2", {}, t("streams")),
+  return [el("h1", {}, t("status")), stats,
+    el("h2", {}, t("network")), net, netRows, el("p", { class: "hint" }, t("sinceBoot")),
+    cpuTitle, cpu,
+    config.cameras.length > 0 && el("h2", {}, t("streams")),
     config.cameras.length > 0 && streams, el("h2", {}, t("box")), box].filter(Boolean);
 }
 

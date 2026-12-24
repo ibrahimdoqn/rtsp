@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.5.0.apk
+adb install -r nobet-1.6.0.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -42,7 +42,8 @@ Kameralarınızın adres biçimi marka ve modele göre değişir; üreticinin be
   aynı kameranın **canlı görüntüsü** oynar. Sağda düzen, sırayla gezme ve kamera adları.
 - **Kameralar:** ekle, düzenle, sil (geri alınabilir), kopyala, kapat, sürükleyerek veya
   ok düğmeleriyle sırala.
-- **Durum:** çözünürlük, kodek, fps, yeniden bağlanma, düşen kare, bellek, sıcaklık, günlükler.
+- **Durum:** çözünürlük, kodek, fps, yeniden bağlanma, düşen kare, bellek, sıcaklık, anlık ve toplam ağ
+  trafiği, Wi-Fi sinyali, işlemci kullanımı, günlükler. Android'in uygulamaya kapattığı değerler gösterilmez.
 - **Ayarlar:** dil, port, açılışta başlatma, yedek al / geri yükle. **PTZ ve zoom** bölümünden optik zoom,
   kayıtlı konumlar, hız ayarı ve dijital zoom ayrı ayrı açılıp kapatılır.
 
