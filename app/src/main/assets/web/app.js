@@ -2,7 +2,7 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    allCameras: "Tüm kameralar", scene: "Temsili resim", scene_grid: "Konum ızgarası", scene_garden: "Gece bahçesi", scene_lens: "Kamera merceği", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
     zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
     zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
    
@@ -50,7 +50,7 @@ const TEXT = {
     },
   },
   en: {
-    allCameras: "All cameras", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
+    allCameras: "All cameras", scene: "Placeholder picture", scene_grid: "Position grid", scene_garden: "Night garden", scene_lens: "Camera lens", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
     zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
     zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
    
@@ -394,6 +394,8 @@ const SLOTS = { SINGLE: 1, DUAL: 2, QUAD: 4, ONE_PLUS_THREE: 4 };
 const view = (action, id) => run(() => api("POST", "view", { action, id }));
 
 const MAX_ZOOM = 3;
+const SCENES = ["grid", "garden", "lens"];
+const sceneUrl = (name) => `/scene-${SCENES.includes(name) ? name : "grid"}${name === "grid" && lang === "en" ? "-en" : ""}.svg`;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 function tvView() {
@@ -419,7 +421,7 @@ function tvView() {
   map.hidden = true;
   frame.hidden = true;
   const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") },
-    el("img", { class: "scene", src: "/scene.svg", alt: "", draggable: "false" }), map, overlay, frame, badge, back);
+    el("img", { class: "scene", src: sceneUrl(config.settings.scene), alt: "", draggable: "false" }), map, overlay, frame, badge, back);
   const out = button("−", () => zoomAt(z / 1.4), "round", { "aria-label": t("zoomOut") });
   const into = button("+", () => zoomAt(z * 1.4), "round", { "aria-label": t("zoomIn") });
   const range = el("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Zoom" });
@@ -689,9 +691,10 @@ function settingsView() {
   const language = el("select", { "aria-label": t("language") }, [["tr", "Türkçe"], ["en", "English"]].map(([v, n]) => el("option", { value: v, selected: v === s.language }, n)));
   const port = el("input", { id: "f-port", type: "number", inputmode: "numeric", min: "1024", max: "65535", value: String(s.port) });
   const autostart = toggle(t("autostart"), s.autostart);
+  let scene = s.scene || "grid";
   const save = () => run(async () => {
     const newPort = Number(port.value);
-    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked });
+    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked, scene });
     if (newPort !== s.port) {
       const url = `http://${location.hostname}:${newPort}`;
       toast(t("portMoved", url));
@@ -703,6 +706,9 @@ function settingsView() {
     }
   });
   [language, port, autostart].forEach((input) => input.addEventListener("change", save));
+  const scenes = el("div", { class: "picker scenes", role: "radiogroup", "aria-label": t("scene") },
+    SCENES.map((name) => el("button", { type: "button", role: "radio", "aria-checked": String(name === scene), onclick: () => { scene = name; save(); } },
+      el("img", { src: sceneUrl(name), alt: "" }), el("span", {}, t("scene_" + name)))));
 
   const file = el("input", { type: "file", accept: "application/json,.json", hidden: true });
   file.addEventListener("change", () => run(async () => {
@@ -727,6 +733,8 @@ function settingsView() {
       row(t("language"), el("label", { class: "select compact wide" }, language)),
       row(t("autostart"), autostart),
       field(t("port"), port)),
+    el("h2", {}, t("scene")),
+    el("div", { class: "card layouts" }, scenes),
     el("h2", {}, t("backupTitle")),
     el("div", { class: "card" },
       row(t("backup"), button(t("download"), download), t("backupNote")),

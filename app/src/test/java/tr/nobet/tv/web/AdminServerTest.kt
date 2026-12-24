@@ -108,6 +108,13 @@ class AdminServerTest {
         assertEquals(ViewAction.RELOAD, board.view.value.action)
     }
 
+    @Test fun sceneIsSavedAndChecked() {
+        fun put(scene: String) = send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"scene":"$scene"}""").status
+        assertEquals(200, put("lens"))
+        assertEquals("lens", config()["settings"]!!.jsonObject["scene"]!!.jsonPrimitive.content)
+        assertEquals(400, put("baska"))
+    }
+
     @Test fun zoomIsClamped() {
         assertEquals(200, send("POST", "/api/zoom", """{"id":"a","z":20,"x":2,"y":-1}""").status)
         assertEquals(Zoom("a", 3f, 1f - 1f / 3f, 0f), board.zoom.value)

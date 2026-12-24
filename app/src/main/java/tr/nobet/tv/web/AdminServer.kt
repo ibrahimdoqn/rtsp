@@ -124,12 +124,14 @@ data class CameraInput(
 @Serializable data class ZoomInput(val id: String, val z: Float = 1f, val x: Float = 0f, val y: Float = 0f)
 @Serializable data class ScreenInput(val layout: WallLayout, val rotationEnabled: Boolean, val rotationSeconds: Int, val showNames: Boolean)
 @Serializable data class ViewInput(val action: ViewAction, val id: String? = null)
-@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean)
+@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val scene: String = "grid")
 @Serializable data class BackupInput(val data: String)
 @Serializable data class ConfigView(val cameras: List<CameraView>, val screen: ScreenInput, val settings: SettingsInput)
 @Serializable data class StatusView(val cameras: Map<String, CameraStatus>, val tv: TvState, val system: SystemInfo)
 @Serializable data class TestView(val result: ProbeResult, val decodable: Boolean)
 @Serializable data class ErrorView(val error: String)
+
+private val SCENES = setOf("grid", "garden", "lens")
 
 private class ApiError(val status: HttpStatusCode, val code: String) : Exception(code)
 
@@ -227,7 +229,7 @@ class AdminServer(private val context: AdminContext) {
     private fun configView(config: AppConfig) = ConfigView(
         config.cameras.map(::view),
         config.settings.run { ScreenInput(layout, rotationEnabled, rotationSeconds, showNames) },
-        config.settings.run { SettingsInput(language, port, autostart) },
+        config.settings.run { SettingsInput(language, port, autostart, scene) },
     )
 
     /** Formdan gelen veriyi doğrular; adrese gömülü kimlik bilgisini ayrı alanlara taşır. */
@@ -271,7 +273,10 @@ class AdminServer(private val context: AdminContext) {
             "/app.js" to ("app.js" to ContentType.Application.JavaScript),
             "/style.css" to ("style.css" to ContentType.Text.CSS),
             "/favicon.svg" to ("favicon.svg" to ContentType.Image.SVG),
-            "/scene.svg" to ("scene.svg" to ContentType.Image.SVG),
+            "/scene-grid.svg" to ("scene-grid.svg" to ContentType.Image.SVG),
+            "/scene-grid-en.svg" to ("scene-grid-en.svg" to ContentType.Image.SVG),
+            "/scene-garden.svg" to ("scene-garden.svg" to ContentType.Image.SVG),
+            "/scene-lens.svg" to ("scene-lens.svg" to ContentType.Image.SVG),
         )
         for ((route, file) in files) {
             get(route) {
@@ -438,10 +443,11 @@ class AdminServer(private val context: AdminContext) {
             val input = call.body(SettingsInput.serializer())
             if (input.language !in setOf("tr", "en")) bad("language")
             if (input.port !in 1024..65535) bad("port")
+            if (input.scene !in SCENES) bad("scene")
             context.store.update {
                 it.copy(
                     settings = it.settings.copy(
-                        language = input.language, port = input.port, autostart = input.autostart,
+                        language = input.language, port = input.port, autostart = input.autostart, scene = input.scene,
                     ),
                 )
             }
