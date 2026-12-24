@@ -45,7 +45,8 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.7.0: yeni PTZ paneli, PTZ anahtarları kaldırıldı; 38 işlev (sahte kutuyla, tarayıcıda) | geçti |
 | 1.8.0: küçük kutucukta alt akışa geçiş (emülatör, sınır geçici 3 yapılarak, 1080p yazılım çözücü) | geçti |
 | 1.8.0: zoom 0,5 adımları (sahte kutu, tarayıcı) | geçti |
-| 1.8.0: kutuda DEVICE/CLIENT katman ölçümü | yapılmadı |
+| 1.8.0: kutuda 4'lü ızgara katman ölçümü (kullanıcı ölçtü) | 1 DEVICE, 3 CLIENT: dördü sığmıyor |
+| 1.8.0: kutuda tek kamera 2560x1440 (kullanıcı ölçtü) | DEVICE |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
