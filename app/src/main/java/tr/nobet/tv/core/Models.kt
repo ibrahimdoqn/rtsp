@@ -39,8 +39,6 @@ data class Settings(
     val autostart: Boolean = true,
     val language: String = "tr",
     val port: Int = 8080,
-    /** Zoom alanındaki temsili resim. */
-    val scene: String = "grid",
 )
 
 @Serializable

@@ -21,13 +21,13 @@ data class CameraStatus(
     val stream: StreamKind = StreamKind.MAIN,
 )
 
-enum class ViewAction { WALL, FULLSCREEN, NEXT, PREVIOUS, RELOAD }
+enum class ViewAction { WALL, FULLSCREEN, NEXT, PREVIOUS }
 
 /** Tek kamera görünümünde büyütme: [z] kat, [x]/[y] görünen bölgenin sol üst köşesi (0..1). */
 @Serializable
 data class Zoom(val id: String = "", val z: Float = 1f, val x: Float = 0f, val y: Float = 0f) {
     companion object {
-        const val MAX = 3f
+        const val MAX = 8f
 
         fun of(id: String, z: Float, x: Float, y: Float): Zoom {
             if (!z.isFinite() || !x.isFinite() || !y.isFinite() || z <= 1f) return Zoom()
@@ -48,7 +48,11 @@ data class TvState(
     val visible: List<String> = emptyList(),
     val fullscreen: String? = null,
     val zoom: Zoom = Zoom(),
-)
+) {
+    /** TV yalnızca bu kamerayı mı gösteriyor (tek kamera düzeni veya tam ekran). */
+    fun showsOnly(id: String): Boolean = foreground &&
+        (fullscreen == id || fullscreen == null && layout == WallLayout.SINGLE && visible.firstOrNull() == id)
+}
 
 /** Ekrandaki yayınların canlı durumu ve yönetim sayfasından gelen görünüm istekleri. */
 class StatusBoard {

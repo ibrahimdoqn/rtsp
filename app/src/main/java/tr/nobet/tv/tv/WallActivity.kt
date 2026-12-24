@@ -370,13 +370,6 @@ class WallActivity : Activity() {
             ViewAction.FULLSCREEN -> wanted.cameraId?.let(state::show) ?: state
             ViewAction.NEXT -> step(1)
             ViewAction.PREVIOUS -> step(-1)
-            ViewAction.RELOAD -> {
-                // Oynatıcılar bırakılır; render() hepsini yeniden açar.
-                tiles.values.forEach { release(it) }
-                tiles.clear()
-                app.log.add("Akışlar yenilendi")
-                state
-            }
         }
         pageShownAt = SystemClock.elapsedRealtime()
         namesShownAt = pageShownAt

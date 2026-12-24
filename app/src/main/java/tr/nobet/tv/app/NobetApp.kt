@@ -17,6 +17,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import tr.nobet.tv.player.Relay
 import tr.nobet.tv.BuildConfig
 import tr.nobet.tv.core.ConfigStore
 import tr.nobet.tv.core.CrashGuard
@@ -87,6 +88,7 @@ class NobetApp : Application() {
         canDecode = DeviceProfile::canDecode,
         clearSafeMode = { guard.stable() },
         openWall = ::openWall,
+        live = Relay(applicationInfo.nativeLibraryDir)::open,
     )
 
     private fun systemInfo(): SystemInfo {

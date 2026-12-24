@@ -18,14 +18,17 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import tr.nobet.tv.core.CameraStatus
 import tr.nobet.tv.core.ConfigStore
 import tr.nobet.tv.core.LogBuffer
 import tr.nobet.tv.core.SecretBox
 import tr.nobet.tv.core.StatusBoard
+import tr.nobet.tv.core.StreamState
 import tr.nobet.tv.core.TvState
 import tr.nobet.tv.core.ViewAction
 import tr.nobet.tv.core.WallLayout
 import tr.nobet.tv.core.Zoom
+import tr.nobet.tv.player.LiveStream
 import tr.nobet.tv.core.rtsp.ProbeResult
 import java.io.File
 import java.net.Socket
@@ -39,6 +42,8 @@ class AdminServerTest {
     private val board = StatusBoard()
     private val log = LogBuffer()
     private val probed = mutableListOf<Pair<String, String>>()
+    private val lived = mutableListOf<String>()
+    private var closed = 0
     private lateinit var store: ConfigStore
     private lateinit var secrets: SecretBox
     private lateinit var server: EmbeddedServer<*, *>
@@ -61,6 +66,10 @@ class AdminServerTest {
                 ProbeResult(true, codec = "H.264", width = 640, height = 360)
             },
             canDecode = { _, _, _ -> true },
+            live = { url ->
+                lived += url
+                LiveStream("video/mp4; codecs=\"avc1.640029\"", "veri".byteInputStream()) { closed++ }
+            },
         )
         server = AdminServer(context).create(0)
         server.start(wait = false)
@@ -103,21 +112,29 @@ class AdminServerTest {
     private fun config() = send("GET", "/api/config").json
     private fun names() = config()["cameras"]!!.jsonArray.map { it.jsonObject["name"]!!.jsonPrimitive.content }
 
-    @Test fun reloadStreamsIsAViewCommand() {
-        assertEquals(200, send("POST", "/api/view", """{"action":"RELOAD"}""").status)
-        assertEquals(ViewAction.RELOAD, board.view.value.action)
-    }
-
-    @Test fun sceneIsSavedAndChecked() {
-        fun put(scene: String) = send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"scene":"$scene"}""").status
-        assertEquals(200, put("lens"))
-        assertEquals("lens", config()["settings"]!!.jsonObject["scene"]!!.jsonPrimitive.content)
-        assertEquals(400, put("baska"))
+    @Test fun liveVideoOnlyWhileTvShowsThatCameraAlone() {
+        val id = add()
+        assertEquals(409, send("GET", "/api/live/$id", headers = emptyList()).status)
+        board.tv.value = TvState(foreground = true, layout = WallLayout.QUAD, visible = listOf(id))
+        assertEquals(409, send("GET", "/api/live/$id", headers = emptyList()).status)
+        board.tv.value = TvState(foreground = true, layout = WallLayout.SINGLE, visible = listOf(id))
+        // TV henüz oynatmıyorsa kameraya ikinci bağlantı açılmaz.
+        board.put(id, CameraStatus(StreamState.CONNECTING))
+        assertEquals(409, send("GET", "/api/live/$id", headers = emptyList()).status)
+        assertTrue(lived.isEmpty())
+        board.put(id, CameraStatus(StreamState.PLAYING))
+        val reply = send("GET", "/api/live/$id", headers = emptyList())
+        assertEquals(200, reply.status)
+        assertTrue(reply.head, reply.head.contains("avc1.640029"))
+        assertTrue(reply.body.contains("veri"))
+        assertEquals(listOf("rtsp://admin:g%40zli@10.0.0.2:554/s1"), lived)
+        assertEquals(1, closed)
+        assertEquals(403, send("GET", "/api/live/$id", headers = listOf("Sec-Fetch-Site: cross-site")).status)
     }
 
     @Test fun zoomIsClamped() {
         assertEquals(200, send("POST", "/api/zoom", """{"id":"a","z":20,"x":2,"y":-1}""").status)
-        assertEquals(Zoom("a", 3f, 1f - 1f / 3f, 0f), board.zoom.value)
+        assertEquals(Zoom("a", 8f, 0.875f, 0f), board.zoom.value)
         send("POST", "/api/zoom", """{"id":"a","z":1}""")
         assertEquals(Zoom(), board.zoom.value)
     }
