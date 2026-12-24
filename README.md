@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.8.2.apk
+adb install -r nobet-1.9.0.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -45,6 +45,8 @@ Kameralarınızın adres biçimi marka ve modele göre değişir; üreticinin be
 - **Küçük kutucuklar:** Allwinner kutular çok küçültülen görüntüyü donanım katmanında gösteremez.
   Izgarada seçtiğiniz akış aynen oynatılır; büyük gelirse GPU çizer ve web arayüzü uyarır.
   Ölçmek için: `powershell -ExecutionPolicy Bypass -File .\kompozisyon.ps1`
+- **Izgarayı birleştir (deneme):** Ayarlar'dan açılır. 4'lü ızgarada dört görüntü GPU ile tek yüzeyde
+  çizilir. Sorun olursa kapatın; eski yönteme döner.
 - **Kameralar:** ekle, düzenle, sil (geri alınabilir), kopyala, kapat, sürükleyerek veya
   ok düğmeleriyle sırala.
 - **Durum:** çözünürlük, kodek, fps, yeniden bağlanma, düşen kare, bellek, sıcaklık, anlık ve toplam ağ
