@@ -59,7 +59,7 @@ data class Settings(
     val compositeWidth: Int = 1920,
     /** Birleştirilmiş ızgaranın saniyede en çok çizim sayısı; düşük değer kutuyu daha az ısıtır. */
     val compositeFps: Int = 15,
-    /** 2560x1440 yüzey için deneme yöntemi: 0 normal, 1 saydamlıksız, 2 16 bit, 3 iki yarım. */
+    /** 2560x1440 yüzey için deneme yöntemi: 0 normal, 1 saydamlıksız, 2 16 bit, 3 iki yarım, 4 taşırmalı. */
     val compositeMethod: Int = 0,
 )
 

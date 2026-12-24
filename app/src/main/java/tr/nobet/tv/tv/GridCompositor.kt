@@ -38,11 +38,13 @@ class GridCompositor(
      * Allwinner ekran donanımı birebir basılan 2560x1440 RGBA yüzeyi bozuk gösteriyor; diğerleri
      * bunu aşmak için denenen biçimlerdir. [parts] yan yana kaç yüzey kullanıldığıdır.
      */
-    enum class Method(val format: Int, val red: Int, val green: Int, val alpha: Int, val parts: Int, val label: String) {
+    enum class Method(val format: Int, val red: Int, val green: Int, val alpha: Int, val parts: Int, val label: String, val extra: Int = 0) {
         NORMAL(PixelFormat.RGBA_8888, 8, 8, 8, 1, "tek yüzey"),
         OPAQUE(PixelFormat.RGBX_8888, 8, 8, 0, 1, "saydamlıksız yüzey"),
         LOW_COLOR(PixelFormat.RGB_565, 5, 6, 0, 1, "16 bit yüzey"),
         HALVES(PixelFormat.RGBA_8888, 8, 8, 8, 2, "iki yarım yüzey"),
+        /** Yüzey ekrandan 2 piksel büyüktür; ekran dışında kalan kenar siyahtır ve kırpılır. */
+        OVERSCAN(PixelFormat.RGBA_8888, 8, 8, 8, 1, "taşırmalı yüzey", 2),
     }
 
     /** Bir kamerayı alan yuva: çözücü [surface] üzerine yazar. */
@@ -105,7 +107,7 @@ class GridCompositor(
     }
 
     private fun surfaceView(context: Context, index: Int) = SurfaceView(context).apply {
-        holder.setFixedSize(bufferWidth / method.parts, bufferHeight)
+        holder.setFixedSize(bufferWidth / method.parts + method.extra, bufferHeight + method.extra)
         holder.setFormat(method.format)
         holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) = Unit
@@ -282,7 +284,7 @@ class GridCompositor(
     /** Ortak resmin [left] pikselinden başlayan parçasını [window] yüzeyine çizer. */
     private fun paint(window: EGLSurface, left: Int) {
         if (!EGL14.eglMakeCurrent(display, window, window, eglContext)) return
-        GLES20.glViewport(0, 0, bufferWidth / method.parts, bufferHeight)
+        GLES20.glViewport(0, 0, bufferWidth / method.parts + method.extra, bufferHeight + method.extra)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         GLES20.glUseProgram(program)
@@ -303,7 +305,7 @@ class GridCompositor(
             val width = (fit.x + fit.width) * bufferWidth / designWidth - x
             val height = (fit.y + fit.height) * bufferHeight / designHeight - y
             // OpenGL'de başlangıç sol alttadır.
-            GLES20.glViewport(x - left, bufferHeight - y - height, width, height)
+            GLES20.glViewport(x - left, bufferHeight + method.extra - y - height, width, height)
             GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, slot.textureId)
             GLES20.glUniformMatrix4fv(transform, 1, false, slot.matrix, 0)
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)

@@ -296,7 +296,9 @@ class WallActivity : Activity() {
             }
             compositor = created
             compositorKey = key
-            wall.addView(created.view, 0, FrameLayout.LayoutParams(width, height))
+            // Arayüzün 1 pikseli panelde 2 pikseldir; taşan kenar ekranın dışında kalır.
+            val over = method.extra / 2
+            wall.addView(created.view, 0, FrameLayout.LayoutParams(width + over, height + over))
             app.log.add("Izgara birleştirme: ${bufferWidth}x$bufferHeight ${method.label}")
         }
         compositor?.setDesignSize(width, height)

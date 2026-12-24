@@ -725,7 +725,7 @@ class AdminServer(private val context: AdminContext) {
             if (input.maxZoom !in 2..Zoom.MAX.toInt()) bad("max_zoom")
             if (input.compositeWidth !in COMPOSITE_WIDTHS) bad("composite_width")
             if (input.compositeFps !in COMPOSITE_FPS) bad("composite_fps")
-            if (input.compositeMethod !in 0..3) bad("composite_method")
+            if (input.compositeMethod !in 0..4) bad("composite_method")
             context.store.update {
                 it.copy(
                     settings = it.settings.copy(
