@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.10.8.apk
+adb install -r nobet-1.10.9.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```

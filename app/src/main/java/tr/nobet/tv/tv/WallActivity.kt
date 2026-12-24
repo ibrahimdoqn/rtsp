@@ -221,7 +221,9 @@ class WallActivity : Activity() {
                 val gap = if (rects.size > 1) 1 else 0
                 val r = rects[index]
                 val composite = if (!single && layout == WallLayout.QUAD && current.settings.composite && !compositorFailed) {
-                    current.settings.compositeWidth
+                    // Genişlik ve yöntem tek anahtarda: biri değişince kutucuklar yeni yüzeye bağlanır.
+                    val size = current.settings.compositeWidth
+                    size * 10 + if (size == 2560) current.settings.compositeMethod else 0
                 } else {
                     0
                 }
@@ -273,16 +275,18 @@ class WallActivity : Activity() {
     }
 
     private var compositor: GridCompositor? = null
-    private var compositorWidth = 0
+    private var compositorKey = 0
     private var compositorFailed = false
 
     /** Izgara birleştirici yalnızca gerektiği sürece tutulur. */
-    private fun prepareCompositor(bufferWidth: Int, width: Int, height: Int) {
-        if (bufferWidth != compositorWidth) dropCompositor()
-        if (bufferWidth == 0) return
+    private fun prepareCompositor(key: Int, width: Int, height: Int) {
+        if (key != compositorKey) dropCompositor()
+        if (key == 0) return
         if (compositor == null) {
+            val bufferWidth = key / 10
             val bufferHeight = bufferWidth * 9 / 16
-            val created = GridCompositor(this, bufferWidth, bufferHeight)
+            val method = GridCompositor.Method.entries[key % 10]
+            val created = GridCompositor(this, bufferWidth, bufferHeight, method)
             if (!created.ready) {
                 created.release()
                 compositorFailed = true
@@ -291,9 +295,9 @@ class WallActivity : Activity() {
                 return
             }
             compositor = created
-            compositorWidth = bufferWidth
+            compositorKey = key
             wall.addView(created.view, 0, FrameLayout.LayoutParams(width, height))
-            app.log.add("Izgara birleştirme: ${bufferWidth}x$bufferHeight tek yüzey")
+            app.log.add("Izgara birleştirme: ${bufferWidth}x$bufferHeight ${method.label}")
         }
         compositor?.setDesignSize(width, height)
         compositor?.maxFps = config?.settings?.compositeFps ?: 0
@@ -302,7 +306,7 @@ class WallActivity : Activity() {
     private fun dropCompositor() {
         val current = compositor ?: return
         compositor = null
-        compositorWidth = 0
+        compositorKey = 0
         wall.removeView(current.view)
         current.release()
     }

@@ -170,7 +170,7 @@ data class CameraInput(
 @Serializable data class ZoomInput(val id: String, val z: Float = 1f, val x: Float = 0f, val y: Float = 0f)
 @Serializable data class ScreenInput(val layout: WallLayout, val rotationEnabled: Boolean, val rotationSeconds: Int, val showNames: Boolean)
 @Serializable data class ViewInput(val action: ViewAction, val id: String? = null)
-@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val maxZoom: Int = 3, val composite: Boolean = false, val compositeWidth: Int = 1920, val compositeFps: Int = 15)
+@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val maxZoom: Int = 3, val composite: Boolean = false, val compositeWidth: Int = 1920, val compositeFps: Int = 15, val compositeMethod: Int = 0)
 @Serializable data class BackupInput(val data: String)
 @Serializable data class ProfilesView(val profiles: List<OnvifProfile>)
 @Serializable data class PresetsView(val presets: List<OnvifPreset>)
@@ -282,7 +282,7 @@ class AdminServer(private val context: AdminContext) {
     private fun configView(config: AppConfig) = ConfigView(
         config.cameras.map(::view),
         config.settings.run { ScreenInput(layout, rotationEnabled, rotationSeconds, showNames) },
-        config.settings.run { SettingsInput(language, port, autostart, maxZoom, composite, compositeWidth, compositeFps) },
+        config.settings.run { SettingsInput(language, port, autostart, maxZoom, composite, compositeWidth, compositeFps, compositeMethod) },
     )
 
     /** Formdan gelen veriyi doğrular; adrese gömülü kimlik bilgisini ayrı alanlara taşır. */
@@ -725,17 +725,18 @@ class AdminServer(private val context: AdminContext) {
             if (input.maxZoom !in 2..Zoom.MAX.toInt()) bad("max_zoom")
             if (input.compositeWidth !in COMPOSITE_WIDTHS) bad("composite_width")
             if (input.compositeFps !in COMPOSITE_FPS) bad("composite_fps")
+            if (input.compositeMethod !in 0..3) bad("composite_method")
             context.store.update {
                 it.copy(
                     settings = it.settings.copy(
                         language = input.language, port = input.port, autostart = input.autostart,
-                        maxZoom = input.maxZoom, composite = input.composite, compositeWidth = input.compositeWidth, compositeFps = input.compositeFps,
+                        maxZoom = input.maxZoom, composite = input.composite, compositeWidth = input.compositeWidth, compositeFps = input.compositeFps, compositeMethod = input.compositeMethod,
                     ),
                 )
             }
             context.log.add(
                 "Ayarlar: dil ${input.language}, port ${input.port}, açılışta başlat ${if (input.autostart) "açık" else "kapalı"}, " +
-                    "en fazla zoom ${input.maxZoom}x, ızgara birleştirme ${input.composite} (${input.compositeWidth}, ${input.compositeFps} fps)",
+                    "en fazla zoom ${input.maxZoom}x, ızgara birleştirme ${input.composite} (${input.compositeWidth}, ${input.compositeFps} fps, yöntem ${input.compositeMethod})",
             )
             // Sınır düşürüldüyse TV'deki büyütme de küçülür.
             val zoom = context.board.zoom.value

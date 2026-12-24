@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.widget.LinearLayout
 import tr.nobet.tv.core.Layouts
 import tr.nobet.tv.core.Rect
 import java.nio.ByteBuffer
@@ -26,7 +27,23 @@ import java.util.concurrent.TimeUnit
  * Kutunun donanımı aynı anda tek video katmanı gösterebildiği için böylece her kutucuk,
  * 1280x720 arayüze indirilmeden tam çözünürlükte çizilir.
  */
-class GridCompositor(context: Context, private val bufferWidth: Int, private val bufferHeight: Int) {
+class GridCompositor(
+    context: Context,
+    private val bufferWidth: Int,
+    private val bufferHeight: Int,
+    private val method: Method = Method.NORMAL,
+) {
+
+    /**
+     * Allwinner ekran donanımı birebir basılan 2560x1440 RGBA yüzeyi bozuk gösteriyor; diğerleri
+     * bunu aşmak için denenen biçimlerdir. [parts] yan yana kaç yüzey kullanıldığıdır.
+     */
+    enum class Method(val format: Int, val red: Int, val green: Int, val alpha: Int, val parts: Int, val label: String) {
+        NORMAL(PixelFormat.RGBA_8888, 8, 8, 8, 1, "tek yüzey"),
+        OPAQUE(PixelFormat.RGBX_8888, 8, 8, 0, 1, "saydamlıksız yüzey"),
+        LOW_COLOR(PixelFormat.RGB_565, 5, 6, 0, 1, "16 bit yüzey"),
+        HALVES(PixelFormat.RGBA_8888, 8, 8, 8, 2, "iki yarım yüzey"),
+    }
 
     /** Bir kamerayı alan yuva: çözücü [surface] üzerine yazar. */
     inner class Slot internal constructor() {
@@ -65,7 +82,7 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
     private var eglContext = EGL14.EGL_NO_CONTEXT
     private var config: EGLConfig? = null
     private var idle: EGLSurface = EGL14.EGL_NO_SURFACE
-    private var window: EGLSurface = EGL14.EGL_NO_SURFACE
+    private val windows = Array<EGLSurface>(method.parts) { EGL14.EGL_NO_SURFACE }
     private var program = 0
     private var scheduled = false
     private var drawnAt = 0L
@@ -81,23 +98,29 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
         position(0)
     }
 
-    val view = SurfaceView(context).apply {
-        holder.setFixedSize(bufferWidth, bufferHeight)
-        holder.setFormat(PixelFormat.RGBA_8888)
+    val view = LinearLayout(context).apply {
+        repeat(method.parts) { index ->
+            addView(surfaceView(context, index), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        }
+    }
+
+    private fun surfaceView(context: Context, index: Int) = SurfaceView(context).apply {
+        holder.setFixedSize(bufferWidth / method.parts, bufferHeight)
+        holder.setFormat(method.format)
         holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) = Unit
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
                 val surface = holder.surface
                 post {
-                    destroyWindow()
-                    window = EGL14.eglCreateWindowSurface(this@GridCompositor.display, this@GridCompositor.config, surface, intArrayOf(EGL14.EGL_NONE), 0)
+                    destroyWindow(index)
+                    windows[index] = EGL14.eglCreateWindowSurface(this@GridCompositor.display, this@GridCompositor.config, surface, intArrayOf(EGL14.EGL_NONE), 0)
                     redraw()
                 }
             }
 
             // Yüzey yok edilmeden önce çizimin bırakılması beklenir.
             override fun surfaceDestroyed(holder: SurfaceHolder) {
-                await { destroyWindow() }
+                await { destroyWindow(index) }
             }
         })
     }
@@ -130,7 +153,7 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
         await {
             slots.forEach { it.surface.release(); it.texture.release() }
             slots.clear()
-            destroyWindow()
+            windows.indices.forEach(::destroyWindow)
             if (display != EGL14.EGL_NO_DISPLAY) {
                 EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
                 EGL14.eglDestroySurface(display, idle)
@@ -163,16 +186,20 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
         val configs = arrayOfNulls<EGLConfig>(64)
         val count = IntArray(1)
         val wanted = intArrayOf(
-            EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8,
+            EGL14.EGL_RED_SIZE, method.red, EGL14.EGL_GREEN_SIZE, method.green,
+            EGL14.EGL_BLUE_SIZE, method.red, EGL14.EGL_ALPHA_SIZE, method.alpha,
             EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
             EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT or EGL14.EGL_PBUFFER_BIT, EGL14.EGL_NONE,
         )
         check(EGL14.eglChooseConfig(display, wanted, 0, configs, 0, configs.size, count, 0) && count[0] > 0)
         // "En az 8 bit" isteği 10 bitlik ayarı öne getirir; Allwinner HWC onu reddediyor (FORMAT_MISS).
         config = configs.take(count[0]).filterNotNull().first { candidate ->
-            intArrayOf(EGL14.EGL_RED_SIZE, EGL14.EGL_GREEN_SIZE, EGL14.EGL_BLUE_SIZE, EGL14.EGL_ALPHA_SIZE).all { size ->
+            listOf(
+                EGL14.EGL_RED_SIZE to method.red, EGL14.EGL_GREEN_SIZE to method.green,
+                EGL14.EGL_BLUE_SIZE to method.red, EGL14.EGL_ALPHA_SIZE to method.alpha,
+            ).all { (size, bits) ->
                 val value = IntArray(1)
-                EGL14.eglGetConfigAttrib(display, candidate, size, value, 0) && value[0] == 8
+                EGL14.eglGetConfigAttrib(display, candidate, size, value, 0) && value[0] == bits
             }
         }
         eglContext = EGL14.eglCreateContext(
@@ -213,11 +240,12 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
         return linked
     }
 
-    private fun destroyWindow() {
+    private fun destroyWindow(index: Int) {
+        val window = windows[index]
         if (window == EGL14.EGL_NO_SURFACE) return
         EGL14.eglMakeCurrent(display, idle, idle, eglContext)
         EGL14.eglDestroySurface(display, window)
-        window = EGL14.EGL_NO_SURFACE
+        windows[index] = EGL14.EGL_NO_SURFACE
     }
 
     // Dört yayının kareleri art arda gelir; hepsi tek çizimde toplanır.
@@ -235,8 +263,7 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
 
     private fun draw() {
         if (display == EGL14.EGL_NO_DISPLAY) return
-        val target = if (window != EGL14.EGL_NO_SURFACE) window else idle
-        if (!EGL14.eglMakeCurrent(display, target, target, eglContext)) return
+        if (!EGL14.eglMakeCurrent(display, idle, idle, eglContext)) return
         // Ekran yokken de kareler tüketilir; yoksa çözücü bekler.
         slots.forEach { slot ->
             if (!slot.pending) return@forEach
@@ -247,8 +274,15 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
                 slot.hasFrame = true
             }
         }
-        if (window == EGL14.EGL_NO_SURFACE) return
-        GLES20.glViewport(0, 0, bufferWidth, bufferHeight)
+        windows.forEachIndexed { index, window ->
+            if (window != EGL14.EGL_NO_SURFACE) paint(window, index * (bufferWidth / method.parts))
+        }
+    }
+
+    /** Ortak resmin [left] pikselinden başlayan parçasını [window] yüzeyine çizer. */
+    private fun paint(window: EGLSurface, left: Int) {
+        if (!EGL14.eglMakeCurrent(display, window, window, eglContext)) return
+        GLES20.glViewport(0, 0, bufferWidth / method.parts, bufferHeight)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         GLES20.glUseProgram(program)
@@ -269,7 +303,7 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
             val width = (fit.x + fit.width) * bufferWidth / designWidth - x
             val height = (fit.y + fit.height) * bufferHeight / designHeight - y
             // OpenGL'de başlangıç sol alttadır.
-            GLES20.glViewport(x, bufferHeight - y - height, width, height)
+            GLES20.glViewport(x - left, bufferHeight - y - height, width, height)
             GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, slot.textureId)
             GLES20.glUniformMatrix4fv(transform, 1, false, slot.matrix, 0)
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
