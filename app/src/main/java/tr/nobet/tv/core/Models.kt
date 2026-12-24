@@ -37,6 +37,9 @@ data class Camera(
         if (kind == StreamKind.SUB && subUrl.isNotBlank()) subUrl else mainUrl
 }
 
+/** Seçilebilen birleştirme yüzeyi genişlikleri (720p … 4K). */
+val COMPOSITE_WIDTHS = listOf(1280, 1920, 2048, 2560, 3840)
+
 @Serializable
 data class Settings(
     val layout: WallLayout = WallLayout.QUAD,
@@ -49,6 +52,8 @@ data class Settings(
     val maxZoom: Int = 3,
     /** Deneme: 4'lü ızgarayı GPU ile tek yüzeyde birleştir. */
     val composite: Boolean = false,
+    /** Birleştirilmiş yüzeyin genişliği; yükseklik 16:9 orandan bulunur. */
+    val compositeWidth: Int = 1920,
 )
 
 @Serializable

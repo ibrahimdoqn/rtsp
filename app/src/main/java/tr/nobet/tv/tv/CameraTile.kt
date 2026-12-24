@@ -30,8 +30,8 @@ data class TileSpec(
     /** null: adres geçersiz. */
     val request: StreamPlayer.Request?,
     val stream: StreamKind,
-    /** Görüntü ayrı katmana değil ortak birleştiriciye çizilir. */
-    val composite: Boolean = false,
+    /** 0 değilse görüntü ayrı katmana değil, bu genişlikteki ortak birleştiriciye çizilir. */
+    val composite: Int = 0,
 )
 
 /** Duvardaki tek kutucuk: video, ad, durum iletisi, odak çerçevesi ve yayının yaşam döngüsü. */

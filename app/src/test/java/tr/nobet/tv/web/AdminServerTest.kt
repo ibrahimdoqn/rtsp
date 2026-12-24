@@ -188,6 +188,13 @@ class AdminServerTest {
         }
     }
 
+    @Test fun gridSurfaceWidthIsStoredAndChecked() {
+        send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"composite":true,"compositeWidth":3840}""")
+        assertEquals(3840, runBlocking { store.current() }.settings.compositeWidth)
+        send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"composite":true,"compositeWidth":5000}""")
+        assertEquals(3840, runBlocking { store.current() }.settings.compositeWidth)
+    }
+
     @Test fun zoomIsClamped() {
         assertEquals(200, send("POST", "/api/zoom", """{"id":"a","z":20,"x":2,"y":-1}""").status)
         assertEquals(Zoom("a", 3f, 1f - 1f / 3f, 0f), board.zoom.value)

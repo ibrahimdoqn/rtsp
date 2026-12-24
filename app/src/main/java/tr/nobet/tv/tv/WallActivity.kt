@@ -39,7 +39,6 @@ import tr.nobet.tv.core.Rect
 import tr.nobet.tv.core.RtspAddress
 import tr.nobet.tv.core.StatusBoard
 import tr.nobet.tv.core.StreamKind
-import tr.nobet.tv.device.DeviceProfile
 import tr.nobet.tv.core.TvState
 import tr.nobet.tv.core.ViewAction
 import tr.nobet.tv.core.WallLayout
@@ -221,19 +220,23 @@ class WallActivity : Activity() {
                 val single = fullscreen != null || layout == WallLayout.SINGLE
                 val gap = if (rects.size > 1) 1 else 0
                 val r = rects[index]
-                val composite = !single && layout == WallLayout.QUAD && current.settings.composite && !compositorFailed
+                val composite = if (!single && layout == WallLayout.QUAD && current.settings.composite && !compositorFailed) {
+                    current.settings.compositeWidth
+                } else {
+                    0
+                }
                 // Birleştirmede boşluk bırakılmaz: her kutucuk tam 1280x720 olur.
-                val area = if (composite) r else Rect(r.x + gap, r.y + gap, r.width - 2 * gap, r.height - 2 * gap)
+                val area = if (composite > 0) r else Rect(r.x + gap, r.y + gap, r.width - 2 * gap, r.height - 2 * gap)
                 wanted[spec(camera, single).copy(composite = composite)] = area to camera
             }
         }
 
         // Önce artık gerekmeyen çözücüler bırakılır, sonra yenileri açılır.
         tiles.keys.filter { it !in wanted }.forEach { release(tiles.remove(it)!!) }
-        prepareCompositor(wanted.keys.any { it.composite }, width, height)
+        prepareCompositor(wanted.keys.firstOrNull { it.composite > 0 }?.composite ?: 0, width, height)
         wanted.forEach { (spec, target) ->
             val (rect, camera) = target
-            val tile = tiles[spec] ?: CameraTile(this, spec, ::publish, if (spec.composite) compositor?.acquire() else null).also {
+            val tile = tiles[spec] ?: CameraTile(this, spec, ::publish, if (spec.composite > 0) compositor?.acquire() else null).also {
                 tiles[spec] = it
                 openedAt[spec.cameraId] = SystemClock.elapsedRealtime()
                 playingSince.remove(spec.cameraId)
@@ -270,16 +273,15 @@ class WallActivity : Activity() {
     }
 
     private var compositor: GridCompositor? = null
+    private var compositorWidth = 0
     private var compositorFailed = false
 
     /** Izgara birleştirici yalnızca gerektiği sürece tutulur. */
-    private fun prepareCompositor(needed: Boolean, width: Int, height: Int) {
-        if (!needed) {
-            dropCompositor()
-            return
-        }
+    private fun prepareCompositor(bufferWidth: Int, width: Int, height: Int) {
+        if (bufferWidth != compositorWidth) dropCompositor()
+        if (bufferWidth == 0) return
         if (compositor == null) {
-            val (bufferWidth, bufferHeight) = DeviceProfile.compositeSize
+            val bufferHeight = bufferWidth * 9 / 16
             val created = GridCompositor(this, bufferWidth, bufferHeight)
             if (!created.ready) {
                 created.release()
@@ -289,6 +291,7 @@ class WallActivity : Activity() {
                 return
             }
             compositor = created
+            compositorWidth = bufferWidth
             wall.addView(created.view, 0, FrameLayout.LayoutParams(width, height))
             app.log.add("Izgara birleştirme: ${bufferWidth}x$bufferHeight tek yüzey")
         }
@@ -298,6 +301,7 @@ class WallActivity : Activity() {
     private fun dropCompositor() {
         val current = compositor ?: return
         compositor = null
+        compositorWidth = 0
         wall.removeView(current.view)
         current.release()
     }

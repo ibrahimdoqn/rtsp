@@ -18,13 +18,6 @@ object DeviceProfile {
     private val displayModeIsMisleading =
         Build.HARDWARE.startsWith("sun", ignoreCase = true)
 
-    /**
-     * Izgara birleştiricinin yüzey boyutu. Allwinner H313 ekran donanımı 2560 piksel genişliğindeki
-     * yüzeyi bozuk gösteriyor (görüntü yan yana tekrarlanıyor); 2048'in altında kalınır.
-     */
-    val compositeSize: Pair<Int, Int> =
-        if (Build.HARDWARE.startsWith("sun", ignoreCase = true)) 2048 to 1152 else 1280 to 720
-
     /** HDMI çıkışı, güvenilir değilse boş metin. */
     fun screenDescription(context: Context): String {
         if (displayModeIsMisleading) return ""
