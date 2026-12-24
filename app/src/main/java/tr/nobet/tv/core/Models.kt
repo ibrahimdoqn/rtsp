@@ -47,6 +47,8 @@ data class Settings(
     val language: String = "tr",
     val port: Int = 8080,
     val maxZoom: Int = 3,
+    /** Deneme: 4'lü ızgarayı GPU ile tek yüzeyde birleştir. */
+    val composite: Boolean = false,
 )
 
 @Serializable

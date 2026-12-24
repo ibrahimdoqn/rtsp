@@ -1,5 +1,6 @@
 package tr.nobet.tv.player
 
+import android.view.Surface
 import android.view.SurfaceView
 import tr.nobet.tv.core.LatencyProfile
 import tr.nobet.tv.core.StreamError
@@ -36,7 +37,13 @@ interface StreamPlayer {
         val droppedFrames: Int = 0,
     )
 
-    fun play(surface: SurfaceView, request: Request)
+    /** Görüntünün gideceği yer: kendi video katmanı ya da birleştiricinin yüzeyi. */
+    sealed interface Output {
+        class View(val view: SurfaceView) : Output
+        class Buffer(val surface: Surface) : Output
+    }
+
+    fun play(output: Output, request: Request)
     fun stats(): Stats
     fun release()
 }

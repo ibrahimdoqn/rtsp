@@ -30,12 +30,19 @@ data class TileSpec(
     /** null: adres geçersiz. */
     val request: StreamPlayer.Request?,
     val stream: StreamKind,
+    /** Görüntü ayrı katmana değil ortak birleştiriciye çizilir. */
+    val composite: Boolean = false,
 )
 
 /** Duvardaki tek kutucuk: video, ad, durum iletisi, odak çerçevesi ve yayının yaşam döngüsü. */
-class CameraTile(context: Context, val spec: TileSpec, private val onChanged: () -> Unit) : FrameLayout(context) {
+class CameraTile(
+    context: Context,
+    val spec: TileSpec,
+    private val onChanged: () -> Unit,
+    private val slot: GridCompositor.Slot? = null,
+) : FrameLayout(context) {
 
-    private val surface = SurfaceView(context)
+    private val surface = if (slot == null) SurfaceView(context) else null
     private val title = context.text(20f, R.color.text, bold = true)
     private val message = context.text(16f, R.color.muted)
     private val hint = context.text(13f, R.color.muted)
@@ -92,7 +99,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
         }
 
     init {
-        addView(surface)
+        surface?.let { addView(it) }
         addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(
             pill,
@@ -106,6 +113,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
     fun place(rect: Rect) {
         if (rect == area && layoutParams != null) return
         area = rect
+        slot?.place(rect)
         layoutParams = LayoutParams(rect.width, rect.height).apply {
             leftMargin = rect.x
             topMargin = rect.y
@@ -114,6 +122,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
     }
 
     private fun placeVideo() {
+        val surface = surface ?: return
         val fit = Layouts.fit(Rect(0, 0, area.width, area.height), videoWidth, videoHeight)
         // Büyütmede video yüzeyi ekrandan taşacak kadar büyütülüp kaydırılır.
         val width = (fit.width * zoom.z).roundToInt()
@@ -147,7 +156,8 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
         lastFrames = 0
         lastSampleAt = SystemClock.elapsedRealtime()
         val current = player ?: Media3StreamPlayer(context, listener).also { player = it }
-        runCatching { current.play(surface, request) }.onFailure {
+        val output = if (slot != null) StreamPlayer.Output.Buffer(slot.surface) else StreamPlayer.Output.View(surface!!)
+        runCatching { current.play(output, request) }.onFailure {
             fail(StreamError.UNSUPPORTED, it.javaClass.simpleName)
         }
     }
@@ -156,6 +166,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
         override fun onVideoSize(width: Int, height: Int) {
             videoWidth = width
             videoHeight = height
+            slot?.videoSize(width, height)
             placeVideo()
         }
 
@@ -177,6 +188,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
         supervisor.onFailure(SystemClock.elapsedRealtime(), error)
         detail = why
         player?.release()
+        slot?.clear()
         refresh()
         onChanged()
     }
@@ -200,6 +212,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
         val restart = supervisor.tick(now, stats.renderedFrames)
         if (supervisor.state == StreamState.WAITING && before != StreamState.WAITING) {
             player?.release()
+            slot?.clear()
         }
         if (restart) {
             stats = StreamPlayer.Stats()
@@ -258,5 +271,6 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
         handler.removeCallbacksAndMessages(null)
         player?.release()
         player = null
+        slot?.release()
     }
 }

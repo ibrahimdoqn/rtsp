@@ -29,7 +29,7 @@ const TEXT = {
     rotate: "Kameralar arasında sırayla gez", seconds: "Süre (saniye)", showNames: "TV'de kamera adlarını göster",
     pick: "Kameraya geç", onTv: "TV'de şu an", wall: "Duvara dön", tvHint: "Tam ekran için bir kameraya dokunun.", tvClosed: "Duvar şu an TV'de açık değil.",
     openTv: "Duvarı TV'de aç", prevPage: "Önceki", nextPage: "Sonraki", page: "Sayfa {0} / {1}", view: "Görünüm",
-    version: "Sürüm", duration: "{0} gün {1} sa", hours: "{0} sa {1} dk", minutes: "{0} dk", backupTitle: "Yedekleme", uptime: "Çalışma süresi", memory: "Uygulama belleği", freeMemory: "Boş bellek",
+    version: "Sürüm", composite: "Izgarayı birleştir (deneme)", compositeNote: "4'lü ızgarada dört görüntü GPU ile tek yüzeyde çizilir.", duration: "{0} gün {1} sa", hours: "{0} sa {1} dk", minutes: "{0} dk", backupTitle: "Yedekleme", uptime: "Çalışma süresi", memory: "Uygulama belleği", freeMemory: "Boş bellek",
     temperature: "Sıcaklık", display: "Ekran çıkışı", unknown: "Bilinmiyor",
     stream: "Yayın", reconnects: "Yeniden bağlanma", dropped: "Düşen kare", decoder: "Çözücü", software: "yazılım",
     logs: "Günlükleri indir", language: "Dil", port: "Port", autostart: "Kutu açılınca başlat",
@@ -78,7 +78,7 @@ const TEXT = {
     rotate: "Cycle through cameras", seconds: "Interval (seconds)", showNames: "Show camera names on TV",
     pick: "Jump to camera", onTv: "On the TV now", wall: "Back to wall", tvHint: "Tap a camera to show it full screen.", tvClosed: "The wall is not open on the TV.",
     openTv: "Open the wall on the TV", prevPage: "Previous", nextPage: "Next", page: "Page {0} / {1}", view: "View",
-    version: "Version", duration: "{0} d {1} h", hours: "{0} h {1} min", minutes: "{0} min", backupTitle: "Backup", uptime: "Uptime", memory: "App memory", freeMemory: "Free memory",
+    version: "Version", composite: "Combine the grid (trial)", compositeNote: "The four pictures of the 2x2 grid are drawn by the GPU on one surface.", duration: "{0} d {1} h", hours: "{0} h {1} min", minutes: "{0} min", backupTitle: "Backup", uptime: "Uptime", memory: "App memory", freeMemory: "Free memory",
     temperature: "Temperature", display: "Display output", unknown: "Unknown",
     stream: "Stream", reconnects: "Reconnects", dropped: "Dropped frames", decoder: "Decoder", software: "software",
     logs: "Download logs", language: "Language", port: "Port", autostart: "Start when the box boots",
@@ -1077,10 +1077,11 @@ function settingsView() {
   const language = el("select", { "aria-label": t("language") }, [["tr", "Türkçe"], ["en", "English"]].map(([v, n]) => el("option", { value: v, selected: v === s.language }, n)));
   const port = el("input", { id: "f-port", type: "number", inputmode: "numeric", min: "1024", max: "65535", value: String(s.port) });
   const autostart = toggle(t("autostart"), s.autostart);
+  const composite = toggle(t("composite"), s.composite);
   const limit = el("select", { "aria-label": t("maxZoom") }, [2, 3, 4, 6, 8].map((n) => el("option", { value: String(n), selected: n === maxZoom() }, n + "×")));
   const save = () => run(async () => {
     const newPort = Number(port.value);
-    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked, maxZoom: Number(limit.value) });
+    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked, maxZoom: Number(limit.value), composite: composite.checked });
     if (newPort !== s.port) {
       const url = `http://${location.hostname}:${newPort}`;
       toast(t("portMoved", url));
@@ -1091,7 +1092,7 @@ function settingsView() {
       toast(t("saved"));
     }
   });
-  [language, port, autostart, limit].forEach((input) => input.addEventListener("change", save));
+  [language, port, autostart, limit, composite].forEach((input) => input.addEventListener("change", save));
 
   const file = el("input", { type: "file", accept: "application/json,.json", hidden: true });
   file.addEventListener("change", () => run(async () => {
@@ -1115,6 +1116,7 @@ function settingsView() {
     el("div", { class: "card" },
       row(t("language"), el("label", { class: "select compact wide" }, language)),
       row(t("autostart"), autostart),
+      row(t("composite"), composite, t("compositeNote")),
       row(t("maxZoom"), el("label", { class: "select compact wide" }, limit)),
       el("div", { class: "row field inline", onclick: () => port.focus() }, el("label", { class: "k grow", for: "f-port" }, t("port")), port)),
     el("h2", {}, t("backupTitle")),

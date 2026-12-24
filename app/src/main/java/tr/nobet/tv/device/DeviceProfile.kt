@@ -18,6 +18,13 @@ object DeviceProfile {
     private val displayModeIsMisleading =
         Build.HARDWARE.startsWith("sun", ignoreCase = true)
 
+    /**
+     * Izgara birleştiricinin yüzey boyutu. Allwinner kutuda HDMI çıkışı okunamadığı için
+     * 2K panele göre seçildi; diğer cihazlarda arayüz boyutu yeterlidir.
+     */
+    val compositeSize: Pair<Int, Int> =
+        if (Build.HARDWARE.startsWith("sun", ignoreCase = true)) 2560 to 1440 else 1280 to 720
+
     /** HDMI çıkışı, güvenilir değilse boş metin. */
     fun screenDescription(context: Context): String {
         if (displayModeIsMisleading) return ""

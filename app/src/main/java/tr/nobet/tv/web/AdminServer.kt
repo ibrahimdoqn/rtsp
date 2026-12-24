@@ -168,7 +168,7 @@ data class CameraInput(
 @Serializable data class ZoomInput(val id: String, val z: Float = 1f, val x: Float = 0f, val y: Float = 0f)
 @Serializable data class ScreenInput(val layout: WallLayout, val rotationEnabled: Boolean, val rotationSeconds: Int, val showNames: Boolean)
 @Serializable data class ViewInput(val action: ViewAction, val id: String? = null)
-@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val maxZoom: Int = 3,)
+@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val maxZoom: Int = 3, val composite: Boolean = false)
 @Serializable data class BackupInput(val data: String)
 @Serializable data class ProfilesView(val profiles: List<OnvifProfile>)
 @Serializable data class PresetsView(val presets: List<OnvifPreset>)
@@ -280,7 +280,7 @@ class AdminServer(private val context: AdminContext) {
     private fun configView(config: AppConfig) = ConfigView(
         config.cameras.map(::view),
         config.settings.run { ScreenInput(layout, rotationEnabled, rotationSeconds, showNames) },
-        config.settings.run { SettingsInput(language, port, autostart, maxZoom) },
+        config.settings.run { SettingsInput(language, port, autostart, maxZoom, composite) },
     )
 
     /** Formdan gelen veriyi doğrular; adrese gömülü kimlik bilgisini ayrı alanlara taşır. */
@@ -725,13 +725,13 @@ class AdminServer(private val context: AdminContext) {
                 it.copy(
                     settings = it.settings.copy(
                         language = input.language, port = input.port, autostart = input.autostart,
-                        maxZoom = input.maxZoom,
+                        maxZoom = input.maxZoom, composite = input.composite,
                     ),
                 )
             }
             context.log.add(
                 "Ayarlar: dil ${input.language}, port ${input.port}, açılışta başlat ${if (input.autostart) "açık" else "kapalı"}, " +
-                    "en fazla zoom ${input.maxZoom}x",
+                    "en fazla zoom ${input.maxZoom}x, ızgara birleştirme ${input.composite}",
             )
             // Sınır düşürüldüyse TV'deki büyütme de küçülür.
             val zoom = context.board.zoom.value
