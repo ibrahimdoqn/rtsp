@@ -1,6 +1,7 @@
 package tr.nobet.tv.tv
 
 import android.content.Context
+import android.graphics.PixelFormat
 import android.graphics.SurfaceTexture
 import android.opengl.EGL14
 import android.opengl.EGLConfig
@@ -77,6 +78,7 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
 
     val view = SurfaceView(context).apply {
         holder.setFixedSize(bufferWidth, bufferHeight)
+        holder.setFormat(PixelFormat.RGBA_8888)
         holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) = Unit
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
@@ -153,15 +155,21 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
         display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
         val version = IntArray(2)
         check(EGL14.eglInitialize(display, version, 0, version, 1))
-        val configs = arrayOfNulls<EGLConfig>(1)
+        val configs = arrayOfNulls<EGLConfig>(64)
         val count = IntArray(1)
         val wanted = intArrayOf(
-            EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8,
+            EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8,
             EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
             EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT or EGL14.EGL_PBUFFER_BIT, EGL14.EGL_NONE,
         )
-        check(EGL14.eglChooseConfig(display, wanted, 0, configs, 0, 1, count, 0) && count[0] > 0)
-        config = configs[0]
+        check(EGL14.eglChooseConfig(display, wanted, 0, configs, 0, configs.size, count, 0) && count[0] > 0)
+        // "En az 8 bit" isteği 10 bitlik ayarı öne getirir; Allwinner HWC onu reddediyor (FORMAT_MISS).
+        config = configs.take(count[0]).filterNotNull().first { candidate ->
+            intArrayOf(EGL14.EGL_RED_SIZE, EGL14.EGL_GREEN_SIZE, EGL14.EGL_BLUE_SIZE, EGL14.EGL_ALPHA_SIZE).all { size ->
+                val value = IntArray(1)
+                EGL14.eglGetConfigAttrib(display, candidate, size, value, 0) && value[0] == 8
+            }
+        }
         eglContext = EGL14.eglCreateContext(
             display, config, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE), 0,
         )
