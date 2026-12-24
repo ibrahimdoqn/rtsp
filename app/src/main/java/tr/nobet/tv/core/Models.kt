@@ -38,7 +38,7 @@ data class Camera(
 }
 
 /** Seçilebilen birleştirme yüzeyi genişlikleri (720p … 4K). */
-val COMPOSITE_WIDTHS = listOf(1280, 1920, 2544, 2560, 3840)
+val COMPOSITE_WIDTHS = listOf(1280, 1920, 2560, 3840)
 
 /** Seçilebilen çizim sıklığı sınırları (kare/sn). */
 val COMPOSITE_FPS = listOf(15, 20, 25, 30, 60)

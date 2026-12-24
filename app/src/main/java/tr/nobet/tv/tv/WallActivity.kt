@@ -222,7 +222,8 @@ class WallActivity : Activity() {
                 val r = rects[index]
                 val composite = if (!single && layout == WallLayout.QUAD && current.settings.composite && !compositorFailed) {
                     // Genişlik ve yüzey türü tek anahtarda: biri değişince kutucuklar yeni yüzeye bağlanır.
-                    current.settings.compositeWidth * 10 + current.settings.compositeMethod.coerceIn(0, 1)
+                    // Eski sürümdeki 2544 seçimi artık listede yok; 2560 sayılır.
+                    current.settings.compositeWidth.let { if (it == 2544) 2560 else it } * 10 + current.settings.compositeMethod.coerceIn(0, 1)
                 } else {
                     0
                 }

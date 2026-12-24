@@ -1078,8 +1078,8 @@ function settingsView() {
   const port = el("input", { id: "f-port", type: "number", inputmode: "numeric", min: "1024", max: "65535", value: String(s.port) });
   const autostart = toggle(t("autostart"), s.autostart);
   const composite = toggle(t("composite"), s.composite);
-  const sizes = [[1280, "720p"], [1920, "1080p"], [2544, "1431p"], [2560, "1440p"], [3840, "2160p (4K)"]];
-  const gridSize = el("select", { "aria-label": t("gridSize") }, sizes.map(([v, n]) => el("option", { value: String(v), selected: v === (s.compositeWidth || 1920) }, n)));
+  const sizes = [[1280, "720p"], [1920, "1080p"], [2560, "1440p"], [3840, "2160p (4K)"]];
+  const gridSize = el("select", { "aria-label": t("gridSize") }, sizes.map(([v, n]) => el("option", { value: String(v), selected: v === (s.compositeWidth === 2544 ? 2560 : s.compositeWidth || 1920) }, n)));
   const gridFps = el("select", { "aria-label": t("gridFps") }, [60, 30, 25, 20, 15].map((v) =>
     el("option", { value: String(v), selected: v === (s.compositeFps ?? 15) }, `${v} fps`)));
   const gridMethod = el("select", { "aria-label": t("gridMethod") }, TEXT[lang].gridMethods.map((n, v) =>
