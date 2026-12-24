@@ -51,7 +51,8 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.10.0: kutuda 4 yayında ekran gidiyor, 2 yayında çiziyor (kullanıcı) | kaldı |
 | 1.10.1: çizim saniyede 15 ile sınırlandı (derleme, birim testleri) | kutuda ölçülecek |
 | 1.10.1: kutuda 2560x1440 yüzey bozuk görünüyor (kullanıcı fotoğrafı) | kaldı |
-| 1.10.2: yüzey 1920x1080 (derleme, birim testleri) | kutuda ölçülecek |
+| 1.10.2: yüzey 1920x1080, kutuda 4'lü ızgara tek katman, HWC_LAYER, ekrana 2560x1440 (kullanıcı ölçtü) | geçti |
+| 1.10.2: uzun süreli sıcaklık ve akıcılık | ölçülecek |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
