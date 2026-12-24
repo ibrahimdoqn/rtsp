@@ -15,7 +15,7 @@ $web = "http://${Kutu}:8080"
 & $adb connect $seri | Out-Host
 
 $ayar = (Invoke-RestMethod "$web/api/config").settings
-if (-not $ayar.composite) { throw "Önce Ayarlar'dan 'Izgarayı birleştir' açık olmalı." }
+if (-not $ayar.composite) { throw "Önce Ayarlar'dan 'Izgara GPU Çizimi' açık olmalı." }
 function Ayarla([int]$genislik) {
   $yeni = $ayar.PSObject.Copy(); $yeni.compositeWidth = $genislik
   Invoke-RestMethod "$web/api/settings" -Method Put -Headers @{ "X-Nobet" = "1" } -ContentType "application/json" -Body ($yeni | ConvertTo-Json) | Out-Null
