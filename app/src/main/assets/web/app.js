@@ -173,6 +173,15 @@ async function reload() {
   render();
 }
 
+// Logo ana sayfaya (TV sekmesi) döner; TV'deki görünümü değiştirmez.
+document.getElementById("home").addEventListener("click", () => {
+  tab = "tv";
+  live.claim();
+  render();
+  updateLive();
+  window.scrollTo(0, 0);
+});
+
 function render() {
   liveUpdaters = [];
   const tabs = document.getElementById("tabs");

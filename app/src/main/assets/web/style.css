@@ -228,3 +228,12 @@ input[type=text],input[type=password],input[type=number],input[type=url],input:n
 .map .cell:hover,.map .cell:focus-visible{border-color:var(--accent)}
 .stage .overlay{background:rgba(245,245,247,.94);color:#1d1d1f}
 .btn.back{background:rgba(255,255,255,.92);color:#1d1d1f;border-color:#d2d2d8}
+
+/* logo: ana sayfa tuşu */
+.brand{font:inherit;font-weight:700;font-size:20px;letter-spacing:-.3px;color:var(--key-text);cursor:pointer;gap:10px;padding:6px 16px 6px 7px;justify-self:start;border:1px solid var(--key-line);border-radius:15px;background:linear-gradient(var(--key-top),var(--key-bot));box-shadow:0 3px 0 var(--key-edge),inset 0 1px 0 var(--hi);margin-bottom:3px;text-shadow:0 1px 0 #fff}
+.brand img{display:block;border-radius:9px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.brand:active{transform:translateY(3px);box-shadow:inset 0 2px 5px rgba(0,0,0,.2)}
+@media (max-width:520px){.brand{font-size:18px;padding:4px 13px 4px 5px}.brand img{width:32px;height:32px}}
+/* pencerede kaydırma çubuğu görünmez; kaydırma çalışır */
+dialog,dialog form{scrollbar-width:none}
+dialog::-webkit-scrollbar,dialog form::-webkit-scrollbar{display:none}

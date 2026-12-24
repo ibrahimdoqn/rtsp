@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.4.0)
+# Test raporu (sürüm 1.4.1)
 
 **Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
@@ -37,6 +37,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.3.1: ONVIF bilgileri kamera başına (sahte ONVIF aygıtı ve emülatör) | geçti |
 | 1.3.2: web arayüzü hizalama; telefon ve bilgisayar boyutunda 40 işlev (sahte kutuyla, tarayıcıda) | geçti |
 | 1.4.0: yeni tuş tasarımı (40 işlev, telefon ve bilgisayar boyutu) ve yeni logo (emülatör) | geçti |
+| 1.4.1: logo ana sayfa tuşu, pencerede kaydırma çubuğu gizli (tarayıcıda) | geçti |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
