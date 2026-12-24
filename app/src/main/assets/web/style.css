@@ -208,8 +208,8 @@ input[type=text],input[type=password],input[type=number],input[type=url],input:n
 .arrow{border-color:var(--key-text)}
 .knob,.pad-wheel.active .knob{background:linear-gradient(#2f9bff,#0a6fe0);box-shadow:0 4px 0 var(--key-edge),inset 0 1px 0 rgba(255,255,255,.3)}
 .snap{box-shadow:0 0 0 0}
-[role=radiogroup]>button[role=radio]{border:1px solid var(--key-line)!important;border-radius:14px!important;background:linear-gradient(var(--key-top),var(--key-bot))!important;box-shadow:0 3px 0 var(--key-edge),inset 0 1px 0 var(--hi)}
-[role=radiogroup]>button[role=radio][aria-checked=true]{border-color:#3ea2ff!important;box-shadow:0 0 0 2px #0a84ff,0 3px 0 2px #075bb8;transform:translateY(1px)}
+.picker>button[role=radio]{border:1px solid var(--key-line)!important;border-radius:14px!important;background:linear-gradient(var(--key-top),var(--key-bot))!important;box-shadow:0 3px 0 var(--key-edge),inset 0 1px 0 var(--hi)}
+.picker>button[role=radio][aria-checked=true]{border-color:#3ea2ff!important;box-shadow:0 0 0 2px #0a84ff,0 3px 0 2px #075bb8;transform:translateY(1px)}
 .map .cell{border:1px solid #47474c;border-radius:12px;background:linear-gradient(#2b303b,#1c2029);box-shadow:0 3px 0 #0b0b0c,inset 0 1px 0 rgba(255,255,255,.12)}
 .map .cell:active{transform:translateY(3px);box-shadow:none}
 .map .cell.bad{border-color:var(--bad);background:linear-gradient(#3a1d1f,#2a1719)}
@@ -240,9 +240,28 @@ dialog::-webkit-scrollbar,dialog form::-webkit-scrollbar{display:none}
 /* mavi tuşlar: iOS 6 parlaklığı, altında gri değil koyu mavi kenar */
 .btn.fill,.dh button[type=submit],.seg button[aria-selected=true]{background:linear-gradient(#6fb0f8,#3a8cee 50%,#1c73e0 51%,#1a6ad2);border:1px solid #1560bd;color:#fff;box-shadow:0 3px 0 #0f4f9e,inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 -1px 0 rgba(0,0,0,.3)}
 .btn.fill:active:not(:disabled),.dh button[type=submit]:active{transform:translateY(3px);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
-.stage.plain{touch-action:auto;cursor:default}
 /* bildirim altındaki tuşu engellemesin; içindeki "Geri al" basılır */
 #toast{pointer-events:none}#toast button{pointer-events:auto}
 /* durum: ağ kartları ile bağlantı satırları arası */
 .stats+.card{margin-top:12px}
 .stat span{display:block}.stat b.long{font-size:18px;white-space:normal}
+/* PTZ: kumanda düzeni */
+.ptz{display:flex;flex-direction:column;gap:14px}
+.ptz>*{width:100%;max-width:440px;margin:0 auto}
+.ptz-title{font-weight:700}
+.ptz>.s{margin-bottom:-8px;margin-top:4px}
+.ptz-mid{display:flex;align-items:center;justify-content:space-around;gap:16px;padding:6px 0 8px}
+.ptz-mid .pad-wheel{width:min(236px,68vw);height:min(236px,68vw)}
+.ptz-mid .knob{left:30%;top:30%;width:40%;height:40%}
+.ptz-mid .arrow.up{top:8%}.ptz-mid .arrow.down{bottom:8%}.ptz-mid .arrow.left{left:8%}.ptz-mid .arrow.right{right:8%}
+.rocker{width:64px;flex:none;display:flex;flex-direction:column;align-items:center;border-radius:32px;border:1px solid var(--key-line);background:linear-gradient(90deg,var(--key-top),var(--key-bot));box-shadow:0 5px 0 var(--key-edge),0 8px 16px rgba(0,0,0,.12)}
+.rocker .btn.hold{flex:none;width:100%;height:86px;margin:0;border:0;background:none;box-shadow:none;border-radius:32px}
+.rocker .btn.hold:active{transform:none;background:var(--well);color:var(--text);box-shadow:none}
+.rocker .btn .ic{width:26px!important;height:26px!important}
+.rocker span{font-size:10px;font-weight:800;color:var(--sub);border-block:1px solid var(--key-line);width:70%;text-align:center;padding:5px 0}
+.speed{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--well);box-shadow:inset 0 2px 5px rgba(0,0,0,.18)}
+.speed button{flex:1;font:inherit;font-weight:700;font-size:13px;min-height:38px;border:1px solid transparent;border-radius:11px;background:none;color:var(--text);cursor:pointer}
+.speed button[aria-checked=true]{background:linear-gradient(#6fb0f8,#3a8cee 50%,#1c73e0 51%,#1a6ad2);border-color:#1560bd;color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.3);box-shadow:0 2px 0 #0f4f9e}
+.ptz .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:0}
+.ptz .chips .btn{min-width:0;min-height:46px;padding:6px;overflow:hidden;text-overflow:ellipsis}
+.ptz .chips>span{grid-column:1/-1}

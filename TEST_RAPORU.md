@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.6.0)
+# Test raporu (sürüm 1.7.0)
 
 **Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
@@ -42,6 +42,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.4.3: PTZ hız ayarı ve dijital zoom kaldırıldı, düz logo; 36 işlev (sahte kutuyla, tarayıcıda) | geçti |
 | 1.5.0: PTZ ve zoom anahtarları (birim testi ve tarayıcı) | geçti |
 | 1.6.0: Durum sayfasında ağ ve işlemci bilgileri (emülatör; Wi-Fi sinyali ve çekirdek hızı emülatörde yok) | geçti |
+| 1.7.0: yeni PTZ paneli, PTZ anahtarları kaldırıldı; 38 işlev (sahte kutuyla, tarayıcıda) | geçti |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |

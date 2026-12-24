@@ -47,11 +47,6 @@ data class Settings(
     val language: String = "tr",
     val port: Int = 8080,
     val maxZoom: Int = 3,
-    /** Web arayüzündeki PTZ ve zoom özellikleri; Ayarlar'dan açılıp kapatılır. */
-    val opticalZoom: Boolean = true,
-    val presets: Boolean = true,
-    val ptzSpeed: Boolean = false,
-    val digitalZoom: Boolean = false,
 )
 
 @Serializable

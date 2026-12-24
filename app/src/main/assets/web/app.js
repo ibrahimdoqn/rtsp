@@ -2,8 +2,8 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", network: "Ağ", download2: "Anlık indirme", upload2: "Anlık yükleme", rxTotal: "Toplam gelen", txTotal: "Toplam giden", appShare: "Nöbet: {0}", connection: "Bağlantı", wifi: "Wi-Fi", ethernet: "Kablolu", otherNet: "Diğer", noNet: "Bağlantı yok", signal: "Wi-Fi sinyali", good: "iyi", fair: "orta", weak: "zayıf", linkSpeed: "Bağlantı hızı", ipAddress: "IP adresi", processor: "İşlemci", cpuTotal: "Toplam kullanım", cpuApp: "Nöbet kullanımı", cpuClock: "Çekirdek hızları", bootTime: "Kutunun açık kalma süresi", storage: "Boş depolama", sinceBoot: "Toplamlar kutu açıldığından beri sayılır.", ptzSettings: "PTZ ve zoom", optZoomSet: "Optik zoom tuşları", presetsSet: "Kayıtlı konumlar", speedSet: "Hız ayarı", digitalSet: "Dijital zoom", digitalNote: "Görüntüyü büyütür; yaklaştıkça netlik azalır.", presets: "Kayıtlı konumlar", savePreset: "Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", savedProfile: "Kayıtlı ({0})", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir.", tapZoom: "Açmak için dokunun", pickOne: "Bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
-    zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomNear: "Yakınlaş", zoomFar: "Uzaklaş", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
+    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", slow: "Yavaş", medium: "Orta", fast: "Hızlı", network: "Ağ", download2: "Anlık indirme", upload2: "Anlık yükleme", rxTotal: "Toplam gelen", txTotal: "Toplam giden", appShare: "Nöbet: {0}", connection: "Bağlantı", wifi: "Wi-Fi", ethernet: "Kablolu", otherNet: "Diğer", noNet: "Bağlantı yok", signal: "Wi-Fi sinyali", good: "iyi", fair: "orta", weak: "zayıf", linkSpeed: "Bağlantı hızı", ipAddress: "IP adresi", processor: "İşlemci", cpuTotal: "Toplam kullanım", cpuApp: "Nöbet kullanımı", cpuClock: "Çekirdek hızları", bootTime: "Kutunun açık kalma süresi", storage: "Boş depolama", sinceBoot: "Toplamlar kutu açıldığından beri sayılır.", presets: "Kayıtlı konumlar", savePreset: "Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", savedProfile: "Kayıtlı ({0})", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir.", tapZoom: "Açmak için dokunun", pickOne: "Bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
     zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
     liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
     liveUnsupported: "Bu tarayıcı bu yayını oynatamıyor.",
@@ -51,8 +51,8 @@ const TEXT = {
     },
   },
   en: {
-    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", network: "Network", download2: "Download now", upload2: "Upload now", rxTotal: "Total received", txTotal: "Total sent", appShare: "Nöbet: {0}", connection: "Connection", wifi: "Wi-Fi", ethernet: "Wired", otherNet: "Other", noNet: "No connection", signal: "Wi-Fi signal", good: "good", fair: "fair", weak: "weak", linkSpeed: "Link speed", ipAddress: "IP address", processor: "Processor", cpuTotal: "Total usage", cpuApp: "Nöbet usage", cpuClock: "Core speeds", bootTime: "Box uptime", storage: "Free storage", sinceBoot: "Totals are counted since the box started.", ptzSettings: "PTZ and zoom", optZoomSet: "Optical zoom buttons", presetsSet: "Saved positions", speedSet: "Speed control", digitalSet: "Digital zoom", digitalNote: "Magnifies the picture; sharpness drops as you zoom in.", presets: "Saved positions", savePreset: "Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", savedProfile: "Saved ({0})", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen.", tapZoom: "Tap to open", pickOne: "Pick a camera.", tvOn: "TV connected", tvOff: "TV closed",
-    zoomArea: "Zoom area", zoomIn: "Zoom in", zoomNear: "Zoom in", zoomFar: "Zoom out", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
+    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", slow: "Slow", medium: "Medium", fast: "Fast", network: "Network", download2: "Download now", upload2: "Upload now", rxTotal: "Total received", txTotal: "Total sent", appShare: "Nöbet: {0}", connection: "Connection", wifi: "Wi-Fi", ethernet: "Wired", otherNet: "Other", noNet: "No connection", signal: "Wi-Fi signal", good: "good", fair: "fair", weak: "weak", linkSpeed: "Link speed", ipAddress: "IP address", processor: "Processor", cpuTotal: "Total usage", cpuApp: "Nöbet usage", cpuClock: "Core speeds", bootTime: "Box uptime", storage: "Free storage", sinceBoot: "Totals are counted since the box started.", presets: "Saved positions", savePreset: "Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", savedProfile: "Saved ({0})", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen.", tapZoom: "Tap to open", pickOne: "Pick a camera.", tvOn: "TV connected", tvOff: "TV closed",
+    zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
     zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
     liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveFailed: "No live preview, retrying.",
     liveUnsupported: "This browser cannot play this stream.",
@@ -621,10 +621,15 @@ const ptz = (() => {
 
 /** Kamera çevirme paneli. [camera] seçili kameranın kimliğini verir. */
 function ptzPanel(camera) {
-  const speed = el("input", { type: "range", min: "10", max: "100", value: localStorage.getItem("ptzSpeed") || "50", "aria-label": t("speed") });
-  speed.addEventListener("change", () => localStorage.setItem("ptzSpeed", speed.value));
-  // Hız ayarı kapalıysa kamera tam hızla döner.
-  const rate = () => config.settings.ptzSpeed ? Number(speed.value) / 100 : 1;
+  const steps = [["slow", 0.3], ["medium", 0.6], ["fast", 1]];
+  let chosen = steps.find(([name]) => name === localStorage.getItem("ptzStep")) || steps[2];
+  const speed = el("div", { class: "speed", role: "radiogroup", "aria-label": t("speed") }, steps.map((step) =>
+    el("button", { type: "button", role: "radio", "aria-checked": String(step === chosen), onclick: (e) => {
+      chosen = step;
+      localStorage.setItem("ptzStep", step[0]);
+      for (const other of speed.children) other.setAttribute("aria-checked", String(other === e.currentTarget));
+    } }, t(step[0]))));
+  const rate = () => chosen[1];
   const knob = el("div", { class: "knob", "aria-hidden": "true" });
   const pad = el("div", { class: "pad-wheel", tabindex: "0", role: "application", "aria-label": t("ptzPad"), title: t("ptzPad") },
     ["up", "right", "down", "left"].map((d) => el("span", { class: "arrow " + d, "aria-hidden": "true" })), knob);
@@ -674,7 +679,6 @@ function ptzPanel(camera) {
   const chips = el("div", { class: "chips" });
   let loadedFor = null;
   const load = async (id) => {
-    if (!config.settings.presets) return;
     chips.replaceChildren();
     let list = [];
     try { list = (await api("GET", `ptz/${id}/presets`)).presets; } catch (e) { if (e.text) toast(e.text); }
@@ -685,17 +689,17 @@ function ptzPanel(camera) {
       keyed(button("", () => {
         const name = prompt(t("presetName"));
         if (name && name.trim()) run(async () => { await api("POST", `ptz/${id}/preset/save`, { name }); toast(t("saved")); await load(id); });
-      }, "sm add"), "pin", t("savePreset")));
+      }, "sm add", { "aria-label": t("savePreset"), title: t("savePreset") }), "pin", t("save")));
   };
 
+  const zoomKey = (direction, name, symbol) => keyed(hold("", direction, name), symbol, "");
   const node = el("div", { class: "card pad ptz" },
     el("div", { class: "ptz-title" }, t("ptz")),
-    el("div", { class: "ptz-body" }, pad,
-      el("div", { class: "ptz-side" },
-        config.settings.opticalZoom && el("div", { class: "s" }, t("opticalZoom")),
-        config.settings.opticalZoom && el("div", { class: "holds" }, keyed(hold("", -1, `${t("opticalZoom")} −`), "minus", t("zoomFar")), keyed(hold("", 1, `${t("opticalZoom")} +`), "plus", t("zoomNear"))),
-        config.settings.ptzSpeed && el("div", { class: "s" }, t("speed")), config.settings.ptzSpeed && speed)),
-    config.settings.presets && el("div", { class: "s" }, t("presets")), config.settings.presets && chips);
+    el("div", { class: "ptz-mid" }, pad,
+      el("div", { class: "rocker", role: "group", "aria-label": t("opticalZoom") },
+        zoomKey(1, `${t("opticalZoom")} +`, "plus"), el("span", {}, "ZOOM"), zoomKey(-1, `${t("opticalZoom")} −`, "minus"))),
+    el("div", { class: "s" }, t("speed")), speed,
+    el("div", { class: "s" }, t("presets")), chips);
   node.hidden = true;
   return {
     node,
@@ -711,7 +715,6 @@ function ptzPanel(camera) {
 
 function tvView() {
   const s = config.screen;
-  const digital = !!config.settings.digitalZoom;
   const enabled = config.cameras.filter((c) => c.enabled);
   let shown = null; // TV'nin tek başına gösterdiği kameranın kimliği
   let z = 1, x = 0, y = 0, touched = 0, sendTimer = null, liveState = live.state;
@@ -735,7 +738,7 @@ function tvView() {
   back.hidden = true;
   map.hidden = true;
   frame.hidden = true;
-  const stage = el("div", digital ? { class: "stage", tabindex: "0", "aria-label": t("zoomArea") } : { class: "stage plain" }, live.video, map, overlay, frame, badge, back);
+  const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") }, live.video, map, overlay, frame, badge, back);
   const out = keyed(button("", () => zoomAt(z / 1.4), "round only", { "aria-label": t("zoomOut") }), "minus");
   const into = keyed(button("", () => zoomAt(z * 1.4), "round only", { "aria-label": t("zoomIn") }), "plus");
   const range = el("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Zoom" });
@@ -761,7 +764,7 @@ function tvView() {
   function draw() {
     x = clamp(x, 0, 1 - 1 / z);
     y = clamp(y, 0, 1 - 1 / z);
-    const on = digital && !!shown && z > 1.001;
+    const on = !!shown && z > 1.001;
     frame.hidden = !on;
     Object.assign(frame.style, { left: x * 100 + "%", top: y * 100 + "%", width: 100 / z + "%", height: 100 / z + "%" });
     value.textContent = Math.round(z * 10) / 10 + "×";
@@ -806,9 +809,7 @@ function tvView() {
     const r = stage.getBoundingClientRect();
     return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   };
-  // Ekran güncellemesi de bakar; dijital zoom kapalıyken boş kalır.
   const pointers = new Map();
-  if (digital) {
   stage.addEventListener("wheel", (e) => {
     if (!shown) return;
     e.preventDefault();
@@ -860,7 +861,6 @@ function tvView() {
     else return;
     e.preventDefault();
   });
-  }
   zbar.append(out, range, into, value, reset);
   range.addEventListener("input", () => zoomAt(Math.pow(maxZoom(), range.value / 100)));
 
@@ -929,11 +929,10 @@ function tvView() {
       cell.lastChild.textContent = bad ? errorText(state.error) : t(state?.state === "CONNECTING" ? "CONNECTING" : "tapZoom");
     });
     map.hidden = !mapped;
-    zbar.hidden = !digital || mapped;
+    zbar.hidden = mapped;
     back.hidden = !shown || layoutNow === "SINGLE";
     if (!shown) stage.style.aspectRatio = "";
-    hint.textContent = mapped ? t("mapHint") : digital ? t(matchMedia("(pointer: coarse)").matches ? "zoomHintTouch" : "zoomHint") : "";
-    hint.hidden = !hint.textContent;
+    hint.textContent = t(mapped ? "mapHint" : matchMedia("(pointer: coarse)").matches ? "zoomHintTouch" : "zoomHint");
 
     const paging = mapped && on && enabled.length > SLOTS[layoutNow];
     prev.disabled = next.disabled = mapped ? !paging : enabled.length < 2;
@@ -1069,11 +1068,9 @@ function settingsView() {
   const port = el("input", { id: "f-port", type: "number", inputmode: "numeric", min: "1024", max: "65535", value: String(s.port) });
   const autostart = toggle(t("autostart"), s.autostart);
   const limit = el("select", { "aria-label": t("maxZoom") }, [2, 3, 4, 6, 8].map((n) => el("option", { value: String(n), selected: n === maxZoom() }, n + "×")));
-  const flags = { opticalZoom: "optZoomSet", presets: "presetsSet", ptzSpeed: "speedSet", digitalZoom: "digitalSet" };
-  const switches = Object.fromEntries(Object.entries(flags).map(([key, label]) => [key, toggle(t(label), config.settings[key])]));
   const save = () => run(async () => {
     const newPort = Number(port.value);
-    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked, maxZoom: Number(limit.value), ...Object.fromEntries(Object.entries(switches).map(([key, input]) => [key, input.checked])) });
+    await api("PUT", "settings", { language: language.value, port: newPort, autostart: autostart.checked, maxZoom: Number(limit.value) });
     if (newPort !== s.port) {
       const url = `http://${location.hostname}:${newPort}`;
       toast(t("portMoved", url));
@@ -1084,7 +1081,7 @@ function settingsView() {
       toast(t("saved"));
     }
   });
-  [language, port, autostart, limit, ...Object.values(switches)].forEach((input) => input.addEventListener("change", save));
+  [language, port, autostart, limit].forEach((input) => input.addEventListener("change", save));
 
   const file = el("input", { type: "file", accept: "application/json,.json", hidden: true });
   file.addEventListener("change", () => run(async () => {
@@ -1108,14 +1105,8 @@ function settingsView() {
     el("div", { class: "card" },
       row(t("language"), el("label", { class: "select compact wide" }, language)),
       row(t("autostart"), autostart),
+      row(t("maxZoom"), el("label", { class: "select compact wide" }, limit)),
       el("div", { class: "row field inline", onclick: () => port.focus() }, el("label", { class: "k grow", for: "f-port" }, t("port")), port)),
-    el("h2", {}, t("ptzSettings")),
-    el("div", { class: "card" },
-      row(t("optZoomSet"), switches.opticalZoom),
-      row(t("presetsSet"), switches.presets),
-      row(t("speedSet"), switches.ptzSpeed),
-      row(t("digitalSet"), switches.digitalZoom, t("digitalNote")),
-      config.settings.digitalZoom && row(t("maxZoom"), el("label", { class: "select compact wide" }, limit))),
     el("h2", {}, t("backupTitle")),
     el("div", { class: "card" },
       row(t("backup"), tiledWide("download", t("download"), download), t("backupNote")),
