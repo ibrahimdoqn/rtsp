@@ -188,6 +188,15 @@ class AdminServerTest {
         }
     }
 
+    @Test fun featureSwitchesAreStoredAndCloseDigitalZoom() {
+        fun settings() = config()["settings"].toString()
+        assertTrue(settings(), "\"opticalZoom\":true" in settings() && "\"digitalZoom\":false" in settings())
+        val body = """{"language":"tr","port":8080,"autostart":true,"maxZoom":4,"opticalZoom":false,""" +
+            """"presets":false,"ptzSpeed":true,"digitalZoom":true}"""
+        assertEquals(200, send("PUT", "/api/settings", body).status)
+        assertTrue(settings(), "\"opticalZoom\":false" in settings() && "\"ptzSpeed\":true" in settings())
+    }
+
     @Test fun zoomIsClamped() {
         assertEquals(200, send("POST", "/api/zoom", """{"id":"a","z":20,"x":2,"y":-1}""").status)
         assertEquals(Zoom("a", 3f, 1f - 1f / 3f, 0f), board.zoom.value)

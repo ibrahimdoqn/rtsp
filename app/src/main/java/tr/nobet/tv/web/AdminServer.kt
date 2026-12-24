@@ -150,7 +150,9 @@ data class CameraInput(
 @Serializable data class ZoomInput(val id: String, val z: Float = 1f, val x: Float = 0f, val y: Float = 0f)
 @Serializable data class ScreenInput(val layout: WallLayout, val rotationEnabled: Boolean, val rotationSeconds: Int, val showNames: Boolean)
 @Serializable data class ViewInput(val action: ViewAction, val id: String? = null)
-@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val maxZoom: Int = 3)
+@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val maxZoom: Int = 3,
+    val opticalZoom: Boolean = true, val presets: Boolean = true, val ptzSpeed: Boolean = false, val digitalZoom: Boolean = false,
+)
 @Serializable data class BackupInput(val data: String)
 @Serializable data class ProfilesView(val profiles: List<OnvifProfile>)
 @Serializable data class PresetsView(val presets: List<OnvifPreset>)
@@ -262,7 +264,7 @@ class AdminServer(private val context: AdminContext) {
     private fun configView(config: AppConfig) = ConfigView(
         config.cameras.map(::view),
         config.settings.run { ScreenInput(layout, rotationEnabled, rotationSeconds, showNames) },
-        config.settings.run { SettingsInput(language, port, autostart, maxZoom) },
+        config.settings.run { SettingsInput(language, port, autostart, maxZoom, opticalZoom, presets, ptzSpeed, digitalZoom) },
     )
 
     /** Formdan gelen veriyi doğrular; adrese gömülü kimlik bilgisini ayrı alanlara taşır. */
@@ -708,16 +710,21 @@ class AdminServer(private val context: AdminContext) {
                     settings = it.settings.copy(
                         language = input.language, port = input.port, autostart = input.autostart,
                         maxZoom = input.maxZoom,
+                        opticalZoom = input.opticalZoom, presets = input.presets,
+                        ptzSpeed = input.ptzSpeed, digitalZoom = input.digitalZoom,
                     ),
                 )
             }
             context.log.add(
                 "Ayarlar: dil ${input.language}, port ${input.port}, açılışta başlat ${if (input.autostart) "açık" else "kapalı"}, " +
-                    "en fazla zoom ${input.maxZoom}x",
+                    "en fazla zoom ${input.maxZoom}x, optik zoom ${input.opticalZoom}, konumlar ${input.presets}, " +
+                    "hız ayarı ${input.ptzSpeed}, dijital zoom ${input.digitalZoom}",
             )
             // Sınır düşürüldüyse TV'deki büyütme de küçülür.
             val zoom = context.board.zoom.value
-            context.board.zoom.value = Zoom.of(zoom.id, zoom.z, zoom.x, zoom.y, input.maxZoom.toFloat())
+            // Dijital zoom kapatıldıysa TV tam görüntüye döner.
+            val limit = if (input.digitalZoom) input.maxZoom.toFloat() else 1f
+            context.board.zoom.value = Zoom.of(zoom.id, zoom.z, zoom.x, zoom.y, limit)
             call.done()
         }
         post("/api/backup") {

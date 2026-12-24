@@ -240,6 +240,6 @@ dialog::-webkit-scrollbar,dialog form::-webkit-scrollbar{display:none}
 /* mavi tuşlar: iOS 6 parlaklığı, altında gri değil koyu mavi kenar */
 .btn.fill,.dh button[type=submit],.seg button[aria-selected=true]{background:linear-gradient(#6fb0f8,#3a8cee 50%,#1c73e0 51%,#1a6ad2);border:1px solid #1560bd;color:#fff;box-shadow:0 3px 0 #0f4f9e,inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 -1px 0 rgba(0,0,0,.3)}
 .btn.fill:active:not(:disabled),.dh button[type=submit]:active{transform:translateY(3px);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
-.stage{touch-action:auto;cursor:default}
+.stage.plain{touch-action:auto;cursor:default}
 /* bildirim altındaki tuşu engellemesin; içindeki "Geri al" basılır */
 #toast{pointer-events:none}#toast button{pointer-events:auto}
