@@ -24,6 +24,11 @@ data class Camera(
     val enabled: Boolean = true,
     val gridStream: StreamKind = StreamKind.SUB,
     val fullStream: StreamKind = StreamKind.MAIN,
+    /** Bu kameranın ONVIF aygıtı (görüntü adresinden bağımsız). Boş adres: PTZ yok. */
+    val onvifHost: String = "",
+    val onvifPort: Int = 80,
+    val onvifUser: String = "",
+    val onvifPasswordEnc: String = "",
     /** ONVIF profil kimliği; boşsa bu kamerada PTZ yok. */
     val ptzProfile: String = "",
 ) {
@@ -42,11 +47,6 @@ data class Settings(
     val language: String = "tr",
     val port: Int = 8080,
     val maxZoom: Int = 3,
-    /** PTZ komutlarının gittiği ONVIF aygıtı (kamera adresinden bağımsız). Boş adres: PTZ kapalı. */
-    val onvifHost: String = "",
-    val onvifPort: Int = 80,
-    val onvifUser: String = "",
-    val onvifPasswordEnc: String = "",
 )
 
 @Serializable

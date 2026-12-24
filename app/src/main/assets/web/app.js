@@ -2,7 +2,7 @@
 
 const TEXT = {
   tr: {
-    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", presets: "Kayıtlı konumlar", savePreset: "+ Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "IP adresi", onvifNote: "PTZ komutları bu adrese gider. Kameranın görüntü adresinden farklı olabilir.", connectSave: "Bağlan ve kaydet", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", mapping: "Kamera eşleştirme", mappingNote: "Her kameraya kendi ONVIF profilini seçin; yanlış seçilirse başka kamera döner.", noPtz: "PTZ yok", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
+    allCameras: "Tüm kameralar", ptz: "Kamerayı çevir", ptzPad: "Yön tekerleği: basılı tutup sürükleyin; klavyede ok tuşları", opticalZoom: "Optik zoom", speed: "Hız", presets: "Kayıtlı konumlar", savePreset: "+ Konumu kaydet", presetName: "Bu konuma bir ad verin:", noPresets: "Henüz kayıtlı konum yok.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP adresi", onvifNote: "Bu kameranın PTZ komutları buraya gider. Boş bırakılırsa PTZ kapalıdır.", ptzProfile: "PTZ profili", connect: "Bağlan", noPtzFound: "Aygıtta PTZ profili yok.", connecting: "Bağlanılıyor…", connected: "Bağlandı: {0} PTZ profili.", noPtz: "PTZ yok", reloadStreams: "Akışları yenile", reloadingStreams: "Akışlar yenileniyor…", maxZoom: "En fazla zoom", liveElsewhere: "Akış başka bir cihazda oynatılıyor.", watchHere: "Burada izle", mapHint: "Bir kameraya dokunun: TV onu tam ekran gösterir, zoom açılır.", tapZoom: "Zoom için dokunun", pickOne: "Zoom için bir kamera seçin.", tvOn: "TV bağlı", tvOff: "TV kapalı",
     zoomArea: "Zoom alanı", zoomIn: "Yakınlaştır", zoomOut: "Uzaklaştır", reset: "Sıfırla", camera: "Kamera",
     zoomHintTouch: "İki parmakla yakınlaştırın · Parmağınızla kaydırın · Çift dokunuş: tam görüntü.", zoomHint: "Fare tekerleği: imlecin olduğu yeri büyütür · Sürükle: kaydır · Sağ tık: tam görüntü.",
     liveStarting: "Canlı önizleme açılıyor…", liveWaiting: "Önizleme, TV görüntüyü açınca başlar.", liveFailed: "Canlı önizleme alınamadı, yeniden deneniyor.",
@@ -43,7 +43,7 @@ const TEXT = {
     err: {
       UNREACHABLE: "Kameraya ulaşılamıyor", AUTH: "Kullanıcı adı veya şifre yanlış", UNSUPPORTED: "Bu yayın çözülemiyor",
       NOT_FOUND: "Kamerada bu yayın yolu yok", FROZEN: "Görüntü dondu", BAD_ADDRESS: "Adres geçersiz",
-      onvif_off: "Ayarlarda ONVIF tanımlı değil.", onvif_auth: "ONVIF kullanıcı adı veya şifresi yanlış.", onvif_unreachable: "ONVIF aygıtına ulaşılamıyor: IP ve portu kontrol edin.", onvif_failed: "ONVIF aygıtı komutu kabul etmedi (ayrıntı günlükte).", onvif_host: "Yerel ağdaki geçerli bir IP adresi ve port yazın.", no_ptz: "Bu kamera için PTZ profili seçilmemiş.", preset_name: "Konuma bir ad verin.",
+      onvif_password_needed: "ONVIF adresi değişti: ONVIF şifresini yeniden yazın.", onvif_auth: "ONVIF kullanıcı adı veya şifresi yanlış.", onvif_unreachable: "ONVIF aygıtına ulaşılamıyor: IP ve portu kontrol edin.", onvif_failed: "ONVIF aygıtı komutu kabul etmedi (ayrıntı günlükte).", onvif_host: "Yerel ağdaki geçerli bir IP adresi ve port yazın.", no_ptz: "Bu kamerada PTZ tanımlı değil.", preset_name: "Konuma bir ad verin.",
       bad_file: "Bu dosya geçerli bir Nöbet yedeği değil.",
       name: "Kameraya 1-60 karakterlik bir ad verin.", main_url: "Ana akış adresi rtsp:// ile başlayan geçerli bir adres olmalı.",
       sub_url: "Alt akış adresi geçersiz.", password_needed: "Adres değişti: şifreyi yeniden yazın.", username: "Kullanıcı adında ':' olamaz.", port: "Port 1024-65535 arasında olmalı.",
@@ -51,7 +51,7 @@ const TEXT = {
     },
   },
   en: {
-    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", presets: "Saved positions", savePreset: "+ Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "IP address", onvifNote: "PTZ commands go to this address. It can differ from the video address.", connectSave: "Connect and save", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", mapping: "Camera mapping", mappingNote: "Pick each camera's own ONVIF profile; a wrong pick moves another camera.", noPtz: "No PTZ", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
+    allCameras: "All cameras", ptz: "Move camera", ptzPad: "Direction wheel: hold and drag; arrow keys on a keyboard", opticalZoom: "Optical zoom", speed: "Speed", presets: "Saved positions", savePreset: "+ Save position", presetName: "Name this position:", noPresets: "No saved positions yet.", onvif: "ONVIF (PTZ)", onvifHost: "ONVIF IP address", onvifNote: "This camera's PTZ commands go here. Leave empty for no PTZ.", ptzProfile: "PTZ profile", connect: "Connect", noPtzFound: "The device has no PTZ profile.", connecting: "Connecting…", connected: "Connected: {0} PTZ profiles.", noPtz: "No PTZ", reloadStreams: "Reload streams", reloadingStreams: "Reloading streams…", maxZoom: "Maximum zoom", liveElsewhere: "The stream is playing on another device.", watchHere: "Watch here", mapHint: "Tap a camera: the TV shows it full screen and zoom turns on.", tapZoom: "Tap to zoom", pickOne: "Pick a camera to zoom.", tvOn: "TV connected", tvOff: "TV closed",
     zoomArea: "Zoom area", zoomIn: "Zoom in", zoomOut: "Zoom out", reset: "Reset", camera: "Camera",
     zoomHintTouch: "Pinch to zoom · Drag to pan · Double tap: full picture.", zoomHint: "Mouse wheel: zoom at the pointer · Drag: pan · Right click: full picture.",
     liveStarting: "Starting live preview…", liveWaiting: "The preview starts once the TV shows the picture.", liveFailed: "No live preview, retrying.",
@@ -92,7 +92,7 @@ const TEXT = {
     err: {
       UNREACHABLE: "Camera unreachable", AUTH: "Wrong user name or password", UNSUPPORTED: "This stream cannot be decoded",
       NOT_FOUND: "No such stream path on the camera", FROZEN: "Picture froze", BAD_ADDRESS: "Invalid address",
-      onvif_off: "ONVIF is not set up in Settings.", onvif_auth: "Wrong ONVIF user name or password.", onvif_unreachable: "Cannot reach the ONVIF device: check IP and port.", onvif_failed: "The ONVIF device rejected the command (see the log).", onvif_host: "Enter a valid local IP address and port.", no_ptz: "No PTZ profile is selected for this camera.", preset_name: "Give the position a name.",
+      onvif_password_needed: "The ONVIF address changed: type the ONVIF password again.", onvif_auth: "Wrong ONVIF user name or password.", onvif_unreachable: "Cannot reach the ONVIF device: check IP and port.", onvif_failed: "The ONVIF device rejected the command (see the log).", onvif_host: "Enter a valid local IP address and port.", no_ptz: "No PTZ profile is selected for this camera.", preset_name: "Give the position a name.",
       bad_file: "This is not a valid Nöbet backup.",
       name: "Give the camera a name of 1-60 characters.", main_url: "The main stream address must be a valid rtsp:// address.",
       sub_url: "The sub stream address is invalid.", password_needed: "The address changed: type the password again.", username: "The user name cannot contain ':'.", port: "Port must be 1024-65535.",
@@ -315,12 +315,19 @@ function cameraForm(c) {
     fullStream: select(["MAIN", "SUB"], c.fullStream || "MAIN"),
     audio: toggle(t("audio"), !!c.audio),
     enabled: toggle(t("enabled"), c.enabled !== false),
+    onvifHost: text(c.onvifHost, { id: "f-ohost", inputmode: "url", placeholder: t("optional") }),
+    onvifPort: el("input", { id: "f-oport", type: "number", inputmode: "numeric", min: "1", max: "65535", value: String(c.onvifPort || 80) }),
+    onvifUser: text(c.onvifUser, { id: "f-ouser" }),
+    onvifPassword: el("input", { id: "f-opass", type: "password", enterkeyhint: "done", autocomplete: "new-password", placeholder: c.onvifSifreVar ? t("keep") : "" }),
+    ptzProfile: el("select", { "aria-label": t("ptzProfile") }, el("option", { value: c.ptzProfile || "" }, c.ptzProfile || t("noPtz"))),
   };
   const values = () => ({
     id: c.id, name: f.name.value, mainUrl: f.mainUrl.value, subUrl: f.subUrl.value, username: f.username.value,
     password: f.password.value, clearPassword: f.clearPassword.checked, transport: f.transport.value,
     latency: f.latency.value, gridStream: f.gridStream.value, fullStream: f.fullStream.value,
     audio: f.audio.checked, enabled: f.enabled.checked,
+    onvifHost: f.onvifHost.value.trim(), onvifPort: Number(f.onvifPort.value) || 80, onvifUser: f.onvifUser.value,
+    onvifPassword: f.onvifPassword.value, ptzProfile: f.ptzProfile.value,
   });
   const result = el("p", { role: "status", class: "hint" });
   const problem = el("p", { role: "alert", class: "hint err" });
@@ -343,6 +350,29 @@ function cameraForm(c) {
       result.textContent = e.text || t("offline");
     }
   };
+  // ONVIF: bağlanınca aygıtın PTZ profilleri listelenir; ilki seçilir.
+  const ptzResult = el("p", { role: "status", class: "hint" });
+  let checked = c.ptzProfile ? [c.onvifHost, c.onvifPort, c.onvifUser, ""].join("|") : "";
+  const ptzKey = () => [f.onvifHost.value.trim(), Number(f.onvifPort.value) || 80, f.onvifUser.value, f.onvifPassword.value].join("|");
+  const connect = async () => {
+    ptzResult.className = "hint";
+    ptzResult.textContent = t("connecting");
+    try {
+      const { profiles } = await api("POST", "onvif/test", values());
+      const usable = profiles.filter((p) => p.ptz);
+      const before = f.ptzProfile.value;
+      f.ptzProfile.replaceChildren(el("option", { value: "" }, t("noPtz")), ...usable.map((p) => el("option", { value: p.token }, p.name)));
+      f.ptzProfile.value = usable.some((p) => p.token === before) ? before : usable[0]?.token || "";
+      checked = ptzKey();
+      ptzResult.className = usable.length ? "hint good" : "hint err";
+      ptzResult.textContent = usable.length ? t("connected", usable.length) : t("noPtzFound");
+      return true;
+    } catch (e) {
+      ptzResult.className = "hint err";
+      ptzResult.textContent = e.text || t("offline");
+      return false;
+    }
+  };
   const choice = (label, input) => { input.setAttribute("aria-label", label); return row(label, el("label", { class: "select compact" }, input)); };
   const dialog = el("dialog", { "aria-label": t(isNew ? "add" : "edit") });
   const form = el("form", {},
@@ -359,6 +389,12 @@ function cameraForm(c) {
         el("div", { class: "row testrow" }, el("span", { class: "grow s" }, t("testHint")),
           button(t("test"), test("mainUrl"), "sm"), button(t("testSub"), test("subUrl"), "sm"))),
       result,
+      el("h2", {}, t("onvif")),
+      el("div", { class: "card" }, field(t("onvifHost"), f.onvifHost), field(t("port"), f.onvifPort),
+        field(t("username"), f.onvifUser), field(t("camPassword"), f.onvifPassword),
+        choice(t("ptzProfile"), f.ptzProfile),
+        el("div", { class: "row testrow" }, el("span", { class: "grow s" }, t("onvifNote")), button(t("connect"), connect, "sm"))),
+      ptzResult,
       el("h2", {}, t("advanced")),
       el("div", { class: "card" }, choice(t("transport"), f.transport), choice(t("latency"), f.latency),
         choice(t("gridStream"), f.gridStream), choice(t("fullStream"), f.fullStream), row(t("audio"), f.audio))));
@@ -366,6 +402,12 @@ function cameraForm(c) {
     e.preventDefault();
     problem.textContent = "";
     run(async () => {
+      // Adres yazılıp "Bağlan" denmeden kaydedilirse önce bağlanılır; yoksa PTZ sessizce kapalı kalırdı.
+      if (f.onvifHost.value.trim() && ptzKey() !== checked && !(await connect())) {
+        problem.textContent = ptzResult.textContent;
+        dialog.scrollTop = 0;
+        return;
+      }
       try {
         await api(isNew ? "POST" : "PUT", isNew ? "cameras" : "cameras/" + c.id, values());
       } catch (error) {
@@ -857,7 +899,7 @@ function tvView() {
     }
     live.want(shown);
     const current = enabled.find((c) => c.id === shown);
-    mover.show(config.onvif.host && current?.ptzProfile ? shown : null);
+    mover.show(current?.onvifHost && current.ptzProfile ? shown : null);
     restart.disabled = !on;
     draw();
     showOverlay();
@@ -941,65 +983,6 @@ function statusView() {
     config.cameras.length > 0 && streams, el("h2", {}, t("box")), box].filter(Boolean);
 }
 
-function onvifSettings() {
-  const o = config.onvif;
-  const text = (value, props) => el("input", { type: "text", value, autocomplete: "off", autocorrect: "off", autocapitalize: "none", spellcheck: "false", ...props });
-  const host = text(o.host, { id: "f-ohost", inputmode: "url", placeholder: "192.168.1.10" });
-  const port = el("input", { id: "f-oport", type: "number", inputmode: "numeric", min: "1", max: "65535", value: String(o.port) });
-  const user = text(o.username, { id: "f-ouser" });
-  const password = el("input", { id: "f-opass", type: "password", autocomplete: "new-password", placeholder: o.sifreVar ? t("keep") : "" });
-  const result = el("p", { role: "status", class: "hint" });
-  const mapping = el("div", { class: "card" });
-  const mappingBlock = el("div", {}, el("h2", {}, t("mapping")), mapping, el("p", { class: "hint" }, t("mappingNote")));
-  mappingBlock.hidden = true;
-
-  const drawMapping = (profiles) => {
-    const usable = profiles.filter((p) => p.ptz);
-    mappingBlock.hidden = !config.cameras.length || !usable.length;
-    mapping.replaceChildren(...config.cameras.map((c) => {
-      const choice = el("select", { "aria-label": c.name }, el("option", { value: "" }, t("noPtz")),
-        usable.map((p) => el("option", { value: p.token, selected: p.token === c.ptzProfile }, p.name)));
-      choice.addEventListener("change", () => run(async () => {
-        await api("PUT", `cameras/${c.id}/ptz`, { profile: choice.value });
-        c.ptzProfile = choice.value;
-        toast(t("saved"));
-      }));
-      return row(c.name, el("label", { class: "select compact wide" }, choice));
-    }));
-  };
-
-  const connect = button(t("connectSave"), () => run(async () => {
-    result.className = "hint";
-    result.textContent = t("connecting");
-    connect.disabled = true;
-    try {
-      const { profiles } = await api("PUT", "onvif", { host: host.value, port: Number(port.value) || 80, username: user.value, password: password.value });
-      config = await api("GET", "config");
-      password.value = "";
-      password.placeholder = config.onvif.sifreVar ? t("keep") : "";
-      result.className = "hint good";
-      result.textContent = config.onvif.host ? t("connected", profiles.filter((p) => p.ptz).length) : t("saved");
-      drawMapping(profiles);
-    } catch (e) {
-      result.className = "hint err";
-      result.textContent = e.text || t("offline");
-    } finally {
-      connect.disabled = false;
-    }
-  }), "fill");
-
-  if (o.host) api("GET", "onvif/profiles").then((r) => drawMapping(r.profiles)).catch((e) => { result.className = "hint err"; result.textContent = e.text || t("offline"); });
-
-  return [
-    el("h2", {}, t("onvif")),
-    el("div", { class: "card" },
-      field(t("onvifHost"), host), field(t("port"), port), field(t("username"), user), field(t("camPassword"), password),
-      el("div", { class: "row testrow" }, el("span", { class: "grow s" }, t("onvifNote")), connect)),
-    result,
-    mappingBlock,
-  ];
-}
-
 function settingsView() {
   const s = config.settings;
   const language = el("select", { "aria-label": t("language") }, [["tr", "Türkçe"], ["en", "English"]].map(([v, n]) => el("option", { value: v, selected: v === s.language }, n)));
@@ -1045,7 +1028,6 @@ function settingsView() {
       row(t("autostart"), autostart),
       row(t("maxZoom"), el("label", { class: "select compact wide" }, limit)),
       field(t("port"), port)),
-    ...onvifSettings(),
     el("h2", {}, t("backupTitle")),
     el("div", { class: "card" },
       row(t("backup"), button(t("download"), download), t("backupNote")),

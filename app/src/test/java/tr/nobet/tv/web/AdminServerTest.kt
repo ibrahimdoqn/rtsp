@@ -159,19 +159,17 @@ class AdminServerTest {
         val device = FakeOnvif("kamera", "gizli-onvif")
         try {
             val id = add()
-            fun save(password: String) = send(
-                "PUT", "/api/onvif",
-                """{"host":"127.0.0.1","port":${device.port},"username":"kamera","password":"$password"}""",
-            )
-            assertEquals(502, save("yanlis").status)
-            assertEquals("", board.let { config()["onvif"]!!.jsonObject["host"]!!.jsonPrimitive.content })
-            val saved = save("gizli-onvif")
+            fun body(password: String, profile: String = "", port: Int = device.port, host: String = "127.0.0.1") =
+                """{"id":"$id","name":"Kapı","mainUrl":"rtsp://10.0.0.2/s1","username":"admin","onvifHost":"$host",""" +
+                    """"onvifPort":$port,"onvifUser":"kamera","onvifPassword":"$password","ptzProfile":"$profile"}"""
+            assertEquals(502, send("POST", "/api/onvif/test", body("yanlis")).status)
+            val found = send("POST", "/api/onvif/test", body("gizli-onvif"))
+            assertTrue(found.body, "Profile_1" in found.body)
+            assertEquals(409, send("POST", "/api/ptz", """{"id":"$id","pan":1}""").status)
+            val saved = send("PUT", "/api/cameras/$id", body("gizli-onvif", "Profile_1"))
             assertEquals(saved.body, 200, saved.status)
-            assertTrue(saved.body, saved.body.contains("Profile_1"))
             assertFalse(config().toString().contains("gizli-onvif"))
             assertTrue(send("POST", "/api/backup", "{}").body.contains("\"onvifPasswordEnc\": \"\""))
-            assertEquals(409, send("POST", "/api/ptz", """{"id":"$id","pan":1}""").status)
-            assertEquals(200, send("PUT", "/api/cameras/$id/ptz", """{"profile":"Profile_1"}""").status)
             assertEquals(200, send("POST", "/api/ptz", """{"id":"$id","pan":5,"tilt":-0.5}""").status)
             assertTrue(device.requests.last(), device.requests.last().let { "ContinuousMove" in it && "x=\"1.0\" y=\"-0.5\"" in it })
             // Yenilenmeyen hareket kendiliğinden durdurulur.
@@ -180,9 +178,11 @@ class AdminServerTest {
             assertTrue(send("GET", "/api/ptz/$id/presets").body.contains("Kapı"))
             assertEquals(200, send("POST", "/api/ptz/$id/preset", """{"token":"1"}""").status)
             assertTrue("GotoPreset" in device.requests.last())
-            // Şifre başka bir aygıta gönderilmez.
-            assertEquals(400, send("PUT", "/api/onvif", """{"host":"127.0.0.1","port":1,"username":"kamera"}""").status)
-            assertEquals(400, send("PUT", "/api/onvif", """{"host":"8.8.8.8","port":80}""").status)
+            // Boş şifre kayıtlıyı korur; başka aygıta ise gönderilmez.
+            assertEquals(200, send("PUT", "/api/cameras/$id", body("", "Profile_1")).status)
+            assertEquals(200, send("POST", "/api/ptz", """{"id":"$id","zoom":1}""").status)
+            assertEquals(400, send("PUT", "/api/cameras/$id", body("", "Profile_1", port = 1)).status)
+            assertEquals(400, send("PUT", "/api/cameras/$id", body("x", "Profile_1", host = "8.8.8.8")).status)
         } finally {
             device.stop()
         }

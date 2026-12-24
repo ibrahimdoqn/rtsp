@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.3.0.apk
+adb install -r nobet-1.3.1.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -82,8 +82,8 @@ Menü (veya OK'a uzun basış) ayarları açar.
 
 ## PTZ (kamera çevirme)
 
-1. **Ayarlar → ONVIF (PTZ):** ONVIF aygıtının (NVR veya kamera) IP adresi, portu, kullanıcı adı ve şifresi; **Bağlan ve kaydet**.
-2. **Kamera eşleştirme:** her kameraya kendi ONVIF profilini seçin.
+1. **Kameralar → kamerayı düzenle → ONVIF (PTZ):** o kameranın ONVIF IP adresi, portu, kullanıcı adı ve şifresi; **Bağlan**.
+2. PTZ profili kendiliğinden seçilir (birden fazlaysa doğrusunu seçin); **Kaydet**.
 3. **TV** sekmesinde kamerayı seçin: yön tekerleği, optik zoom, hız ve kayıtlı konumlar görünür.
 
 Tekerleği bırakınca kamera durur; bağlantı koparsa kutu iki saniyede durdurma komutu gönderir.
