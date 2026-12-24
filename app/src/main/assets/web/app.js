@@ -799,10 +799,9 @@ function tvView() {
     changed();
   }
 
-  // İmleç beyaz çerçevenin içindeyse o nokta sabit kalır, dışındaysa çerçeve oraya gider.
+  // Beyaz çerçeve imlecin üstüne ortalanır; kenara yakınsa kenara dayanır (sınırlamayı draw yapar).
   function zoomToward(level, [px, py]) {
     if (!shown) return;
-    if (px >= x && px <= x + 1 / z && py >= y && py <= y + 1 / z) return zoomAt(level, px, py);
     z = stepped(level);
     x = px - 0.5 / z;
     y = py - 0.5 / z;

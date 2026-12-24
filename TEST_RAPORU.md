@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.7.2)
+# Test raporu (sürüm 1.7.3)
 
 **Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
@@ -45,6 +45,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.7.0: yeni PTZ paneli, PTZ anahtarları kaldırıldı; 38 işlev (sahte kutuyla, tarayıcıda) | geçti |
 | 1.7.1: 1.7.0 ile aynı kod, yalnızca sürüm numarası yükseltildi (birim testleri, derleme) | geçti |
 | 1.7.2: zoom 0,5 adımları, fare tekerleği dahil (sahte kutu, tarayıcı) | geçti |
+| 1.7.3: tekerlekle zoom imlece ortalanıyor, kenarda boşluk kalmıyor (sahte kutu, tarayıcı) | geçti |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
