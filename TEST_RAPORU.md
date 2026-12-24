@@ -67,6 +67,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.11.0: taşırmalı (2562x1442) yöntemi (derleme, birim testleri) | kutuda ölçülecek |
 | 1.10.9 ve 1.11.0: Ayarlar sekmesi açılmıyordu (kullanıcı) | kaldı |
 | 1.11.1: dört sekme açılıyor, yöntem seçimi TR/EN (tarayıcı, sahte kutu) | geçti |
+| 1.11.1: kutuda 2560x1440 "Saydamlıksız" ve "16 bit" temiz (kullanıcı); Saydamlıksız ölçümü: kaynak 2560x1440, HWC_LAYER | geçti |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
