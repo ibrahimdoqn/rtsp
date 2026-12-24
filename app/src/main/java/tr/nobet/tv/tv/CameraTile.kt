@@ -20,6 +20,7 @@ import tr.nobet.tv.core.StreamKind
 import tr.nobet.tv.core.StreamState
 import tr.nobet.tv.core.StreamSupervisor
 import tr.nobet.tv.core.Zoom
+import tr.nobet.tv.device.DeviceProfile
 import tr.nobet.tv.player.Media3StreamPlayer
 import tr.nobet.tv.player.StreamPlayer
 import kotlin.math.roundToInt
@@ -33,7 +34,12 @@ data class TileSpec(
 )
 
 /** Duvardaki tek kutucuk: video, ad, durum iletisi, odak çerçevesi ve yayının yaşam döngüsü. */
-class CameraTile(context: Context, val spec: TileSpec, private val onChanged: () -> Unit) : FrameLayout(context) {
+class CameraTile(
+    context: Context,
+    val spec: TileSpec,
+    private val onChanged: () -> Unit,
+    private val onSize: (width: Int, height: Int) -> Unit,
+) : FrameLayout(context) {
 
     private val surface = SurfaceView(context)
     private val title = context.text(20f, R.color.text, bold = true)
@@ -157,6 +163,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
             videoWidth = width
             videoHeight = height
             placeVideo()
+            onSize(width, height)
         }
 
         override fun onFirstFrame() {
@@ -229,6 +236,7 @@ class CameraTile(context: Context, val spec: TileSpec, private val onChanged: ()
         reconnects = supervisor.reconnects,
         dropped = stats.droppedFrames,
         stream = spec.stream,
+        overScaled = playing && DeviceProfile.scaleRule.tooSmall(stats.width, stats.height, area),
     )
 
     private fun refresh() {

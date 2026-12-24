@@ -22,6 +22,7 @@ const TEXT = {
     latency: "Gecikme", LOW: "Düşük gecikme", BALANCED: "Dengeli", STABLE: "Kararlı",
     audio: "Sesi aç (yalnızca tam ekranda)", enabled: "Kamera açık",
     gridStream: "Izgarada", fullStream: "Tam ekranda", MAIN: "Ana akış", SUB: "Alt akış",
+    overScaled: "{0}: bu kutucuk için görüntü çok büyük, kutu onu GPU ile çiziyor. Kameraya alt akış adresi ekleyin.",
     test: "Ana akışı test et", testSub: "Alt akışı test et", testing: "Deneniyor…", save: "Kaydet", cancel: "Vazgeç",
     testOk: "Bağlantı tamam", sound: "ses var",
     notDecodable: "Bu cihaz bu çözünürlüğü donanımla çözemeyebilir. Alt akış kullanmayı deneyin.",
@@ -71,6 +72,7 @@ const TEXT = {
     latency: "Latency", LOW: "Low latency", BALANCED: "Balanced", STABLE: "Stable",
     audio: "Play audio (full screen only)", enabled: "Camera on",
     gridStream: "In grid", fullStream: "In full screen", MAIN: "Main stream", SUB: "Sub stream",
+    overScaled: "{0}: the picture is too large for this tile, so the box draws it with the GPU. Add a sub stream address.",
     test: "Test main stream", testSub: "Test sub stream", testing: "Testing…", save: "Save", cancel: "Cancel",
     testOk: "Connection OK", sound: "has audio",
     notDecodable: "This device may not decode this resolution in hardware. Try the sub stream.",
@@ -739,9 +741,9 @@ function tvView() {
   map.hidden = true;
   frame.hidden = true;
   const stage = el("div", { class: "stage", tabindex: "0", "aria-label": t("zoomArea") }, live.video, map, overlay, frame, badge, back);
-  const out = keyed(button("", () => zoomAt(z / 1.4), "round only", { "aria-label": t("zoomOut") }), "minus");
-  const into = keyed(button("", () => zoomAt(z * 1.4), "round only", { "aria-label": t("zoomIn") }), "plus");
-  const range = el("input", { type: "range", min: "0", max: "100", value: "0", "aria-label": "Zoom" });
+  const out = keyed(button("", () => zoomAt(z - 0.5), "round only", { "aria-label": t("zoomOut") }), "minus");
+  const into = keyed(button("", () => zoomAt(z + 0.5), "round only", { "aria-label": t("zoomIn") }), "plus");
+  const range = el("input", { type: "range", min: "1", max: String(maxZoom()), step: "0.5", value: "1", "aria-label": "Zoom" });
   const value = el("span", { class: "zval" });
   const reset = keyed(button("", () => { z = 1; changed(); }, ""), "reset", t("reset"));
 
@@ -768,7 +770,8 @@ function tvView() {
     frame.hidden = !on;
     Object.assign(frame.style, { left: x * 100 + "%", top: y * 100 + "%", width: 100 / z + "%", height: 100 / z + "%" });
     value.textContent = Math.round(z * 10) / 10 + "×";
-    range.value = String(Math.log(z) / Math.log(maxZoom()) * 100);
+    range.max = String(maxZoom());
+    range.value = String(z);
     range.disabled = out.disabled = into.disabled = !shown;
     reset.disabled = !on;
     stage.classList.toggle("zoomed", on);
@@ -786,9 +789,12 @@ function tvView() {
     }, 80);
   }
 
+  // Büyütme 0,5 adımlarla ilerler.
+  const stepped = (level) => clamp(Math.round(level * 2) / 2, 1, maxZoom());
+
   function zoomAt(level, px = x + 0.5 / z, py = y + 0.5 / z) {
     if (!shown) return;
-    level = clamp(level, 1, maxZoom());
+    level = stepped(level);
     x = px - (px - x) * z / level;
     y = py - (py - y) * z / level;
     z = level;
@@ -799,7 +805,7 @@ function tvView() {
   function zoomToward(level, [px, py]) {
     if (!shown) return;
     if (px >= x && px <= x + 1 / z && py >= y && py <= y + 1 / z) return zoomAt(level, px, py);
-    z = clamp(level, 1, maxZoom());
+    z = stepped(level);
     x = px - 0.5 / z;
     y = py - 0.5 / z;
     changed();
@@ -810,13 +816,19 @@ function tvView() {
     return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
   };
   const pointers = new Map();
+  let scrolled = 0;
   stage.addEventListener("wheel", (e) => {
     if (!shown) return;
     e.preventDefault();
-    zoomToward(z * Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0018)), point(e));
+    // Farenin bir tık'ı bir adımdır; dokunmatik yüzeyin küçük hareketleri birikir.
+    scrolled += e.deltaY * (e.deltaMode === 1 ? 33 : 1);
+    if (Math.abs(scrolled) < 50) return;
+    const next = z - Math.sign(scrolled) * 0.5;
+    scrolled = 0;
+    zoomToward(next, point(e));
   }, { passive: false });
   stage.addEventListener("contextmenu", (e) => { e.preventDefault(); z = 1; changed(); });
-  let last = null, pinch = 0, tap = 0;
+  let last = null, pinch = 0, pinchFrom = 1, tap = 0;
   stage.addEventListener("pointerdown", (e) => {
     if (e.button || !shown || e.target.closest("button")) return;
     stage.setPointerCapture(e.pointerId);
@@ -835,8 +847,9 @@ function tvView() {
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       const distance = Math.hypot(a[0] - b[0], a[1] - b[1]);
-      if (pinch) zoomToward(z * distance / pinch, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
-      pinch = distance;
+      if (!pinch) { pinch = distance; pinchFrom = z; }
+      const next = stepped(pinchFrom * distance / pinch);
+      if (next !== z) zoomToward(next, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
       return;
     }
     x += p[0] - last[0];
@@ -855,14 +868,14 @@ function tvView() {
   stage.addEventListener("keydown", (e) => {
     const move = { ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
     if (move) { x += move[0] / z; y += move[1] / z; changed(); }
-    else if (e.key === "+") zoomAt(z * 1.25);
-    else if (e.key === "-") zoomAt(z / 1.25);
+    else if (e.key === "+") zoomAt(z + 0.5);
+    else if (e.key === "-") zoomAt(z - 0.5);
     else if (e.key === "Escape") { z = 1; changed(); }
     else return;
     e.preventDefault();
   });
   zbar.append(out, range, into, value, reset);
-  range.addEventListener("input", () => zoomAt(Math.pow(maxZoom(), range.value / 100)));
+  range.addEventListener("input", () => zoomAt(Number(range.value)));
 
   // Alan, videonun en-boy oranını alır; çerçeve görüntüyle birebir örtüşür.
   live.video.onresize = () => {
@@ -975,12 +988,22 @@ function tvView() {
     toast(t("reloadingStreams"));
   }), "block");
 
+  // Kutucuk için fazla büyük görüntü gönderen kameralar.
+  const crowded = el("p", { class: "warn", role: "status" });
+  crowded.hidden = true;
+  liveUpdaters.push(() => {
+    const names = enabled.filter((c) => status.tv?.foreground && status.cameras[c.id]?.overScaled).map((c) => c.name);
+    crowded.hidden = !names.length;
+    crowded.textContent = names.length ? t("overScaled", names.join(", ")) : "";
+  });
+
   return el("div", { class: "tv" },
     el("div", {}, el("div", { class: "card pad" },
       el("div", { class: "tools" }, el("label", { class: "select" }, picker), prev, next),
       stage,
       zbar,
-      hint), mover.node),
+      hint,
+      crowded), mover.node),
     el("aside", {},
       el("h2", {}, t("view")),
       el("div", { class: "card" },
@@ -1051,7 +1074,8 @@ function statusView() {
       const text = k ? [t(k.stream), describe(k) || (k.error ? errorText(k.error) : t(k.state)), k.decoder ? k.decoder + (k.software ? ` (${t("software")})` : "") : ""].filter(Boolean).join(" · ") : t("notShown");
       return el("div", { class: "row" }, el("i", { class: "dot " + (k ? k.state : "") }),
         el("div", { class: "grow", title: k?.detail || "" }, el("div", { class: "t" }, c.name), el("div", { class: k?.error ? "s err" : "s" }, text),
-          k && el("div", { class: "s" }, `${t("reconnects")}: ${k.reconnects} · ${t("dropped")}: ${k.dropped}`)));
+          k && el("div", { class: "s" }, `${t("reconnects")}: ${k.reconnects} · ${t("dropped")}: ${k.dropped}`),
+          k?.overScaled && el("div", { class: "s warn" }, t("overScaled", c.name))));
     }));
     version.textContent = s.version;
   });

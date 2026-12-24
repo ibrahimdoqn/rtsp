@@ -5,8 +5,35 @@ import android.hardware.display.DisplayManager
 import android.media.MediaCodecList
 import android.os.Build
 import android.view.Display
+import tr.nobet.tv.core.Layouts
+import tr.nobet.tv.core.Rect
 import java.io.File
 import kotlin.math.roundToInt
+
+/**
+ * Video katmanı ne kadar küçültülebilir. [maxRatio]: kaynak alanının, arayüz birimindeki hedef
+ * alana bölümü bu değere ulaşırsa kutucuk çok küçük sayılır; null ise sınır yoktur.
+ */
+data class ScaleRule(val maxRatio: Float?) {
+
+    /** [width]x[height] görüntü, [tile] kutucuğuna sığdırılınca sınıra ulaşıyor mu. */
+    fun tooSmall(width: Int, height: Int, tile: Rect): Boolean {
+        val limit = maxRatio ?: return false
+        if (width <= 0 || height <= 0) return false
+        val shown = Layouts.fit(tile, width, height)
+        if (shown.width <= 0 || shown.height <= 0) return false
+        return width.toLong() * height >= limit.toDouble() * shown.width * shown.height
+    }
+
+    companion object {
+        /**
+         * Allwinner HWC (H313, Android 10, 720p arayüz) oran 16 ve üstünde katmanı reddedip
+         * görüntüyü GPU'ya çizdiriyor (SCALE_OUT, CLIENT). Pay bırakılarak 14 alındı.
+         */
+        val ALLWINNER = ScaleRule(14f)
+        val UNLIMITED = ScaleRule(null)
+    }
+}
 
 /** Cihaza özgü davranışların toplandığı yer. */
 object DeviceProfile {
@@ -17,6 +44,9 @@ object DeviceProfile {
      */
     private val displayModeIsMisleading =
         Build.HARDWARE.startsWith("sun", ignoreCase = true)
+
+    val scaleRule =
+        if (Build.HARDWARE.startsWith("sun", ignoreCase = true)) ScaleRule.ALLWINNER else ScaleRule.UNLIMITED
 
     /** HDMI çıkışı, güvenilir değilse boş metin. */
     fun screenDescription(context: Context): String {

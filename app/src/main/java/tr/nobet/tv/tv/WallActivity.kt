@@ -39,6 +39,7 @@ import tr.nobet.tv.core.Rect
 import tr.nobet.tv.core.RtspAddress
 import tr.nobet.tv.core.StatusBoard
 import tr.nobet.tv.core.StreamKind
+import tr.nobet.tv.device.DeviceProfile
 import tr.nobet.tv.core.TvState
 import tr.nobet.tv.core.ViewAction
 import tr.nobet.tv.core.WallLayout
@@ -219,7 +220,8 @@ class WallActivity : Activity() {
                 val single = fullscreen != null || layout == WallLayout.SINGLE
                 val gap = if (rects.size > 1) 1 else 0
                 val r = rects[index]
-                wanted[spec(camera, single)] = Rect(r.x + gap, r.y + gap, r.width - 2 * gap, r.height - 2 * gap) to camera
+                val area = Rect(r.x + gap, r.y + gap, r.width - 2 * gap, r.height - 2 * gap)
+                wanted[spec(camera, single, area)] = area to camera
             }
         }
 
@@ -227,7 +229,7 @@ class WallActivity : Activity() {
         tiles.keys.filter { it !in wanted }.forEach { release(tiles.remove(it)!!) }
         wanted.forEach { (spec, target) ->
             val (rect, camera) = target
-            val tile = tiles[spec] ?: CameraTile(this, spec, ::publish).also {
+            val tile = tiles[spec] ?: CameraTile(this, spec, ::publish, { w, h -> learnSize(camera, spec.stream, w, h) }).also {
                 tiles[spec] = it
                 openedAt[spec.cameraId] = SystemClock.elapsedRealtime()
                 playingSince.remove(spec.cameraId)
@@ -268,8 +270,22 @@ class WallActivity : Activity() {
         wall.removeView(tile)
     }
 
-    private fun spec(camera: Camera, single: Boolean): TileSpec {
-        val kind = if (single) camera.fullStream else camera.gridStream
+    /** Ana akışın boyutu ancak oynarken öğrenilir; kutucuk küçükse alt akışa geçilir. */
+    private fun learnSize(camera: Camera, stream: StreamKind, width: Int, height: Int) {
+        if (stream != StreamKind.MAIN || width <= 0 || height <= 0) return
+        if (app.mainSizes.put(camera.mainUrl, width to height) == width to height) return
+        // Oynatıcı kendi geri çağrısının içinde bırakılmaz.
+        handler.post { if (scope != null) render() }
+    }
+
+    private fun spec(camera: Camera, single: Boolean, area: Rect): TileSpec {
+        var kind = if (single) camera.fullStream else camera.gridStream
+        val size = app.mainSizes[camera.mainUrl]
+        if (!single && kind == StreamKind.MAIN && camera.subUrl.isNotBlank() && size != null &&
+            DeviceProfile.scaleRule.tooSmall(size.first, size.second, area)
+        ) {
+            kind = StreamKind.SUB
+        }
         val url = camera.urlFor(kind)
         val actual = if (url == camera.subUrl && camera.subUrl.isNotBlank()) StreamKind.SUB else StreamKind.MAIN
         val password = passwords.getOrPut(camera.passwordEnc) { app.secrets.open(camera.passwordEnc) ?: "" }
@@ -335,7 +351,8 @@ class WallActivity : Activity() {
             }
             app.log.add(
                 "Yayın oynuyor ($name): ${status.width}x${status.height} ${status.codec}, ${status.stream}, " +
-                    "${status.decoder}${if (status.software) " (yazılım)" else ""}, $waited",
+                    "${status.decoder}${if (status.software) " (yazılım)" else ""}, $waited" +
+                    if (status.overScaled) ", kutucuk için çok büyük: GPU ile çiziliyor" else "",
             )
         } else if (error != null) {
             val line = "$error ${status.detail}".trim()

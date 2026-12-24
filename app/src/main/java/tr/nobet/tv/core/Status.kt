@@ -19,6 +19,8 @@ data class CameraStatus(
     val reconnects: Int = 0,
     val dropped: Int = 0,
     val stream: StreamKind = StreamKind.MAIN,
+    /** Görüntü bu kutucuk için çok büyük; donanım katmanı yerine GPU ile çizilir. */
+    val overScaled: Boolean = false,
 )
 
 enum class ViewAction { WALL, FULLSCREEN, NEXT, PREVIOUS, RELOAD }
