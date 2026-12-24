@@ -296,6 +296,7 @@ class WallActivity : Activity() {
             app.log.add("Izgara birleştirme: ${bufferWidth}x$bufferHeight tek yüzey")
         }
         compositor?.setDesignSize(width, height)
+        compositor?.maxFps = config?.settings?.compositeFps ?: 0
     }
 
     private fun dropCompositor() {

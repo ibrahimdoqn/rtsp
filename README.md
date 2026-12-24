@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.10.6.apk
+adb install -r nobet-1.10.7.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -43,7 +43,7 @@ Kameralarınızın adres biçimi marka ve modele göre değişir; üreticinin be
 - **Zoom:** tek kamerada fare tekerleği veya iki parmakla büyütülür, sürükleyince kayar. Büyütme
   dijitaldir ve 0,5 adımlarla ilerler; en fazla değer Ayarlar'dan seçilir.
 - **Izgarayı birleştir (deneme):** Ayarlar'dan açılır. 4'lü ızgarada dört görüntü GPU ile tek yüzeyde
-  çizilir. Yüzey çözünürlüğü 720p–4K arasında seçilir; görüntü bozulursa düşürün veya kapatın.
+  çizilir. Yüzey çözünürlüğü (720p–4K) ve kare hızı seçilir; kutu ısınıyorsa düşürün, görüntü bozulursa düşürün veya kapatın.
 - **Kameralar:** ekle, düzenle, sil (geri alınabilir), kopyala, kapat, sürükleyerek veya
   ok düğmeleriyle sırala.
 - **Durum:** çözünürlük, kodek, fps, yeniden bağlanma, düşen kare, bellek, sıcaklık, anlık ve toplam ağ

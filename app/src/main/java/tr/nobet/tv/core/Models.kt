@@ -38,7 +38,10 @@ data class Camera(
 }
 
 /** Seçilebilen birleştirme yüzeyi genişlikleri (720p … 4K). */
-val COMPOSITE_WIDTHS = listOf(1280, 1920, 2048, 2544, 2560, 3840)
+val COMPOSITE_WIDTHS = listOf(1280, 1920, 2544, 2560, 3840)
+
+/** Seçilebilen çizim sıklığı sınırları (kare/sn). */
+val COMPOSITE_FPS = listOf(15, 20, 25, 30, 60)
 
 @Serializable
 data class Settings(
@@ -54,6 +57,8 @@ data class Settings(
     val composite: Boolean = false,
     /** Birleştirilmiş yüzeyin genişliği; yükseklik 16:9 orandan bulunur. */
     val compositeWidth: Int = 1920,
+    /** Birleştirilmiş ızgaranın saniyede en çok çizim sayısı; düşük değer kutuyu daha az ısıtır. */
+    val compositeFps: Int = 15,
 )
 
 @Serializable

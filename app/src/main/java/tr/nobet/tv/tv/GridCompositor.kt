@@ -10,6 +10,7 @@ import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -67,6 +68,10 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
     private var window: EGLSurface = EGL14.EGL_NO_SURFACE
     private var program = 0
     private var scheduled = false
+    private var drawnAt = 0L
+
+    /** Saniyede en çok çizim; 0 sınırsız. */
+    @Volatile var maxFps = 0
     private var designWidth = 1280
     private var designHeight = 720
 
@@ -219,7 +224,13 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
     private fun redraw() {
         if (scheduled) return
         scheduled = true
-        handler.postDelayed({ scheduled = false; draw() }, 4)
+        val fps = maxFps
+        val wait = if (fps > 0) (drawnAt + 1000 / fps - SystemClock.uptimeMillis()).coerceAtLeast(4) else 4
+        handler.postDelayed({
+            scheduled = false
+            drawnAt = SystemClock.uptimeMillis()
+            draw()
+        }, wait)
     }
 
     private fun draw() {
