@@ -83,8 +83,11 @@ class WallActivity : Activity() {
 
     private val network = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
+            app.log.add("Ağ bağlantısı var")
             handler.post { tiles.values.forEach { it.onNetworkAvailable() } }
         }
+
+        override fun onLost(network: Network) = app.log.add("Ağ bağlantısı koptu")
     }
 
     override fun attachBaseContext(base: Context) {
@@ -121,6 +124,7 @@ class WallActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        app.log.add("TV ekranı açıldı")
         safeMode = app.guard.safeMode
         if (!safeMode) markStarting()
         val main = MainScope()
@@ -153,6 +157,9 @@ class WallActivity : Activity() {
     }
 
     override fun onStop() {
+        app.log.add("TV ekranı kapandı")
+        loggedView = ""
+        playingSince.clear()
         scope?.cancel()
         scope = null
         handler.removeCallbacks(ticker)
@@ -222,6 +229,12 @@ class WallActivity : Activity() {
             val (rect, camera) = target
             val tile = tiles[spec] ?: CameraTile(this, spec, ::publish).also {
                 tiles[spec] = it
+                openedAt[spec.cameraId] = SystemClock.elapsedRealtime()
+                playingSince.remove(spec.cameraId)
+                if (!rotating()) app.log.add(
+                    "Yayın açılıyor (${camera.name}): ${spec.stream} ${camera.transport}, gecikme ${camera.latency}, " +
+                        (RtspAddress.parse(camera.urlFor(spec.stream))?.bare ?: "adres geçersiz"),
+                )
                 wall.addView(it)
                 it.place(rect)
                 it.cameraName = camera.name
@@ -296,17 +309,53 @@ class WallActivity : Activity() {
         }
     }
 
-    private val loggedErrors = HashMap<String, String>()
+    private val failures = HashMap<String, Pair<String, Long>>()
+    private val playingSince = HashMap<String, Long>()
+    private val openedAt = HashMap<String, Long>()
+    private var loggedView = ""
 
-    /** Her yeni hata ve düzelme günlüğe bir kez yazılır. */
+    /** Sayfalar kendiliğinden dönerken rutin satırlar günlüğü doldurmasın; hatalar yine yazılır. */
+    private fun rotating() =
+        config?.settings?.rotationEnabled == true && state.fullscreen == null && state.pageCount > 1
+
+    /** Yayının her yeni hatası, açılışı ve düzelmesi günlüğe bir kez yazılır. */
     private fun logChange(id: String, name: String, status: CameraStatus) {
+        val now = SystemClock.elapsedRealtime()
         val error = status.error
-        if (error != null && status.state != StreamState.PLAYING) {
+        if (status.state == StreamState.PLAYING) {
+            // Çözünürlük belli olmadan satır yazılmaz.
+            if (status.width == 0 || id in playingSince) return
+            playingSince[id] = now
+            val failure = failures.remove(id)
+            if (failure == null && rotating()) return
+            val waited = if (failure != null) {
+                "${(now - failure.second) / 1000} sn kesintiden sonra düzeldi"
+            } else {
+                "${(now - (openedAt[id] ?: now)) / 1000} sn'de açıldı"
+            }
+            app.log.add(
+                "Yayın oynuyor ($name): ${status.width}x${status.height} ${status.codec}, ${status.stream}, " +
+                    "${status.decoder}${if (status.software) " (yazılım)" else ""}, $waited",
+            )
+        } else if (error != null) {
             val line = "$error ${status.detail}".trim()
-            if (loggedErrors.put(id, line) != line) app.log.add("Yayın hatası ($name): $line")
-        } else if (status.state == StreamState.PLAYING && loggedErrors.remove(id) != null) {
-            app.log.add("Yayın düzeldi ($name)")
+            val previous = failures[id]
+            if (previous?.first == line) return
+            val played = playingSince.remove(id)?.let { ", ${(now - it) / 1000} sn oynadıktan sonra" } ?: ""
+            failures[id] = line to (previous?.second ?: now)
+            app.log.add(
+                "Yayın hatası ($name): $line$played, yeniden bağlanma ${status.reconnects}, düşen kare ${status.dropped}",
+            )
         }
+    }
+
+    /** Ekranda ne olduğu değişince bir satır. */
+    private fun logView() {
+        val names = tiles.values.joinToString(", ") { it.cameraName }
+        val view = "${state.layout}${if (state.fullscreen != null) " tam ekran" else ""}: $names"
+        if (view == loggedView || rotating()) return
+        loggedView = view
+        app.log.add("Görünüm $view")
     }
 
     private fun publish() {
@@ -317,6 +366,7 @@ class WallActivity : Activity() {
             board.put(spec.cameraId, status)
         }
         board.retain(tiles.keys.map { it.cameraId }.toSet())
+        if (tiles.isNotEmpty()) logView()
         board.tv.value = TvState(
             foreground = scope != null,
             layout = state.layout,
@@ -364,6 +414,7 @@ class WallActivity : Activity() {
             return
         }
         val wanted = app.board.take(request) ?: return
+        app.log.add("Komut (web): ${wanted.action}")
         menu.visibility = View.GONE
         state = when (wanted.action) {
             ViewAction.WALL -> state.close()

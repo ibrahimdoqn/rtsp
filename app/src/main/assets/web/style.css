@@ -119,3 +119,7 @@ dialog{width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0}
 }
 @media (max-width:520px){.bar .pill{grid-row:1;grid-column:2;justify-self:end}}
 .btn.block{display:block;width:100%;margin-top:14px;padding:12px}
+.cell.bad{border-color:var(--bad);background:#2a1719}
+.cell.bad span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle}
+.cell.bad small,.cell.bad:hover small{color:#ff8f87;text-align:center}
+.map.ONE_PLUS_THREE .cell.bad:not(:first-child) small{display:none}@media (max-width:520px){.cell.bad small{font-size:10px;line-height:1.2}}

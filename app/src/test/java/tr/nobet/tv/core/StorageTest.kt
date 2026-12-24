@@ -110,6 +110,19 @@ class StorageTest {
         assertFalse(guard.safeMode)
     }
 
+    @Test fun logSurvivesRestartAndRotates() {
+        val file = File.createTempFile("gunluk", ".txt").apply { delete() }
+        LogBuffer(file = file).add("ilk rtsp://admin:gizli@10.0.0.2/s")
+        val again = LogBuffer(file = file, maxFileBytes = 10)
+        assertTrue(again.dump().contains("ilk"))
+        again.add("ikinci")
+        assertTrue(File(file.path + ".1").readText().contains("ilk"))
+        assertFalse(file.readText().contains("gizli"))
+        assertTrue(LogBuffer(file = file).dump().let { "ilk" in it && "ikinci" in it })
+        file.delete()
+        File(file.path + ".1").delete()
+    }
+
     @Test fun logIsMaskedAndBounded() {
         val log = LogBuffer(capacity = 3)
         repeat(5) { log.add("satır $it rtsp://admin:gizli@10.0.0.2/s") }

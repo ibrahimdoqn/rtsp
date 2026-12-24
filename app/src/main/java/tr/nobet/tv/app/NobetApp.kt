@@ -1,5 +1,6 @@
 package tr.nobet.tv.app
 
+import kotlinx.coroutines.delay
 import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
@@ -39,7 +40,8 @@ class NobetApp : Application() {
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val board = StatusBoard()
-    val log = LogBuffer { Log.i("Nobet", it) }
+    lateinit var log: LogBuffer
+        private set
     val secrets = SecretBox(::keystoreKey)
     lateinit var store: ConfigStore
         private set
@@ -49,6 +51,7 @@ class NobetApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        log = LogBuffer(file = File(filesDir, "gunluk.txt")) { Log.i("Nobet", it) }
         store = ConfigStore(File(filesDir, "config.json"), scope)
         guard = CrashGuard(File(filesDir, "crash-marks"))
         rememberCrashes()
@@ -58,9 +61,29 @@ class NobetApp : Application() {
                 prefs().edit().putString("language", it).apply()
             }
         }
-        log.add("Nöbet ${BuildConfig.VERSION_NAME} başladı (API ${Build.VERSION.SDK_INT})")
+        log.add("---- Nöbet ${BuildConfig.VERSION_NAME} başladı ----")
+        log.add("Cihaz: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
+            "kutu ${SystemClock.elapsedRealtime() / 1000} sn önce açıldı, üzerinde gösterme izni ${if (overlayAllowed()) "var" else "YOK"}")
+        scope.launch {
+            while (true) {
+                delay(HEALTH_MS)
+                runCatching { log.add(health()) }
+            }
+        }
         runCatching { File(filesDir, CRASH_FILE).takeIf { it.exists() }?.readText() }.getOrNull()
             ?.let { log.add("Önceki çökme:\n$it") }
+    }
+
+    /** Düzenli sağlık satırı: sorun öncesinde neyin değiştiği buradan görülür. */
+    private suspend fun health(): String {
+        val info = systemInfo()
+        val names = store.current().cameras.associate { it.id to it.name }
+        val streams = board.cameras.value.entries.joinToString("; ") { (id, s) ->
+            "${names[id] ?: id}=${s.state} ${s.fps}fps düşen=${s.dropped} yeniden=${s.reconnects}"
+        }
+        return "Sağlık: çalışma ${info.uptimeSeconds / 60} dk, sıcaklık ${info.temperature ?: "?"} °C, " +
+            "uygulama ${info.appMemoryMb} MB, boş ${info.freeMemoryMb} MB, " +
+            "TV ${if (board.tv.value.foreground) "açık" else "kapalı"}${if (streams.isEmpty()) "" else " | $streams"}"
     }
 
     fun language(): String = prefs().getString("language", "tr") ?: "tr"
@@ -132,6 +155,7 @@ class NobetApp : Application() {
     }
 
     private companion object {
+        private const val HEALTH_MS = 10 * 60_000L
         const val KEY_ALIAS = "nobet-camera"
         const val CRASH_FILE = "last-crash.txt"
     }

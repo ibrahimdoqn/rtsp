@@ -209,6 +209,9 @@ class AdminServer(private val context: AdminContext) {
 
     // ------------------------------------------------------------------ yardımcılar
 
+    private fun describe(c: Camera) = "${c.name}, ${RtspAddress.parse(c.mainUrl)?.bare}, ${c.transport}, " +
+        "${if (c.enabled) "açık" else "kapalı"}, şifre ${if (c.passwordEnc.isEmpty()) "yok" else "var"}"
+
     private suspend fun <T> ApplicationCall.reply(
         serializer: KSerializer<T>,
         value: T,
@@ -298,7 +301,7 @@ class AdminServer(private val context: AdminContext) {
                 if (it.cameras.size >= MAX_CAMERAS) bad("too_many")
                 it.copy(cameras = it.cameras + camera)
             }
-            context.log.add("Kamera eklendi: ${camera.name}")
+            context.log.add("Kamera eklendi: ${describe(camera)}")
             call.reply(CameraView.serializer(), view(camera))
         }
         put("/api/cameras/{id}") {
@@ -312,6 +315,7 @@ class AdminServer(private val context: AdminContext) {
                 saved = camera
                 config.copy(cameras = config.cameras.map { if (it.id == id) camera else it })
             }
+            context.log.add("Kamera kaydedildi: ${describe(saved!!)}")
             call.reply(CameraView.serializer(), view(saved!!))
         }
         delete("/api/cameras/{id}") {
@@ -323,6 +327,7 @@ class AdminServer(private val context: AdminContext) {
                     trash[config.cameras[index].id] = index to config.cameras[index]
                     while (trash.size > 10) trash.remove(trash.keys.first())
                 }
+                context.log.add("Kamera silindi: ${config.cameras[index].name}")
                 config.copy(cameras = config.cameras.filterNot { it.id == id })
             }
             call.done()
@@ -335,6 +340,7 @@ class AdminServer(private val context: AdminContext) {
                 if (list.none { it.id == removed.second.id }) {
                     list.add(removed.first.coerceIn(0, list.size), removed.second)
                 }
+                context.log.add("Kamera geri alındı: ${removed.second.name}")
                 config.copy(cameras = list)
             }
             call.done()
@@ -346,6 +352,7 @@ class AdminServer(private val context: AdminContext) {
                 if (config.cameras.size >= MAX_CAMERAS) bad("too_many")
                 val source = config.cameras[index]
                 val copy = source.copy(id = UUID.randomUUID().toString(), name = "${source.name} (2)".take(60))
+                context.log.add("Kamera kopyalandı: ${source.name}")
                 config.copy(cameras = config.cameras.toMutableList().apply { add(index + 1, copy) })
             }
             call.done()
@@ -355,6 +362,7 @@ class AdminServer(private val context: AdminContext) {
             context.store.update { config ->
                 val byId = config.cameras.associateBy { it.id }
                 if (ids.size != byId.size || ids.toSet() != byId.keys) bad("order")
+                context.log.add("Kamera sırası değişti")
                 config.copy(cameras = ids.map { byId.getValue(it) })
             }
             call.done()
@@ -375,7 +383,13 @@ class AdminServer(private val context: AdminContext) {
             val result = withContext(Dispatchers.IO) { context.probe(address.bare, username, password) }
             val decodable = !result.ok || result.width == 0 ||
                 context.canDecode(result.codec, result.width, result.height)
-            context.log.add("Test ${address.bare}: ${if (result.ok) "tamam" else result.error}")
+            context.log.add(
+                "Test ${address.bare}: " + if (result.ok) {
+                    "tamam, ${result.width}x${result.height} ${result.codec}"
+                } else {
+                    "${result.error} ${result.detail}"
+                },
+            )
             call.reply(TestView.serializer(), TestView(result, decodable))
         }
     }
@@ -424,12 +438,15 @@ class AdminServer(private val context: AdminContext) {
             val client = call.request.queryParameters["client"].orEmpty()
             val claim = call.request.queryParameters["claim"] == "1"
             if (!own(client, claim)) throw ApiError(HttpStatusCode.Locked, "elsewhere")
+            val from = call.request.local.remoteAddress
             // Yayın tek yere gider: öncekinin bağlantısı hemen kapatılır.
+            if (preview.get() != null && claim) context.log.add("Canlı önizleme başka sayfaya geçiyor: $from")
             preview.getAndSet(null)?.stream?.close()
             if (!previewAllowed(id)) throw ApiError(HttpStatusCode.Conflict, "tv_first")
             val session = Preview(id)
             preview.getAndSet(session)?.stream?.close()
             var watchdog: Job? = null
+            var startedAt = 0L
             try {
                 val url = RtspAddress.playbackUrl(
                     camera.urlFor(camera.fullStream), camera.username, context.secrets.open(camera.passwordEnc) ?: "",
@@ -445,7 +462,8 @@ class AdminServer(private val context: AdminContext) {
                     throw ApiError(HttpStatusCode.Locked, "elsewhere")
                 }
                 session.progressAt = System.nanoTime()
-                context.log.add("Canlı önizleme başladı: ${camera.name}")
+                context.log.add("Canlı önizleme başladı: ${camera.name} -> $from")
+                startedAt = System.nanoTime()
                 // İzleyici yavaşsa veya kaybolduysa yazma takılı kalır. Aktarıcı kamerayı tutmasın
                 // diye süreç dışarıdan kapatılır.
                 watchdog = CoroutineScope(Dispatchers.IO).launch {
@@ -466,7 +484,9 @@ class AdminServer(private val context: AdminContext) {
                 }
             } finally {
                 watchdog?.cancel()
-                if (session.stream != null) context.log.add("Canlı önizleme bitti: ${camera.name}")
+                if (startedAt != 0L) {
+                    context.log.add("Canlı önizleme bitti: ${camera.name} -> $from, ${(System.nanoTime() - startedAt) / 1_000_000_000} sn")
+                }
                 end(session)
             }
         }
@@ -491,6 +511,10 @@ class AdminServer(private val context: AdminContext) {
                     ),
                 )
             }
+            context.log.add(
+                "Düzen ayarı: ${input.layout}, sırayla gezme ${if (input.rotationEnabled) "${input.rotationSeconds} sn" else "kapalı"}, " +
+                    "adlar ${if (input.showNames) "açık" else "kapalı"}",
+            )
             call.done()
         }
         post("/api/view") {
@@ -499,10 +523,12 @@ class AdminServer(private val context: AdminContext) {
             call.done()
         }
         post("/api/tv/open") {
+            context.log.add("Web: TV ekranını aç")
             if (!context.openWall()) throw ApiError(HttpStatusCode.Conflict, "no_overlay")
             call.done()
         }
         post("/api/safe-mode/clear") {
+            context.log.add("Web: güvenli moddan çıkıldı")
             context.clearSafeMode()
             call.done()
         }
@@ -544,12 +570,17 @@ class AdminServer(private val context: AdminContext) {
                     ),
                 )
             }
+            context.log.add(
+                "Ayarlar: dil ${input.language}, port ${input.port}, açılışta başlat ${if (input.autostart) "açık" else "kapalı"}, " +
+                    "en fazla zoom ${input.maxZoom}x",
+            )
             // Sınır düşürüldüyse TV'deki büyütme de küçülür.
             val zoom = context.board.zoom.value
             context.board.zoom.value = Zoom.of(zoom.id, zoom.z, zoom.x, zoom.y, input.maxZoom.toFloat())
             call.done()
         }
         post("/api/backup") {
+            context.log.add("Yedek alındı")
             call.respondText(Backup.export(context.store.current()), ContentType.Application.Json)
         }
         post("/api/restore") {

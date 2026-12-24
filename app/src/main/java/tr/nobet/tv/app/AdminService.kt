@@ -75,7 +75,10 @@ class AdminService : Service() {
             if (!app.store.config.first().settings.autostart) return@launch
             for (wait in longArrayOf(0, 15_000, 30_000)) {
                 delay(wait)
-                if (!app.board.tv.value.foreground) app.openWall()
+                if (!app.board.tv.value.foreground) {
+                    app.log.add("Açılış: TV ekranı açılıyor")
+                    app.openWall()
+                }
             }
         }
     }

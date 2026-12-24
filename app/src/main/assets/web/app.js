@@ -709,6 +709,13 @@ function tvView() {
       map.replaceChildren(...(mapped ? ids : []).map((id) => el("button", { type: "button", class: "cell", onclick: () => jump(id) },
         el("span", {}, enabled.find((c) => c.id === id)?.name || ""), el("small", {}, t("tapZoom")))));
     }
+    // Bağlanamayan kamera kutusunda hata yazar.
+    [...map.children].forEach((cell, i) => {
+      const state = on ? status.cameras[ids[i]] : null;
+      const bad = !!state?.error && state.state !== "PLAYING";
+      cell.classList.toggle("bad", bad);
+      cell.lastChild.textContent = bad ? errorText(state.error) : t(state?.state === "CONNECTING" ? "CONNECTING" : "tapZoom");
+    });
     map.hidden = !mapped;
     back.hidden = !shown || layoutNow === "SINGLE";
     if (!shown) stage.style.aspectRatio = "";
