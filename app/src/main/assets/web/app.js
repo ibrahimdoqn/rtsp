@@ -1082,7 +1082,7 @@ function settingsView() {
   const gridSize = el("select", { "aria-label": t("gridSize") }, sizes.map(([v, n]) => el("option", { value: String(v), selected: v === (s.compositeWidth || 1920) }, n)));
   const gridFps = el("select", { "aria-label": t("gridFps") }, [60, 30, 25, 20, 15].map((v) =>
     el("option", { value: String(v), selected: v === (s.compositeFps ?? 15) }, `${v} fps`)));
-  const gridMethod = el("select", { "aria-label": t("gridMethod") }, t("gridMethods").map((n, v) =>
+  const gridMethod = el("select", { "aria-label": t("gridMethod") }, TEXT[lang].gridMethods.map((n, v) =>
     el("option", { value: String(v), selected: v === (s.compositeMethod ?? 0) }, n)));
   const limit = el("select", { "aria-label": t("maxZoom") }, [2, 3, 4, 6, 8].map((n) => el("option", { value: String(n), selected: n === maxZoom() }, n + "×")));
   const save = () => run(async () => {

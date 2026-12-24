@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.11.0)
+# Test raporu (sürüm 1.11.1)
 
 **Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
@@ -65,6 +65,8 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | Teşhis 2544 / 2560: ekran görüntüleri temiz, katman yolu aynı (HWC_LAYER), çekirdek kaydında ekran hatası yok; bozulma görüntü üretildikten sonra, ekran çıkışında | bilgi |
 | 1.10.9: 1440p için üç deneme yöntemi (derleme, birim testleri, lint; emülatörde denenemedi) | kutuda ölçülecek |
 | 1.11.0: taşırmalı (2562x1442) yöntemi (derleme, birim testleri) | kutuda ölçülecek |
+| 1.10.9 ve 1.11.0: Ayarlar sekmesi açılmıyordu (kullanıcı) | kaldı |
+| 1.11.1: dört sekme açılıyor, yöntem seçimi TR/EN (tarayıcı, sahte kutu) | geçti |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
