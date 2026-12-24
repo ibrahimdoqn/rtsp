@@ -38,7 +38,7 @@ data class Camera(
 }
 
 /** Seçilebilen birleştirme yüzeyi genişlikleri (720p … 4K). */
-val COMPOSITE_WIDTHS = listOf(1280, 1920, 2048, 2560, 3840)
+val COMPOSITE_WIDTHS = listOf(1280, 1920, 2048, 2544, 2560, 3840)
 
 @Serializable
 data class Settings(
