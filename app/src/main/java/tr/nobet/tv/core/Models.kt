@@ -40,8 +40,8 @@ data class Camera(
 /** Seçilebilen birleştirme yüzeyi genişlikleri (720p … 4K). */
 val COMPOSITE_WIDTHS = listOf(1280, 1920, 2560, 3840)
 
-/** Seçilebilen çizim sıklığı sınırları (kare/sn). */
-val COMPOSITE_FPS = listOf(15, 20, 25, 30, 60)
+/** Seçilebilen çizim sıklığı sınırları (kare/sn); 0 ekranın yenileme hızıdır. */
+val COMPOSITE_FPS = listOf(0, 15, 20, 25, 30, 60)
 
 @Serializable
 data class Settings(

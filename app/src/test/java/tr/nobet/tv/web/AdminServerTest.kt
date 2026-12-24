@@ -195,6 +195,8 @@ class AdminServerTest {
         assertEquals(3840, runBlocking { store.current() }.settings.compositeWidth)
         send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"compositeFps":25}""")
         assertEquals(25, runBlocking { store.current() }.settings.compositeFps)
+        send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"compositeFps":0}""")
+        assertEquals(0, runBlocking { store.current() }.settings.compositeFps)
     }
 
     @Test fun zoomIsClamped() {
