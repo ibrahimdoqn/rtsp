@@ -10,7 +10,6 @@ import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.os.Handler
 import android.os.HandlerThread
-import android.os.SystemClock
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -68,7 +67,6 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
     private var window: EGLSurface = EGL14.EGL_NO_SURFACE
     private var program = 0
     private var scheduled = false
-    private var drawnAt = 0L
     private var designWidth = 1280
     private var designHeight = 720
 
@@ -217,17 +215,11 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
         window = EGL14.EGL_NO_SURFACE
     }
 
-    // Dört yayının kareleri art arda gelir; hepsi tek çizimde toplanır. Her kare için 2K yüzeyi
-    // yeniden çizmek bellek bant genişliğini tükettiğinden çizim sıklığı sınırlıdır.
+    // Dört yayının kareleri art arda gelir; hepsi tek çizimde toplanır.
     private fun redraw() {
         if (scheduled) return
         scheduled = true
-        val wait = (drawnAt + FRAME_MS - SystemClock.uptimeMillis()).coerceIn(4, FRAME_MS)
-        handler.postDelayed({
-            scheduled = false
-            drawnAt = SystemClock.uptimeMillis()
-            draw()
-        }, wait)
+        handler.postDelayed({ scheduled = false; draw() }, 4)
     }
 
     private fun draw() {
@@ -272,10 +264,5 @@ class GridCompositor(context: Context, private val bufferWidth: Int, private val
             GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
         }
         EGL14.eglSwapBuffers(display, window)
-    }
-
-    private companion object {
-        /** Saniyede en çok 15 çizim. */
-        const val FRAME_MS = 66L
     }
 }
