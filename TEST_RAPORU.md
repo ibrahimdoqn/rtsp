@@ -62,6 +62,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.10.6: birleştirilmiş ızgarada sıcaklık 85–90 °C (kullanıcı; sınır 80) | kaldı |
 | 1.10.7: kare hızı ve çözünürlük seçimi (birim testi, derleme, tarayıcı) | geçti; sıcaklığa etkisi ölçülecek |
 | 1.10.8: "Izgara GPU Çizimi" Deneysel başlığında; seçenekler açınca çıkıyor (tarayıcı) | geçti |
+| Teşhis 2544 / 2560: ekran görüntüleri temiz, katman yolu aynı (HWC_LAYER), çekirdek kaydında ekran hatası yok; bozulma görüntü üretildikten sonra, ekran çıkışında | bilgi |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
