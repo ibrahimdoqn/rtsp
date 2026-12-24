@@ -19,11 +19,11 @@ object DeviceProfile {
         Build.HARDWARE.startsWith("sun", ignoreCase = true)
 
     /**
-     * Izgara birleştiricinin yüzey boyutu. Allwinner kutuda HDMI çıkışı okunamadığı için
-     * 2K panele göre seçildi; diğer cihazlarda arayüz boyutu yeterlidir.
+     * Izgara birleştiricinin yüzey boyutu. Allwinner H313 ekran donanımı 2560 piksel genişliğindeki
+     * yüzeyi bozuk gösteriyor (görüntü yan yana tekrarlanıyor); 2048'in altında kalınır.
      */
     val compositeSize: Pair<Int, Int> =
-        if (Build.HARDWARE.startsWith("sun", ignoreCase = true)) 2560 to 1440 else 1280 to 720
+        if (Build.HARDWARE.startsWith("sun", ignoreCase = true)) 1920 to 1080 else 1280 to 720
 
     /** HDMI çıkışı, güvenilir değilse boş metin. */
     fun screenDescription(context: Context): String {
