@@ -34,12 +34,7 @@ data class TileSpec(
 )
 
 /** Duvardaki tek kutucuk: video, ad, durum iletisi, odak çerçevesi ve yayının yaşam döngüsü. */
-class CameraTile(
-    context: Context,
-    val spec: TileSpec,
-    private val onChanged: () -> Unit,
-    private val onSize: (width: Int, height: Int) -> Unit,
-) : FrameLayout(context) {
+class CameraTile(context: Context, val spec: TileSpec, private val onChanged: () -> Unit) : FrameLayout(context) {
 
     private val surface = SurfaceView(context)
     private val title = context.text(20f, R.color.text, bold = true)
@@ -163,7 +158,6 @@ class CameraTile(
             videoWidth = width
             videoHeight = height
             placeVideo()
-            onSize(width, height)
         }
 
         override fun onFirstFrame() {

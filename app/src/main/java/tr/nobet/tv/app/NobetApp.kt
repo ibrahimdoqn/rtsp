@@ -40,8 +40,6 @@ class NobetApp : Application() {
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val board = StatusBoard()
-    /** Oynatılırken öğrenilen ana akış boyutları (adres → genişlik, yükseklik); ana iş parçacığı. */
-    val mainSizes = HashMap<String, Pair<Int, Int>>()
     lateinit var log: LogBuffer
         private set
     val secrets = SecretBox(::keystoreKey)

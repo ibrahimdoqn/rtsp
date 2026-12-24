@@ -21,7 +21,7 @@ Kutunun adresi farklıysa `-Kutu 192.168.1.50:5555` ekleyin. Güncelleme için a
 Elle kurmak isterseniz:
 
 ```powershell
-adb install -r nobet-1.8.0.apk
+adb install -r nobet-1.8.1.apk
 adb shell appops set tr.nobet.tv SYSTEM_ALERT_WINDOW allow
 adb shell am start -n tr.nobet.tv/.tv.WallActivity
 ```
@@ -43,7 +43,7 @@ Kameralarınızın adres biçimi marka ve modele göre değişir; üreticinin be
 - **Zoom:** tek kamerada fare tekerleği veya iki parmakla büyütülür, sürükleyince kayar. Büyütme
   dijitaldir ve 0,5 adımlarla ilerler; en fazla değer Ayarlar'dan seçilir.
 - **Küçük kutucuklar:** Allwinner kutular çok küçültülen görüntüyü donanım katmanında gösteremez.
-  Böyle bir kutucukta alt akış kendiliğinden kullanılır; alt akış adresi yoksa web arayüzü uyarır.
+  Izgarada seçtiğiniz akış aynen oynatılır; büyük gelirse GPU çizer ve web arayüzü uyarır.
   Ölçmek için: `powershell -ExecutionPolicy Bypass -File .\kompozisyon.ps1`
 - **Kameralar:** ekle, düzenle, sil (geri alınabilir), kopyala, kapat, sürükleyerek veya
   ok düğmeleriyle sırala.
