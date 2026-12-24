@@ -265,4 +265,3 @@ dialog::-webkit-scrollbar,dialog form::-webkit-scrollbar{display:none}
 .ptz .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:0}
 .ptz .chips .btn{min-width:0;min-height:46px;padding:6px;overflow:hidden;text-overflow:ellipsis}
 .ptz .chips>span{grid-column:1/-1}
-p.warn{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff4d6;color:#7a5200;font-size:13px}.s.warn{color:#8a5d00;white-space:normal}

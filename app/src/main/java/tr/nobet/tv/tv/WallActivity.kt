@@ -39,7 +39,6 @@ import tr.nobet.tv.core.Rect
 import tr.nobet.tv.core.RtspAddress
 import tr.nobet.tv.core.StatusBoard
 import tr.nobet.tv.core.StreamKind
-import tr.nobet.tv.device.DeviceProfile
 import tr.nobet.tv.core.TvState
 import tr.nobet.tv.core.ViewAction
 import tr.nobet.tv.core.WallLayout
@@ -170,7 +169,6 @@ class WallActivity : Activity() {
         // Arka planda çözücü ve bağlantı tutulmaz.
         tiles.values.forEach { release(it) }
         tiles.clear()
-        dropCompositor()
         config = null
         menu.visibility = View.GONE
         app.board.retain(emptySet())
@@ -219,19 +217,17 @@ class WallActivity : Activity() {
             shown.forEachIndexed { index, id ->
                 val camera = byId.getValue(id)
                 val single = fullscreen != null || layout == WallLayout.SINGLE
-                // Kutucuklar arasında boşluk bırakılmaz: 720p yayın tam 1:1 kalsın, donanım küçültmeye zorlanmasın.
+                val gap = if (rects.size > 1) 1 else 0
                 val r = rects[index]
-                val composite = !single && layout == WallLayout.QUAD && current.settings.composite && !compositorFailed
-                wanted[spec(camera, single).copy(composite = composite)] = r to camera
+                wanted[spec(camera, single)] = Rect(r.x + gap, r.y + gap, r.width - 2 * gap, r.height - 2 * gap) to camera
             }
         }
 
         // Önce artık gerekmeyen çözücüler bırakılır, sonra yenileri açılır.
         tiles.keys.filter { it !in wanted }.forEach { release(tiles.remove(it)!!) }
-        prepareCompositor(wanted.keys.any { it.composite }, width, height)
         wanted.forEach { (spec, target) ->
             val (rect, camera) = target
-            val tile = tiles[spec] ?: CameraTile(this, spec, ::publish, if (spec.composite) compositor?.acquire() else null).also {
+            val tile = tiles[spec] ?: CameraTile(this, spec, ::publish).also {
                 tiles[spec] = it
                 openedAt[spec.cameraId] = SystemClock.elapsedRealtime()
                 playingSince.remove(spec.cameraId)
@@ -265,39 +261,6 @@ class WallActivity : Activity() {
         val matches = single && tiles.keys.first().cameraId == zoom.id
         if (zoom.id.isNotEmpty() && !matches && tiles.isNotEmpty()) app.board.zoom.value = Zoom()
         tiles.forEach { (_, tile) -> tile.setZoom(if (matches) zoom else Zoom()) }
-    }
-
-    private var compositor: GridCompositor? = null
-    private var compositorFailed = false
-
-    /** Izgara birleştirici yalnızca gerektiği sürece tutulur. */
-    private fun prepareCompositor(needed: Boolean, width: Int, height: Int) {
-        if (!needed) {
-            dropCompositor()
-            return
-        }
-        if (compositor == null) {
-            val (bufferWidth, bufferHeight) = DeviceProfile.compositeSize
-            val created = GridCompositor(this, bufferWidth, bufferHeight)
-            if (!created.ready) {
-                created.release()
-                compositorFailed = true
-                app.log.add("Izgara birleştirme açılamadı; ayrı yüzeyler kullanılacak")
-                handler.post { if (scope != null) render() }
-                return
-            }
-            compositor = created
-            wall.addView(created.view, 0, FrameLayout.LayoutParams(width, height))
-            app.log.add("Izgara birleştirme: ${bufferWidth}x$bufferHeight tek yüzey")
-        }
-        compositor?.setDesignSize(width, height)
-    }
-
-    private fun dropCompositor() {
-        val current = compositor ?: return
-        compositor = null
-        wall.removeView(current.view)
-        current.release()
     }
 
     private fun release(tile: CameraTile) {
@@ -372,8 +335,7 @@ class WallActivity : Activity() {
             }
             app.log.add(
                 "Yayın oynuyor ($name): ${status.width}x${status.height} ${status.codec}, ${status.stream}, " +
-                    "${status.decoder}${if (status.software) " (yazılım)" else ""}, $waited" +
-                    if (status.overScaled) ", kutucuk için çok büyük: GPU ile çiziliyor" else "",
+                    "${status.decoder}${if (status.software) " (yazılım)" else ""}, $waited",
             )
         } else if (error != null) {
             val line = "$error ${status.detail}".trim()

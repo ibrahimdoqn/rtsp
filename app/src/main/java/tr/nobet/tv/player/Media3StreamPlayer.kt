@@ -2,6 +2,7 @@ package tr.nobet.tv.player
 
 import android.content.Context
 import android.net.Uri
+import android.view.SurfaceView
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -43,7 +44,7 @@ class Media3StreamPlayer(
             .sortedByDescending { it.hardwareAccelerated }
     }
 
-    override fun play(output: StreamPlayer.Output, request: StreamPlayer.Request) {
+    override fun play(surface: SurfaceView, request: StreamPlayer.Request) {
         release()
         val trackSelector = DefaultTrackSelector(context)
         trackSelector.parameters = trackSelector.buildUponParameters()
@@ -114,10 +115,7 @@ class Media3StreamPlayer(
             .apply { if (request.secure) setSocketFactory(SSLSocketFactory.getDefault()) }
             .createMediaSource(MediaItem.fromUri(Uri.parse(request.url)))
         player = exo
-        when (output) {
-            is StreamPlayer.Output.View -> exo.setVideoSurfaceView(output.view)
-            is StreamPlayer.Output.Buffer -> exo.setVideoSurface(output.surface)
-        }
+        exo.setVideoSurfaceView(surface)
         exo.setMediaSource(source)
         exo.playWhenReady = true
         exo.prepare()
