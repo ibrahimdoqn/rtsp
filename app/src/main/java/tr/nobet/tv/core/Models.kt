@@ -39,6 +39,7 @@ data class Settings(
     val autostart: Boolean = true,
     val language: String = "tr",
     val port: Int = 8080,
+    val maxZoom: Int = 3,
 )
 
 @Serializable

@@ -132,9 +132,32 @@ class AdminServerTest {
         assertEquals(403, send("GET", "/api/live/$id", headers = listOf("Sec-Fetch-Site: cross-site")).status)
     }
 
+    @Test fun previewGoesOnlyToTheNewestPage() {
+        val id = add()
+        board.tv.value = TvState(foreground = true, layout = WallLayout.SINGLE, visible = listOf(id))
+        board.put(id, CameraStatus(StreamState.PLAYING))
+        fun get(query: String) = send("GET", "/api/live/$id?$query", headers = emptyList()).status
+        assertEquals(200, get("client=a&claim=1"))
+        assertEquals(423, get("client=b"))
+        assertEquals(200, get("client=b&claim=1"))
+        // Eski sayfanın kendiliğinden yeniden denemesi hakkı geri alamaz.
+        assertEquals(423, get("client=a"))
+        assertEquals(200, get("client=b"))
+    }
+
+    @Test fun maximumZoomComesFromSettings() {
+        fun put(max: Int) = send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"maxZoom":$max}""").status
+        assertEquals(400, put(9))
+        assertEquals(200, put(6))
+        send("POST", "/api/zoom", """{"id":"a","z":20}""")
+        assertEquals(6f, board.zoom.value.z)
+        assertEquals(200, put(2))
+        assertEquals(2f, board.zoom.value.z)
+    }
+
     @Test fun zoomIsClamped() {
         assertEquals(200, send("POST", "/api/zoom", """{"id":"a","z":20,"x":2,"y":-1}""").status)
-        assertEquals(Zoom("a", 8f, 0.875f, 0f), board.zoom.value)
+        assertEquals(Zoom("a", 3f, 1f - 1f / 3f, 0f), board.zoom.value)
         send("POST", "/api/zoom", """{"id":"a","z":1}""")
         assertEquals(Zoom(), board.zoom.value)
     }

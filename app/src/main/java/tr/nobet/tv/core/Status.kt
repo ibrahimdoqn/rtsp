@@ -21,7 +21,7 @@ data class CameraStatus(
     val stream: StreamKind = StreamKind.MAIN,
 )
 
-enum class ViewAction { WALL, FULLSCREEN, NEXT, PREVIOUS }
+enum class ViewAction { WALL, FULLSCREEN, NEXT, PREVIOUS, RELOAD }
 
 /** Tek kamera görünümünde büyütme: [z] kat, [x]/[y] görünen bölgenin sol üst köşesi (0..1). */
 @Serializable
@@ -29,9 +29,9 @@ data class Zoom(val id: String = "", val z: Float = 1f, val x: Float = 0f, val y
     companion object {
         const val MAX = 8f
 
-        fun of(id: String, z: Float, x: Float, y: Float): Zoom {
+        fun of(id: String, z: Float, x: Float, y: Float, max: Float = MAX): Zoom {
             if (!z.isFinite() || !x.isFinite() || !y.isFinite() || z <= 1f) return Zoom()
-            val scale = z.coerceAtMost(MAX)
+            val scale = z.coerceAtMost(max.coerceIn(1f, MAX))
             val limit = 1f - 1f / scale
             return Zoom(id, scale, x.coerceIn(0f, limit), y.coerceIn(0f, limit))
         }

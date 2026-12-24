@@ -132,7 +132,7 @@ data class CameraInput(
 @Serializable data class ZoomInput(val id: String, val z: Float = 1f, val x: Float = 0f, val y: Float = 0f)
 @Serializable data class ScreenInput(val layout: WallLayout, val rotationEnabled: Boolean, val rotationSeconds: Int, val showNames: Boolean)
 @Serializable data class ViewInput(val action: ViewAction, val id: String? = null)
-@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean)
+@Serializable data class SettingsInput(val language: String, val port: Int, val autostart: Boolean, val maxZoom: Int = 3)
 @Serializable data class BackupInput(val data: String)
 @Serializable data class ConfigView(val cameras: List<CameraView>, val screen: ScreenInput, val settings: SettingsInput)
 @Serializable data class StatusView(val cameras: Map<String, CameraStatus>, val tv: TvState, val system: SystemInfo)
@@ -235,7 +235,7 @@ class AdminServer(private val context: AdminContext) {
     private fun configView(config: AppConfig) = ConfigView(
         config.cameras.map(::view),
         config.settings.run { ScreenInput(layout, rotationEnabled, rotationSeconds, showNames) },
-        config.settings.run { SettingsInput(language, port, autostart) },
+        config.settings.run { SettingsInput(language, port, autostart, maxZoom) },
     )
 
     /** Formdan gelen veriyi doğrular; adrese gömülü kimlik bilgisini ayrı alanlara taşır. */
@@ -388,6 +388,21 @@ class AdminServer(private val context: AdminContext) {
 
     private val preview = AtomicReference<Preview?>()
 
+    /** Önizleme hakkı olan sayfa: son açılan veya en son "burada izle" denen. */
+    private var owner: String? = null
+    private var ownerSeenAt = 0L
+
+    /** [claim]: kullanıcı bu sayfada bir şey yaptı; hak bu sayfaya geçer. */
+    @Synchronized
+    private fun own(client: String, claim: Boolean): Boolean {
+        val now = System.nanoTime()
+        val lapsed = preview.get() == null && now - ownerSeenAt > OWNER_NANOS
+        if (claim || owner == null || lapsed) owner = client
+        if (owner != client) return false
+        ownerSeenAt = now
+        return true
+    }
+
     /** TV önceliklidir: önizleme yalnızca TV bu kamerayı tek başına gösterip oynatırken açılır. */
     private fun previewAllowed(id: String) = context.board.tv.value.showsOnly(id) &&
         context.board.cameras.value[id]?.state == StreamState.PLAYING
@@ -406,9 +421,14 @@ class AdminServer(private val context: AdminContext) {
             val id = call.parameters["id"].orEmpty()
             val camera = context.store.current().cameras.firstOrNull { it.id == id }
                 ?: throw ApiError(HttpStatusCode.NotFound, "not_found")
+            val client = call.request.queryParameters["client"].orEmpty()
+            val claim = call.request.queryParameters["claim"] == "1"
+            if (!own(client, claim)) throw ApiError(HttpStatusCode.Locked, "elsewhere")
+            // Yayın tek yere gider: öncekinin bağlantısı hemen kapatılır.
+            preview.getAndSet(null)?.stream?.close()
             if (!previewAllowed(id)) throw ApiError(HttpStatusCode.Conflict, "tv_first")
             val session = Preview(id)
-            if (!preview.compareAndSet(null, session)) throw ApiError(HttpStatusCode.TooManyRequests, "busy")
+            preview.getAndSet(session)?.stream?.close()
             var watchdog: Job? = null
             try {
                 val url = RtspAddress.playbackUrl(
@@ -420,6 +440,10 @@ class AdminServer(private val context: AdminContext) {
                     throw ApiError(HttpStatusCode.BadGateway, "live_failed")
                 }
                 session.stream = stream
+                if (preview.get() !== session) {
+                    stream.close()
+                    throw ApiError(HttpStatusCode.Locked, "elsewhere")
+                }
                 session.progressAt = System.nanoTime()
                 context.log.add("Canlı önizleme başladı: ${camera.name}")
                 // İzleyici yavaşsa veya kaybolduysa yazma takılı kalır. Aktarıcı kamerayı tutmasın
@@ -448,7 +472,8 @@ class AdminServer(private val context: AdminContext) {
         }
         post("/api/zoom") {
             val input = call.body(ZoomInput.serializer())
-            context.board.zoom.value = Zoom.of(input.id, input.z, input.x, input.y)
+            val max = context.store.current().settings.maxZoom.toFloat()
+            context.board.zoom.value = Zoom.of(input.id, input.z, input.x, input.y, max)
             call.done()
         }
     }
@@ -510,13 +535,18 @@ class AdminServer(private val context: AdminContext) {
             val input = call.body(SettingsInput.serializer())
             if (input.language !in setOf("tr", "en")) bad("language")
             if (input.port !in 1024..65535) bad("port")
+            if (input.maxZoom !in 2..Zoom.MAX.toInt()) bad("max_zoom")
             context.store.update {
                 it.copy(
                     settings = it.settings.copy(
                         language = input.language, port = input.port, autostart = input.autostart,
+                        maxZoom = input.maxZoom,
                     ),
                 )
             }
+            // Sınır düşürüldüyse TV'deki büyütme de küçülür.
+            val zoom = context.board.zoom.value
+            context.board.zoom.value = Zoom.of(zoom.id, zoom.z, zoom.x, zoom.y, input.maxZoom.toFloat())
             call.done()
         }
         post("/api/backup") {
@@ -533,6 +563,7 @@ class AdminServer(private val context: AdminContext) {
     companion object {
         const val MAX_BODY = 256 * 1024
         const val STALL_NANOS = 5_000_000_000L
+        const val OWNER_NANOS = 15_000_000_000L
         const val MAX_CAMERAS = 64
     }
 }
