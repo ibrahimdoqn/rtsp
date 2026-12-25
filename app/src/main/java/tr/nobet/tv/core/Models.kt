@@ -6,6 +6,12 @@ enum class Transport { AUTO, TCP, UDP }
 
 enum class LatencyProfile { LOW, BALANCED, STABLE }
 
+/**
+ * Yayının nasıl oynatılacağı. IMMEDIATE: Media3, çözülen kare beklemeden gösterilir.
+ * CATCH_UP: Media3, kareler zamanında gösterilir, geride kalınca hızlanılır. VLC: libVLC.
+ */
+enum class PlaybackMode { IMMEDIATE, CATCH_UP, VLC }
+
 enum class StreamKind { MAIN, SUB }
 
 @Serializable
@@ -61,6 +67,7 @@ data class Settings(
     val compositeFps: Int = 15,
     /** Birleştirilmiş yüzeyin türü: 0 saydamlık bilgili, 1 saydamlıksız. */
     val compositeMethod: Int = 1,
+    val playback: PlaybackMode = PlaybackMode.IMMEDIATE,
 )
 
 @Serializable

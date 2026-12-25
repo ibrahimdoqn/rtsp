@@ -229,7 +229,7 @@ class WallActivity : Activity() {
                 }
                 // Birleştirmede boşluk bırakılmaz: her kutucuk tam 1280x720 olur.
                 val area = if (composite > 0) r else Rect(r.x + gap, r.y + gap, r.width - 2 * gap, r.height - 2 * gap)
-                wanted[spec(camera, single).copy(composite = composite)] = area to camera
+                wanted[spec(camera, single).copy(composite = composite, playback = current.settings.playback)] = area to camera
             }
         }
 

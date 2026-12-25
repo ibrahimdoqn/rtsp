@@ -17,6 +17,9 @@ import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
+import androidx.media3.exoplayer.video.VideoRendererEventListener
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.rtsp.RtspMediaSource
@@ -32,6 +35,8 @@ import javax.net.ssl.SSLSocketFactory
 class Media3StreamPlayer(
     private val context: Context,
     private val listener: StreamPlayer.Listener,
+    /** Kareler zaman damgası beklenmeden, çözülür çözülmez gösterilir. */
+    private val immediate: Boolean = false,
 ) : StreamPlayer {
 
     private var player: ExoPlayer? = null
@@ -73,11 +78,18 @@ class Media3StreamPlayer(
             LatencyProfile.BALANCED -> intArrayOf(1_000, 3_000, 500, 1_000)
             LatencyProfile.STABLE -> intArrayOf(3_000, 8_000, 1_500, 3_000)
         }
-        val exo = ExoPlayer.Builder(context, DefaultRenderersFactory(context).setMediaCodecSelector(hardwareFirst))
+        val exo = ExoPlayer.Builder(context, renderers().setMediaCodecSelector(hardwareFirst))
             .setTrackSelector(trackSelector)
             // Yavaş kutularda çözücünün bırakılması varsayılan 500 ms'yi aşabilir.
             .setReleaseTimeoutMs(2_000)
-            .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(min, max, start, rebuffer).build())
+            .setLoadControl(
+                DefaultLoadControl.Builder().setBufferDurationsMs(
+                    min, max,
+                    // Hemen gösterimde duraklayıp yedek biriktirmenin anlamı yoktur.
+                    if (immediate) 100 else start,
+                    if (immediate) 100 else rebuffer,
+                ).build(),
+            )
             .build()
         if (request.audio) {
             val attributes = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
@@ -142,6 +154,39 @@ class Media3StreamPlayer(
         handler.postDelayed(catchUp, 500)
     }
 
+    private fun renderers(): DefaultRenderersFactory {
+        if (!immediate) return DefaultRenderersFactory(context)
+        return object : DefaultRenderersFactory(context) {
+            override fun buildVideoRenderers(
+                context: Context,
+                extensionRendererMode: Int,
+                mediaCodecSelector: MediaCodecSelector,
+                enableDecoderFallback: Boolean,
+                eventHandler: Handler,
+                eventListener: VideoRendererEventListener,
+                allowedVideoJoiningTimeMs: Long,
+                out: ArrayList<Renderer>,
+            ) {
+                out.add(
+                    ImmediateVideoRenderer(
+                        MediaCodecVideoRenderer.Builder(context)
+                            .setMediaCodecSelector(mediaCodecSelector)
+                            .setEnableDecoderFallback(enableDecoderFallback)
+                            .setEventHandler(eventHandler)
+                            .setEventListener(eventListener)
+                            .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
+                            .setMaxDroppedFramesToNotify(50),
+                    ),
+                )
+            }
+        }
+    }
+
+    /** İlk kareden sonra her kareyi "şimdi göster" der; birikme olmaz. */
+    private class ImmediateVideoRenderer(builder: Builder) : MediaCodecVideoRenderer(builder) {
+        override fun shouldForceRenderOutputBuffer(earlyUs: Long, elapsedSinceLastRenderUs: Long) = true
+    }
+
     /** 1080p üstünde sessizce yazılımla çözülmez. */
     private fun rejectLargeSoftwareDecode() {
         val current = format ?: return
@@ -178,7 +223,6 @@ class Media3StreamPlayer(
             declaredFps = current?.frameRate ?: -1f,
             renderedFrames = counters?.renderedOutputBufferCount ?: 0,
             droppedFrames = counters?.droppedBufferCount ?: 0,
-            bufferedMs = player?.totalBufferedDuration ?: 0,
         )
     }
 

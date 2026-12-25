@@ -16,10 +16,10 @@ android {
         // 37'yi hedeflemek yeni cihazlarda yerel ağ için ek çalışma zamanı izni gerektirir;
         // ekranı başında kimse olmadan açılan bir uygulamada bu istenmiyor.
         targetSdk = 36
-        versionCode = 226
-        versionName = "1.12.0"
-        // Aktarıcı bu iki mimari için derlenir; kutu armeabi-v7a.
-        ndk { abiFilters += listOf("armeabi-v7a", "x86_64") }
+        versionCode = 227
+        versionName = "1.13.0"
+        // Kutu armeabi-v7a; x86_64 eklemek libVLC yüzünden APK'yı iki katından fazla büyütür.
+        ndk { abiFilters += "armeabi-v7a" }
     }
 
     buildFeatures { buildConfig = true }
@@ -72,6 +72,7 @@ android {
 dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.exoplayer.rtsp)
+    implementation(libs.libvlc)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.serialization.json)

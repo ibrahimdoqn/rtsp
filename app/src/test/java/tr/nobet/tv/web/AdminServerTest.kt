@@ -18,6 +18,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import tr.nobet.tv.core.PlaybackMode
 import tr.nobet.tv.core.CameraStatus
 import tr.nobet.tv.core.ConfigStore
 import tr.nobet.tv.core.LogBuffer
@@ -197,6 +198,8 @@ class AdminServerTest {
         assertEquals(25, runBlocking { store.current() }.settings.compositeFps)
         send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"compositeFps":0}""")
         assertEquals(0, runBlocking { store.current() }.settings.compositeFps)
+        send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"playback":"VLC"}""")
+        assertEquals(PlaybackMode.VLC, runBlocking { store.current() }.settings.playback)
     }
 
     @Test fun zoomIsClamped() {

@@ -18,7 +18,6 @@ data class CameraStatus(
     val software: Boolean = false,
     val reconnects: Int = 0,
     val dropped: Int = 0,
-    val bufferedMs: Long = 0,
     val stream: StreamKind = StreamKind.MAIN,
 )
 

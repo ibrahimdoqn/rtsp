@@ -14,6 +14,7 @@ import android.widget.TextView
 import tr.nobet.tv.R
 import tr.nobet.tv.core.CameraStatus
 import tr.nobet.tv.core.Layouts
+import tr.nobet.tv.core.PlaybackMode
 import tr.nobet.tv.core.Rect
 import tr.nobet.tv.core.StreamError
 import tr.nobet.tv.core.StreamKind
@@ -22,6 +23,7 @@ import tr.nobet.tv.core.StreamSupervisor
 import tr.nobet.tv.core.Zoom
 import tr.nobet.tv.player.Media3StreamPlayer
 import tr.nobet.tv.player.StreamPlayer
+import tr.nobet.tv.player.VlcStreamPlayer
 import kotlin.math.roundToInt
 
 /** Bir yayının neyle, nasıl oynatılacağı. Değişmeyen kutucuk yeniden açılmaz. */
@@ -32,6 +34,7 @@ data class TileSpec(
     val stream: StreamKind,
     /** 0 değilse görüntü ayrı katmana değil, bu genişlikteki ortak birleştiriciye çizilir. */
     val composite: Int = 0,
+    val playback: PlaybackMode = PlaybackMode.IMMEDIATE,
 )
 
 /** Duvardaki tek kutucuk: video, ad, durum iletisi, odak çerçevesi ve yayının yaşam döngüsü. */
@@ -155,7 +158,11 @@ class CameraTile(
         attempt++
         lastFrames = 0
         lastSampleAt = SystemClock.elapsedRealtime()
-        val current = player ?: Media3StreamPlayer(context, listener).also { player = it }
+        val current = player ?: (if (spec.playback == PlaybackMode.VLC) {
+            VlcStreamPlayer(context, listener)
+        } else {
+            Media3StreamPlayer(context, listener, immediate = spec.playback == PlaybackMode.IMMEDIATE)
+        }).also { player = it }
         val output = if (slot != null) StreamPlayer.Output.Buffer(slot.surface) else StreamPlayer.Output.View(surface!!)
         runCatching { current.play(output, request) }.onFailure {
             fail(StreamError.UNSUPPORTED, it.javaClass.simpleName)
@@ -241,7 +248,6 @@ class CameraTile(
         software = stats.software,
         reconnects = supervisor.reconnects,
         dropped = stats.droppedFrames,
-        bufferedMs = stats.bufferedMs,
         stream = spec.stream,
     )
 

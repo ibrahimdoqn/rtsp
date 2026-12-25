@@ -6,7 +6,7 @@ import tr.nobet.tv.core.LatencyProfile
 import tr.nobet.tv.core.StreamError
 import tr.nobet.tv.core.Transport
 
-/** Tek bir yayını tek bir yüzeye oynatır. Başka bir motor (ör. libVLC) bu arayüzle eklenebilir. */
+/** Tek bir yayını tek bir yüzeye oynatır. Uygulaması [VlcStreamPlayer]. */
 interface StreamPlayer {
     interface Listener {
         fun onVideoSize(width: Int, height: Int) {}
@@ -35,8 +35,6 @@ interface StreamPlayer {
         val declaredFps: Float = -1f,
         val renderedFrames: Int = 0,
         val droppedFrames: Int = 0,
-        /** Oynatıcıda henüz gösterilmemiş görüntünün süresi. */
-        val bufferedMs: Long = 0,
     )
 
     /** Görüntünün gideceği yer: kendi video katmanı ya da birleştiricinin yüzeyi. */
