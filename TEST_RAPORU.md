@@ -1,6 +1,7 @@
 # Test raporu (sürüm 1.11.5)
 
-**Gerçek kutuda (Allwinner H313) hiçbir şey denenmedi.** Aşağıdaki emülatör sonuçları kutunun
+**Gerçek kutuda (Allwinner H313) yalnızca "gerçek kutu" diye belirtilen sonuçlar ölçüldü;** bunlar
+kullanıcının gönderdiği çıktı, fotoğraf ve ekran görüntülerine dayanır. Emülatör sonuçları kutunun
 donanım çözücüsü, 2K çıkışı, sıcaklığı veya başarımı hakkında bir şey kanıtlamaz.
 
 ## Birim ve entegrasyon testleri (geliştirme bilgisayarı)
@@ -83,14 +84,14 @@ kamera ekleme, bağlantı testi, oynatma ve durum sayfası geçti; çökme yok, 
 
 | Ölçüt | Durum |
 |---|---|
-| 1080p / 2K / 4K H.264 ve H.265 donanımla açılıyor | denenmedi |
-| 2K yayın 2K çıkışta birebir | denenmedi |
-| Dört alt akış aynı anda; ana akış sınırı | denenmedi |
+| 1080p / 2K / 4K H.264 ve H.265 donanımla açılıyor | 720p ve 2560x1440 H.264 geçti (1.11.3); 4K ve H.265 denenmedi |
+| 2K yayın 2K çıkışta birebir | tek kamera tam ekranda ölçüldü, geçti |
+| Dört alt akış aynı anda; ana akış sınırı | üç 720p + bir 1440p birlikte geçti (37 dk); sınır ölçülmedi |
 | Ekleme, düzenleme, silme, sıralama TV'ye anında yansıyor | denenmedi (emülatörde geçti) |
 | Kablo çekilip takılınca yayın dönüyor | denenmedi |
 | Fişten çekme ve 2K geçişi sonrası kameralar dokunmadan geliyor | denenmedi |
 | 8 saatte çökme ve bellek artışı yok | denenmedi (`olcum/uzun_test.ps1`) |
-| 2K tek yayında en sıcak bölge < 80 °C | denenmedi |
+| 2K tek yayında en sıcak bölge < 80 °C | tek yayın denenmedi; dört yayında 73 °C (37 dk), önceki bir sürümde 85–90 °C |
 | Günlük ve API yanıtlarında şifre yok | birim testlerinde geçti; kutuda denenmedi |
 
 ## Canlı önizleme aktarıcısı
@@ -104,7 +105,8 @@ tek kamerayla 0,3 saniyeye döndü.
 ## Betikler
 
 `kur.ps1`, `olcum/olcum.ps1`, `olcum/uzun_test.ps1` PowerShell 7.7 (Linux) ve sahte `adb` ile
-çalıştırıldı. Windows PowerShell 5.1, araç indirme ve gerçek `adb` ile denenmedi.
+çalıştırıldı. `kur.ps1` kullanıcının Windows bilgisayarında gerçek `adb` ile kurulum yaptı;
+ölçüm betikleri ve araç indirme orada denenmedi.
 
 ## Bilinen sınırlar ve sapmalar
 
