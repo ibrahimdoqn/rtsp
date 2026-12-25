@@ -51,7 +51,6 @@ class GridCompositor(
         internal var area = Rect(0, 0, 1, 1)
         internal var videoWidth = 0
         internal var videoHeight = 0
-        internal var pending = false
         internal var hasFrame = false
         internal val matrix = FloatArray(16)
 
@@ -133,7 +132,15 @@ class GridCompositor(
                 GLES20.GL_TEXTURE_WRAP_S to GLES20.GL_CLAMP_TO_EDGE, GLES20.GL_TEXTURE_WRAP_T to GLES20.GL_CLAMP_TO_EDGE,
             )) GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, name, value)
             slot.texture = SurfaceTexture(ids[0])
-            slot.texture.setOnFrameAvailableListener({ slot.pending = true; redraw() }, handler)
+            // Her kare geldiği anda alınır; çizim sınırlıyken sırada birikip gecikme yaratmaz.
+            slot.texture.setOnFrameAvailableListener({
+                runCatching {
+                    slot.texture.updateTexImage()
+                    slot.texture.getTransformMatrix(slot.matrix)
+                    slot.hasFrame = true
+                }
+                redraw()
+            }, handler)
             slot.surface = Surface(slot.texture)
             slots.add(slot)
         }
@@ -254,16 +261,6 @@ class GridCompositor(
         if (display == EGL14.EGL_NO_DISPLAY) return
         val target = if (window != EGL14.EGL_NO_SURFACE) window else idle
         if (!EGL14.eglMakeCurrent(display, target, target, eglContext)) return
-        // Ekran yokken de kareler tüketilir; yoksa çözücü bekler.
-        slots.forEach { slot ->
-            if (!slot.pending) return@forEach
-            slot.pending = false
-            runCatching {
-                slot.texture.updateTexImage()
-                slot.texture.getTransformMatrix(slot.matrix)
-                slot.hasFrame = true
-            }
-        }
         if (window == EGL14.EGL_NO_SURFACE) return
         GLES20.glViewport(0, 0, bufferWidth, bufferHeight)
         GLES20.glClearColor(0f, 0f, 0f, 1f)

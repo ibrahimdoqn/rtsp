@@ -35,6 +35,8 @@ interface StreamPlayer {
         val declaredFps: Float = -1f,
         val renderedFrames: Int = 0,
         val droppedFrames: Int = 0,
+        /** Oynatıcıda henüz gösterilmemiş görüntünün süresi. */
+        val bufferedMs: Long = 0,
     )
 
     /** Görüntünün gideceği yer: kendi video katmanı ya da birleştiricinin yüzeyi. */

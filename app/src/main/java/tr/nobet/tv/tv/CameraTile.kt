@@ -241,6 +241,7 @@ class CameraTile(
         software = stats.software,
         reconnects = supervisor.reconnects,
         dropped = stats.droppedFrames,
+        bufferedMs = stats.bufferedMs,
         stream = spec.stream,
     )
 

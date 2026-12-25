@@ -2,6 +2,8 @@ package tr.nobet.tv.player
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -19,6 +21,7 @@ import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.rtsp.RtspMediaSource
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import tr.nobet.tv.core.CatchUp
 import tr.nobet.tv.core.LatencyProfile
 import tr.nobet.tv.core.Mask
 import tr.nobet.tv.core.StreamError
@@ -35,6 +38,20 @@ class Media3StreamPlayer(
     private var decoder: String? = null
     private var format: Format? = null
     private val softwareDecoders = mutableSetOf<String>()
+    private val handler = Handler(Looper.getMainLooper())
+    private var latency = LatencyProfile.BALANCED
+
+    /** Takılma ya da açılış birikmesi kalıcı gecikmeye dönmesin. */
+    private val catchUp = object : Runnable {
+        override fun run() {
+            val current = player ?: return
+            if (current.playbackState == Player.STATE_READY) {
+                val speed = CatchUp.speed(current.totalBufferedDuration, latency)
+                if (current.playbackParameters.speed != speed) current.setPlaybackSpeed(speed)
+            }
+            handler.postDelayed(this, 500)
+        }
+    }
 
     /** Donanım çözücüler önce; yazılım yalnızca Full HD'ye kadar (aşağıda denetlenir). */
     private val hardwareFirst = MediaCodecSelector { mimeType, secure, tunneling ->
@@ -121,6 +138,8 @@ class Media3StreamPlayer(
         exo.setMediaSource(source)
         exo.playWhenReady = true
         exo.prepare()
+        latency = request.latency
+        handler.postDelayed(catchUp, 500)
     }
 
     /** 1080p üstünde sessizce yazılımla çözülmez. */
@@ -159,11 +178,13 @@ class Media3StreamPlayer(
             declaredFps = current?.frameRate ?: -1f,
             renderedFrames = counters?.renderedOutputBufferCount ?: 0,
             droppedFrames = counters?.droppedBufferCount ?: 0,
+            bufferedMs = player?.totalBufferedDuration ?: 0,
         )
     }
 
     override fun release() {
         // Önce sahipliği bırak: release() sırasında gelen bildirimler yok sayılır.
+        handler.removeCallbacks(catchUp)
         val old = player
         player = null
         old?.release()
