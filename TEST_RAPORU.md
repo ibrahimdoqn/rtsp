@@ -1,4 +1,4 @@
-# Test raporu (sürüm 1.13.0)
+# Test raporu (sürüm 1.13.1)
 
 **Gerçek kutuda (Allwinner H313) yalnızca "gerçek kutu" diye belirtilen sonuçlar ölçüldü;** bunlar
 kullanıcının gönderdiği çıktı, fotoğraf ve ekran görüntülerine dayanır. Emülatör sonuçları kutunun
@@ -76,6 +76,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | Kutuda canlı gecikme 3–5 sn, iVMS-4200 yaklaşık 1 sn (kullanıcı, 1.11.x) | kaldı |
 | 1.12.0: geride kalınca hızlanıp yetişme, birleştiricide kare hemen alınıyor (birim testi, derleme, lint; emülatörde denenemedi) | kutuda ölçülecek |
 | 1.13.0: üç oynatma yöntemi (hemen göster, hızlanıp yetiş, libVLC); derleme, birim testleri, lint, ayar sayfası tarayıcıda. Hiçbir yöntem oynatılarak denenmedi (emülatör açılmadı) | kutuda ölçülecek |
+| 1.13.1: Oynatıcı (ExoPlayer, VLC) ve ona uyan yöntem listesi (birim testleri, tarayıcı); oynatma denenmedi | kutuda ölçülecek |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |

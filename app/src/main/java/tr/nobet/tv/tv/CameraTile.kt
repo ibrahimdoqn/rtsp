@@ -158,8 +158,8 @@ class CameraTile(
         attempt++
         lastFrames = 0
         lastSampleAt = SystemClock.elapsedRealtime()
-        val current = player ?: (if (spec.playback == PlaybackMode.VLC) {
-            VlcStreamPlayer(context, listener)
+        val current = player ?: (if (spec.playback == PlaybackMode.VLC || spec.playback == PlaybackMode.VLC_LOWEST) {
+            VlcStreamPlayer(context, listener, lowest = spec.playback == PlaybackMode.VLC_LOWEST)
         } else {
             Media3StreamPlayer(context, listener, immediate = spec.playback == PlaybackMode.IMMEDIATE)
         }).also { player = it }

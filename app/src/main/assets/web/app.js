@@ -29,7 +29,7 @@ const TEXT = {
     rotate: "Kameralar arasında sırayla gez", seconds: "Süre (saniye)", showNames: "TV'de kamera adlarını göster",
     pick: "Kameraya geç", onTv: "TV'de şu an", wall: "Duvara dön", tvHint: "Tam ekran için bir kameraya dokunun.", tvClosed: "Duvar şu an TV'de açık değil.",
     openTv: "Duvarı TV'de aç", prevPage: "Önceki", nextPage: "Sonraki", page: "Sayfa {0} / {1}", view: "Görünüm",
-    version: "Sürüm", experimental: "Deneysel", playback: "Oynatma yöntemi", playbacks: ["Hemen göster", "Hızlanıp yetiş", "libVLC"], playbackNote: "Gecikme veya takılma olursa diğerini deneyin.", composite: "Izgara GPU Çizimi", gridSize: "Çizim çözünürlüğü", gridSizeNote: "Yüksek değer kutuyu daha çok ısıtır.", gridMethod: "Yüzey türü", gridMethods: ["Normal", "Saydamlıksız"], gridMethodNote: "Allwinner kutuda 1440p yalnızca saydamlıksız düzgün görünür.", gridFps: "Kare hızı", gridFpsNote: "Kutu ısınıyorsa düşürün.", screenRate: "Native", compositeNote: "4'lü ızgarada dört görüntü GPU ile tek yüzeyde çizilir.", duration: "{0} gün {1} sa", hours: "{0} sa {1} dk", minutes: "{0} dk", backupTitle: "Yedekleme", uptime: "Çalışma süresi", memory: "Uygulama belleği", freeMemory: "Boş bellek",
+    version: "Sürüm", experimental: "Deneysel", playback: "Oynatma yöntemi", playbacks: { IMMEDIATE: "Hemen göster", CATCH_UP: "Hızlanıp yetiş", VLC_LOWEST: "En düşük gecikme", VLC: "Akıcı" }, engine: "Oynatıcı", playbackNote: "Gecikme veya takılma olursa diğerini deneyin.", composite: "Izgara GPU Çizimi", gridSize: "Çizim çözünürlüğü", gridSizeNote: "Yüksek değer kutuyu daha çok ısıtır.", gridMethod: "Yüzey türü", gridMethods: ["Normal", "Saydamlıksız"], gridMethodNote: "Allwinner kutuda 1440p yalnızca saydamlıksız düzgün görünür.", gridFps: "Kare hızı", gridFpsNote: "Kutu ısınıyorsa düşürün.", screenRate: "Native", compositeNote: "4'lü ızgarada dört görüntü GPU ile tek yüzeyde çizilir.", duration: "{0} gün {1} sa", hours: "{0} sa {1} dk", minutes: "{0} dk", backupTitle: "Yedekleme", uptime: "Çalışma süresi", memory: "Uygulama belleği", freeMemory: "Boş bellek",
     temperature: "Sıcaklık", display: "Ekran çıkışı", unknown: "Bilinmiyor",
     stream: "Yayın", reconnects: "Yeniden bağlanma", dropped: "Düşen kare", decoder: "Çözücü", software: "yazılım",
     logs: "Günlükleri indir", language: "Dil", port: "Port", autostart: "Kutu açılınca başlat",
@@ -78,7 +78,7 @@ const TEXT = {
     rotate: "Cycle through cameras", seconds: "Interval (seconds)", showNames: "Show camera names on TV",
     pick: "Jump to camera", onTv: "On the TV now", wall: "Back to wall", tvHint: "Tap a camera to show it full screen.", tvClosed: "The wall is not open on the TV.",
     openTv: "Open the wall on the TV", prevPage: "Previous", nextPage: "Next", page: "Page {0} / {1}", view: "View",
-    version: "Version", experimental: "Experimental", playback: "Playback method", playbacks: ["Show at once", "Speed up", "libVLC"], playbackNote: "Try another if there is delay or stutter.", composite: "Grid GPU drawing", gridSize: "Drawing resolution", gridSizeNote: "Higher values heat the box more.", gridMethod: "Surface type", gridMethods: ["Normal", "Opaque"], gridMethodNote: "On Allwinner boxes 1440p only looks right with Opaque.", gridFps: "Frame rate", gridFpsNote: "Lower it if the box runs hot.", screenRate: "Native", compositeNote: "The four pictures of the 2x2 grid are drawn by the GPU on one surface.", duration: "{0} d {1} h", hours: "{0} h {1} min", minutes: "{0} min", backupTitle: "Backup", uptime: "Uptime", memory: "App memory", freeMemory: "Free memory",
+    version: "Version", experimental: "Experimental", playback: "Playback method", playbacks: { IMMEDIATE: "Show at once", CATCH_UP: "Speed up", VLC_LOWEST: "Lowest delay", VLC: "Smooth" }, engine: "Player", playbackNote: "Try another if there is delay or stutter.", composite: "Grid GPU drawing", gridSize: "Drawing resolution", gridSizeNote: "Higher values heat the box more.", gridMethod: "Surface type", gridMethods: ["Normal", "Opaque"], gridMethodNote: "On Allwinner boxes 1440p only looks right with Opaque.", gridFps: "Frame rate", gridFpsNote: "Lower it if the box runs hot.", screenRate: "Native", compositeNote: "The four pictures of the 2x2 grid are drawn by the GPU on one surface.", duration: "{0} d {1} h", hours: "{0} h {1} min", minutes: "{0} min", backupTitle: "Backup", uptime: "Uptime", memory: "App memory", freeMemory: "Free memory",
     temperature: "Temperature", display: "Display output", unknown: "Unknown",
     stream: "Stream", reconnects: "Reconnects", dropped: "Dropped frames", decoder: "Decoder", software: "software",
     logs: "Download logs", language: "Language", port: "Port", autostart: "Start when the box boots",
@@ -1084,8 +1084,16 @@ function settingsView() {
     el("option", { value: String(v), selected: v === (s.compositeFps ?? 15) }, v ? `${v} fps` : t("screenRate"))));
   const gridMethod = el("select", { "aria-label": t("gridMethod") }, TEXT[lang].gridMethods.map((n, v) =>
     el("option", { value: String(v), selected: v === (s.compositeMethod === 0 ? 0 : 1) }, n)));
-  const playback = el("select", { "aria-label": t("playback") }, ["IMMEDIATE", "CATCH_UP", "VLC"].map((v, i) =>
-    el("option", { value: v, selected: v === (s.playback || "IMMEDIATE") }, TEXT[lang].playbacks[i])));
+  const METHODS = { exo: ["IMMEDIATE", "CATCH_UP"], vlc: ["VLC_LOWEST", "VLC"] };
+  const engineOf = (mode) => (METHODS.vlc.includes(mode) ? "vlc" : "exo");
+  const mode = s.playback || "IMMEDIATE";
+  const engine = el("select", { "aria-label": t("engine") }, [["exo", "ExoPlayer"], ["vlc", "VLC"]].map(([v, n]) =>
+    el("option", { value: v, selected: v === engineOf(mode) }, n)));
+  const playback = el("select", { "aria-label": t("playback") }, METHODS[engineOf(mode)].map((v) =>
+    el("option", { value: v, selected: v === mode }, TEXT[lang].playbacks[v])));
+  // Oynatıcı değişince yöntem, yeni oynatıcının ilk yöntemi olur; kayıttan önce listeye yazılır.
+  engine.addEventListener("change", () => playback.replaceChildren(...METHODS[engine.value].map((v) =>
+    el("option", { value: v }, TEXT[lang].playbacks[v]))));
   const limit = el("select", { "aria-label": t("maxZoom") }, [2, 3, 4, 6, 8].map((n) => el("option", { value: String(n), selected: n === maxZoom() }, n + "×")));
   const save = () => run(async () => {
     const newPort = Number(port.value);
@@ -1100,7 +1108,7 @@ function settingsView() {
       toast(t("saved"));
     }
   });
-  [language, port, autostart, limit, composite, gridSize, gridFps, gridMethod, playback].forEach((input) => input.addEventListener("change", save));
+  [language, port, autostart, limit, composite, gridSize, gridFps, gridMethod, engine, playback].forEach((input) => input.addEventListener("change", save));
 
   const file = el("input", { type: "file", accept: "application/json,.json", hidden: true });
   file.addEventListener("change", () => run(async () => {
@@ -1128,6 +1136,7 @@ function settingsView() {
       el("div", { class: "row field inline", onclick: () => port.focus() }, el("label", { class: "k grow", for: "f-port" }, t("port")), port)),
     el("h2", {}, t("experimental")),
     el("div", { class: "card" },
+      row(t("engine"), el("label", { class: "select compact wide" }, engine)),
       row(t("playback"), el("label", { class: "select compact wide" }, playback), t("playbackNote")),
       row(t("composite"), composite, t("compositeNote")),
       s.composite && row(t("gridSize"), el("label", { class: "select compact wide" }, gridSize), t("gridSizeNote")),

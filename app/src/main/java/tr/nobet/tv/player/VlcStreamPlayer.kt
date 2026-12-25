@@ -17,12 +17,13 @@ import tr.nobet.tv.core.Transport
 import java.util.concurrent.Executors
 
 /**
- * libVLC ile oynatır. Gecikme düşük kalsın diye çok az yedek tutulur ve geciken kareler atılır.
- * Yalnızca donanım çözücü kullanılır.
+ * libVLC ile oynatır; geciken kareler atılır, yalnızca donanım çözücü kullanılır.
+ * [lowest] ise hiç yedek tutulmaz ve yayın saatine uyum beklenmez.
  */
 class VlcStreamPlayer(
     private val context: Context,
     private val listener: StreamPlayer.Listener,
+    private val lowest: Boolean = false,
 ) : StreamPlayer {
 
     private var player: MediaPlayer? = null
@@ -68,9 +69,11 @@ class VlcStreamPlayer(
             LatencyProfile.STABLE -> 1_000
         }
         media.setHWDecoderEnabled(true, true)
-        media.addOption(":network-caching=$caching")
-        media.addOption(":clock-jitter=0")
-        media.addOption(":clock-synchro=0")
+        media.addOption(":network-caching=${if (lowest) 0 else caching}")
+        if (lowest) {
+            media.addOption(":clock-jitter=0")
+            media.addOption(":clock-synchro=0")
+        }
         if (request.transport == Transport.TCP) media.addOption(":rtsp-tcp")
         if (!request.audio) media.addOption(":no-audio")
         if (address.username.isNotEmpty()) {
