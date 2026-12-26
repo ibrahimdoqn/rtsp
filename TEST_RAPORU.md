@@ -79,6 +79,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.13.1: Oynatıcı (ExoPlayer, VLC) ve ona uyan yöntem listesi (birim testleri, tarayıcı); oynatma denenmedi | kutuda ölçülecek |
 | 1.13.1 kutuda: VLC çalışmadı; ExoPlayer ile gecikme sorunu çözüldü (kullanıcı; yöntem ve süre bildirilmedi) | ExoPlayer geçti, VLC kaldı |
 | 1.14.0: VLC kaldırıldı; kayıtlı VLC seçimi kameraları silmeden varsayılana döner (birim testi, tarayıcı) | geçti; kutuda ölçülecek |
+| 1.14.0 kutuda (fanlı, Native kare hızı): dört yayın, 58 °C, işlemci %51, yeniden bağlanma ve düşen kare 0, 4 dk (kullanıcı ekran görüntüsü) | geçti; uzun süre ölçülecek |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
