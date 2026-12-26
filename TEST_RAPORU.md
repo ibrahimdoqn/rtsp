@@ -77,6 +77,7 @@ Sahte kameralar: MediaMTX 1.23.0 + FFmpeg; emülatör yavaş olduğundan 480x270
 | 1.12.0: geride kalınca hızlanıp yetişme, birleştiricide kare hemen alınıyor (birim testi, derleme, lint; emülatörde denenemedi) | kutuda ölçülecek |
 | 1.13.0: üç oynatma yöntemi (hemen göster, hızlanıp yetiş, libVLC); derleme, birim testleri, lint, ayar sayfası tarayıcıda. Hiçbir yöntem oynatılarak denenmedi (emülatör açılmadı) | kutuda ölçülecek |
 | 1.13.1: Oynatıcı (ExoPlayer, VLC) ve ona uyan yöntem listesi (birim testleri, tarayıcı); oynatma denenmedi | kutuda ölçülecek |
+| 1.13.1 kutuda: VLC çalışmadı; ExoPlayer ile gecikme sorunu çözüldü (kullanıcı; yöntem ve süre bildirilmedi) | ExoPlayer geçti, VLC kaldı |
 | 1.1.0: yeni arayüz (açılır liste, kamera formu, silme/geri alma, yedek), 390 px telefonda taşma yok | geçti |
 | 1.0.1: Ana ekran / Geri ile çıkınca, süreç sonlanınca ve güncellemeden sonra kapalı kalıyor | geçti |
 | Web sayfası: açık/koyu tema, 390 px telefon (taşma yok, konsol hatası yok) | geçti |
