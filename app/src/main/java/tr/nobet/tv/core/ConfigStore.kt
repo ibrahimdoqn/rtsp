@@ -36,7 +36,7 @@ class ConfigMigrator(
 }
 
 class ConfigSerializer(private val migrator: ConfigMigrator = ConfigMigrator()) : Serializer<AppConfig> {
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
 
     override val defaultValue = AppConfig()
 

@@ -198,8 +198,8 @@ class AdminServerTest {
         assertEquals(25, runBlocking { store.current() }.settings.compositeFps)
         send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"compositeFps":0}""")
         assertEquals(0, runBlocking { store.current() }.settings.compositeFps)
-        send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"playback":"VLC_LOWEST"}""")
-        assertEquals(PlaybackMode.VLC_LOWEST, runBlocking { store.current() }.settings.playback)
+        send("PUT", "/api/settings", """{"language":"tr","port":8080,"autostart":true,"playback":"CATCH_UP"}""")
+        assertEquals(PlaybackMode.CATCH_UP, runBlocking { store.current() }.settings.playback)
     }
 
     @Test fun zoomIsClamped() {

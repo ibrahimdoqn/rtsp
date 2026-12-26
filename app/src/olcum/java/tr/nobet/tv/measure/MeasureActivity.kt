@@ -24,7 +24,7 @@ import tr.nobet.tv.core.StreamError
 import tr.nobet.tv.core.Transport
 import tr.nobet.tv.core.WallLayout
 import tr.nobet.tv.player.StreamPlayer
-import tr.nobet.tv.player.VlcStreamPlayer
+import tr.nobet.tv.player.Media3StreamPlayer
 import kotlin.math.roundToInt
 
 /**
@@ -141,7 +141,7 @@ class MeasureActivity : Activity() {
             topMargin = area.y
         })
         val tile = Tile(surface, label)
-        val player = VlcStreamPlayer(this, object : StreamPlayer.Listener {
+        val player = Media3StreamPlayer(this, object : StreamPlayer.Listener {
             override fun onVideoSize(width: Int, height: Int) {
                 surface.layoutParams = params(Layouts.fit(area, width, height))
             }

@@ -23,7 +23,6 @@ import tr.nobet.tv.core.StreamSupervisor
 import tr.nobet.tv.core.Zoom
 import tr.nobet.tv.player.Media3StreamPlayer
 import tr.nobet.tv.player.StreamPlayer
-import tr.nobet.tv.player.VlcStreamPlayer
 import kotlin.math.roundToInt
 
 /** Bir yayının neyle, nasıl oynatılacağı. Değişmeyen kutucuk yeniden açılmaz. */
@@ -158,11 +157,8 @@ class CameraTile(
         attempt++
         lastFrames = 0
         lastSampleAt = SystemClock.elapsedRealtime()
-        val current = player ?: (if (spec.playback == PlaybackMode.VLC || spec.playback == PlaybackMode.VLC_LOWEST) {
-            VlcStreamPlayer(context, listener, lowest = spec.playback == PlaybackMode.VLC_LOWEST)
-        } else {
-            Media3StreamPlayer(context, listener, immediate = spec.playback == PlaybackMode.IMMEDIATE)
-        }).also { player = it }
+        val current = player ?: Media3StreamPlayer(context, listener, immediate = spec.playback == PlaybackMode.IMMEDIATE)
+            .also { player = it }
         val output = if (slot != null) StreamPlayer.Output.Buffer(slot.surface) else StreamPlayer.Output.View(surface!!)
         runCatching { current.play(output, request) }.onFailure {
             fail(StreamError.UNSUPPORTED, it.javaClass.simpleName)

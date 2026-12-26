@@ -188,7 +188,7 @@ private fun bad(code: String): Nothing = throw ApiError(HttpStatusCode.BadReques
 
 class AdminServer(private val context: AdminContext) {
 
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true }
     /** Silinen kameralar, geri alınabilsin diye bellekte tutulur. */
     private val trash = LinkedHashMap<String, Pair<Int, Camera>>()
 

@@ -18,7 +18,7 @@ class BackupException(val code: String) : Exception(code)
  * yedeğe hiçbir biçimde girmez.
  */
 object Backup {
-    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; prettyPrint = true }
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true; coerceInputValues = true; prettyPrint = true }
 
     fun export(config: AppConfig): String = json.encodeToString(
         BackupFile.serializer(),

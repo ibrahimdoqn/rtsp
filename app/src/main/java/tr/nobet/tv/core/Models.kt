@@ -7,11 +7,10 @@ enum class Transport { AUTO, TCP, UDP }
 enum class LatencyProfile { LOW, BALANCED, STABLE }
 
 /**
- * Oynatıcı ve yöntemi. ExoPlayer (Media3): IMMEDIATE çözülen kareyi beklemeden gösterir, CATCH_UP
- * kareleri zamanında gösterip geride kalınca hızlanır. libVLC: VLC kameranın gecikme ayarı kadar
- * yedek tutar, VLC_LOWEST hiç yedek tutmaz.
+ * Oynatma yöntemi. IMMEDIATE çözülen kareyi beklemeden gösterir, CATCH_UP kareleri zamanında
+ * gösterip geride kalınca hızlanır.
  */
-enum class PlaybackMode { IMMEDIATE, CATCH_UP, VLC, VLC_LOWEST }
+enum class PlaybackMode { IMMEDIATE, CATCH_UP }
 
 enum class StreamKind { MAIN, SUB }
 

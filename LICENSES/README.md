@@ -1,6 +1,6 @@
 # Uygulamanın içindeki açık kaynak bileşenler
 
-`org.slf4j:slf4j-api` MIT ([MIT-slf4j.txt](MIT-slf4j.txt)); libVLC GNU LGPL 2.1 veya üstü ([LGPL-2.1.txt](LGPL-2.1.txt); kaynak: https://code.videolan.org/videolan/vlc-android), diğerlerinin tümü Apache License 2.0 ([Apache-2.0.txt](Apache-2.0.txt)) ile dağıtılır.
+`org.slf4j:slf4j-api` MIT ([MIT-slf4j.txt](MIT-slf4j.txt)); diğerlerinin tümü Apache License 2.0 ([Apache-2.0.txt](Apache-2.0.txt)) ile dağıtılır.
 
 | Bileşen | Sürüm |
 |---|---|
@@ -71,6 +71,5 @@
 | org.jetbrains:annotations | 23.0.0 |
 | org.jspecify:jspecify | 1.0.0 |
 | org.slf4j:slf4j-api | 2.0.20 |
-| org.videolan.android:libvlc-all (LGPL 2.1+) | 3.7.8 |
 
 Canlı önizleme aktarıcısının bileşenleri (MIT ve BSD): [aktarici.txt](aktarici.txt).

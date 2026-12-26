@@ -6,7 +6,7 @@ import tr.nobet.tv.core.LatencyProfile
 import tr.nobet.tv.core.StreamError
 import tr.nobet.tv.core.Transport
 
-/** Tek bir yayını tek bir yüzeye oynatır. Uygulaması [VlcStreamPlayer]. */
+/** Tek bir yayını tek bir yüzeye oynatır. Uygulaması [Media3StreamPlayer]. */
 interface StreamPlayer {
     interface Listener {
         fun onVideoSize(width: Int, height: Int) {}
