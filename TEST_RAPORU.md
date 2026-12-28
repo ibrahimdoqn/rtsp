@@ -97,7 +97,7 @@ kamera ekleme, bağlantı testi, oynatma ve durum sayfası geçti; çökme yok, 
 | Ekleme, düzenleme, silme, sıralama TV'ye anında yansıyor | denenmedi (emülatörde geçti) |
 | Kablo çekilip takılınca yayın dönüyor | denenmedi |
 | Fişten çekme ve 2K geçişi sonrası kameralar dokunmadan geliyor | denenmedi |
-| 8 saatte çökme ve bellek artışı yok | denenmedi (`olcum/uzun_test.ps1`) |
+| 8 saatte çökme ve bellek artışı yok | geçti: 1.14.0 ile 2 gün kesintisiz, uygulama belleği 61 MB, 58 °C; her kamerada 3 yeniden bağlanma, düşen kare 4–28 (kullanıcı ekran görüntüsü) |
 | 2K tek yayında en sıcak bölge < 80 °C | tek yayın denenmedi; dört yayında 73 °C (37 dk), önceki bir sürümde 85–90 °C |
 | Günlük ve API yanıtlarında şifre yok | birim testlerinde geçti; kutuda denenmedi |
 
